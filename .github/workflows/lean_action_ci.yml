@@ -1,20 +1,77 @@
-name: Lean Action CI
+name: CI
 
 on:
   push:
     paths:
-      - 'Mathematical-Preliminaries/Lean-Files/**'
-      - '.github/workflows/lean_action_ci.yml'
+      - '**/*.tex'
+      - 'Files/**'
+      - 'Bibliography/**'
+      - 'scripts/**'
+      - 'Makefile'
+      - 'Mathematical-Preliminaries/**'
+      - '.github/workflows/**'
   pull_request:
     paths:
-      - 'Mathematical-Preliminaries/Lean-Files/**'
-      - '.github/workflows/lean_action_ci.yml'
+      - '**/*.tex'
+      - 'Files/**'
+      - 'Bibliography/**'
+      - 'scripts/**'
+      - 'Makefile'
+      - 'Mathematical-Preliminaries/**'
+      - '.github/workflows/**'
   workflow_dispatch:
 
 jobs:
-  build:
+  lean:
+    name: Lean proofs
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v5
       - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: Mathematical-Preliminaries/Lean-Files
+      - name: Run Lean smoke tests
+        working-directory: Mathematical-Preliminaries/Lean-Files
+        run: |
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe lean-files
+
+  latex:
+    name: LaTeX books
+    runs-on: ubuntu-latest
+    container:
+      image: texlive/texlive:latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Ensure GNU Make is available
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends make
+      - name: Build all books and labs
+        run: make pdf labs
+
+  notebooks:
+    name: Jupyter notebooks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Install dependencies
+        run: |
+          python -m pip install -r Mathematical-Preliminaries/Python-Files/requirements.txt
+          python -m pip install -r requirements-labs.txt
+      - name: Execute all notebooks and labs
+        run: make notebooks
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

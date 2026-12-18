@@ -19,7 +19,6 @@
 %--- we would like to hyperlink each item in contensts page
 % \let\hypercontentsline=\contentsline
 % \renewcommand{\contentsline}[4]{\hypertarget{toc.#4}{}\hypercontentsline{#1}{#2}{#3}{#4}}
-\DeclareFontShape{U}{stmry}{b}{n}{<-> ssub * stmry/m/n}{}
 %--- We print ToC: Table of Contents
 
 
@@ -105,9 +104,46 @@ What does X.509 certificate contains:
 
 
 
+\chapter{ACME}
+
+ACME (Automated Certificate Management Environment) is a standardized communication protocol (RFC 8555) that automates the lifecycle of Public Key Infrastructure (PKI) digital certificates—including issuance, validation, renewal, and revocation—without human intervention. Originally created by the Internet Security Research Group (ISRG) for Let's Encrypt, it allows web servers and internal infrastructure to interact directly with a Certificate Authority (CA) using JSON messages sent over HTTPS
+
+
+\section{How the ACME Workflow Works}
+
+ACME replaces manual processes (like generating Certificate Signing Requests and emailing them to a CA) with a cryptographic handshake between an ACME Client (software running on your server) and an ACME Server (operated by the CA).
+\begin{enumerate}
+    \item Account Registration. The ACME client generates an asymmetric key pair and registers an account with the CA's ACME server. Every subsequent request is signed with this account's private key to prove identity.
+    \item Certificate Order. The client requests a certificate for specific domain names or identifiers.
+    \item Challenge Issuance. The CA responds with one or more "challenges" that the client must complete to prove it actually controls the requested domain.
+    \item Validation. The client fulfills the challenge (e.g., by placing a file on a web server or adding a DNS record) and notifies the CA. The CA independently checks the result.
+    \item Finalization \& Issuance. Once verified, the client sends a signed Certificate Signing Request (CSR). The CA signs the certificate and makes it available for the client to download and install.
+\end{enumerate}
 
 
 
+\chapter{SECG}
+
+In Public Key Infrastructure (PKI) and cryptography, SECP stands for Standards for Efficient Cryptography Prime (referring to elliptic curves defined over prime fields by the Standards for Efficient Cryptography Group, or SECG).
+
+You will most commonly see it as a prefix in curve names—such as secp256r1 or secp256k1—when generating keys or configuring TLS certificates.
+
+Breakdown of the Naming Convention
+
+For example, in secp256r1:
+\begin{enumerate}
+    \item sec: Standards for Efficient Cryptography (the overarching standard).
+    \item p: Prime field (indicates the curve uses prime numbers for its math, as opposed to t for binary/two-power fields).
+    \item 256: The key size in bits (determines the security strength).
+    \item r: Random (parameters were generated verifiably at random; k stands for Koblitz, which optimizes computational speed).
+    \item 1: Sequence number (indicates it is the first curve of that specific type).
+\end{enumerate}
+Common SECP Curves in PKI
+\begin{enumerate}
+    \item secp256r1 (also known as NIST P-256 or prime256v1): The most widely used elliptic curve in web PKI, TLS/SSL certificates, and standard digital signatures.
+    \item secp384r1 (also known as NIST P-384): Used for higher-security government, enterprise, and financial PKI environments.
+    \item secp256k1: Rarely used in standard web PKI, but famous as the curve securing Bitcoin, Ethereum, and other blockchain networks.
+\end{enumerate}
 
 
 

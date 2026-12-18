@@ -1,0 +1,65 @@
+\documentclass[a4paper, 12pt]{book}
+\usepackage{InfoSec}
+
+\title{Information Security \\ Cryptosystems --- Lab 2 \\ Block Cipher Modes}
+\author{Ahmed U. Ashraf}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents\label{toc}
+
+\chapter{Block cipher modes of operation}
+
+\section{Objectives}
+By the end of this lab you should be able to
+\begin{enumerate}
+    \item explain why ECB leaks the structure of a message;
+    \item see how CBC hides repeated blocks yet remains malleable;
+    \item demonstrate the catastrophic effect of reusing a CTR nonce.
+\end{enumerate}
+
+\section{Files}
+\begin{description}
+    \item[\texttt{Lab-02-block-cipher-modes.ipynb}] --- the Python exercises;
+    \item[\texttt{lab-02.sh}] --- the corresponding shell commands.
+\end{description}
+
+\section{Background}
+A block cipher such as AES encrypts exactly one block (128 bits for AES).
+A \emph{mode of operation} turns it into a scheme for arbitrary-length
+messages. Writing $E_k$ for block encryption,
+
+\begin{align}
+    \text{ECB:}\quad  & c_i = E_k(m_i), \\
+    \text{CBC:}\quad  & c_i = E_k(m_i \oplus c_{i-1}), \quad c_0 = \mathrm{IV}, \\
+    \text{CTR:}\quad  & c_i = m_i \oplus E_k(\mathrm{nonce} \,\|\, i).
+\end{align}
+
+Two classic failures follow directly from these formulas:
+\begin{itemize}
+    \item ECB is deterministic, so equal plaintext blocks give equal
+          ciphertext blocks --- the structure of the message shows through;
+    \item CTR is a stream cipher, so reusing a (nonce, key) pair reuses the
+          keystream and XORing two ciphertexts cancels it out.
+\end{itemize}
+
+\section{Exercises}
+\begin{enumerate}
+    \item Encrypt the repeated block \texttt{YELLOW SUBMARINE} four times
+          with ECB and with CBC, and compare the number of \emph{distinct}
+          16-byte ciphertext blocks.
+    \item With $\mathrm{nonce} = 0$, encrypt two different plaintexts of
+          equal length in CTR and show that $c_1 \oplus c_2 = m_1 \oplus m_2$.
+    \item Flip one bit of the first ciphertext block in a two-block CBC
+          encryption and describe exactly how each plaintext block changes.
+    \item Why does ECB's failure not depend on the key being weak? Answer
+          in the notebook.
+\end{enumerate}
+
+\section{Deliverables}
+An executed notebook plus one-paragraph answers to the questions.
+
+\end{document}

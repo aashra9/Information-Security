@@ -23,7 +23,6 @@
 % \renewcommand{\contentsline}[4]{\hypertarget{toc.#4}{}\hypercontentsline{#1}{#2}{#3}{#4}}
 %--- We print ToC: Table of Contents
 
-\DeclareFontShape{U}{stmry}{b}{n}{<-> ssub * stmry/m/n}{}
 
 \tableofcontents\label{toc}
 %--- We print the list of figures, this might go at the end.
@@ -61,11 +60,14 @@
 \chapter{Introduction}
 
 
-Good references are \cite{katz2007introduction, rosulek2021joy, boneh2020graduate}.
+Good references are \cite{katz2007introduction, rosulek2021joy, boneh2020graduate}. General references are \cite{pardo2013introduction, sharp2023introduction, paar2024understanding, delfs2002introduction, wu2016introduction, schwenk2022guide, kizza2005computer, manz2022encrypt, stinson2018cryptography, nielson2023discovering, von2015cryptoschool, klima2012cryptology, stinson1995introduction, stallings2006cryptography, dong2012cryptographic, de2022cryptography, easttom2019computer, van2021computer, konheim2007computer, sheikh2020comptia, banoth2023classical, vaudenay2006classical}
 
-General references are \cite{pardo2013introduction, sharp2023introduction, paar2024understanding, delfs2002introduction, wu2016introduction, schwenk2022guide, kizza2005computer, manz2022encrypt, stinson2018cryptography, nielson2023discovering, von2015cryptoschool, klima2012cryptology, stinson1995introduction, stallings2006cryptography, dong2012cryptographic, de2022cryptography, easttom2019computer, van2021computer, konheim2007computer, sheikh2020comptia, banoth2023classical, vaudenay2006classical}
+Cryptology consists of:
+\begin{enumerate}
+    \item cryptography (protecting information), and
+    \item cryptanalysis (breaking cryptography).
+\end{enumerate}
 
-Cryptology consists of cryptography (protecting information) and cryptanalysis (breaking cryptography).
 
 \emph{Cryptography} is the practice and study of techniques for secure communication in the presence of adverse third parties. \emph{Encryption} refers to the process of changing ordinary text (plaintext) into unintelligible text (ciphertext). \emph{Decryption} is the reverse.
 
@@ -77,9 +79,9 @@ Cryptography uses mathematical algorithms and protocols to ensure the confidenti
 
 Cryptography is thus used to achieve three main security objectives:
 \begin{enumerate}
-    \item Confidentiality: With encryption, it is possible to protect the confidentiality of messages so that only the owners of specific cryptographic keys can read them.
-    \item Integrity: Messages that are secured with a valid Message Authentication Code (MAC) are guaranteed not to have been altered in transit through the Internet (message integrity).
-    \item Authenticity: Messages secured with a valid digital signature can only originate from a sender who knows the corresponding private key (message authentication). The authenticity of the communicating peers can be verified by appropriate authentication protocols (entity authentication).
+    \item \emph{Confidentiality}: With encryption, it is possible to protect the confidentiality of messages so that only the owners of specific cryptographic keys can read them.
+    \item \emph{Integrity}: Messages that are secured with a valid Message Authentication Code (MAC) are guaranteed not to have been altered in transit through the Internet (message integrity).
+    \item \emph{Authenticity}: Messages secured with a valid digital signature can only originate from a sender who knows the corresponding private key (message authentication). The authenticity of the communicating peers can be verified by appropriate authentication protocols (entity authentication).
 \end{enumerate}
 
 
@@ -189,15 +191,132 @@ Checkout Babington Plot, 1586.
 
 \section{Electronic CodeBook (ECB)}
 
+\begin{definition}
+    The \emph{Electronic CodeBook}\index{Electronic CodeBook (ECB)} (ECB) mode
+    is the simplest way to use a block cipher $E_k$ on a message longer than
+    one block. Write the message as a sequence of blocks
+    $m_1, m_2, \ldots, m_t$, padding the last one if necessary. Then
+    \begin{align}
+        c_i &\setn E_k(m_i), & m_i &\setn D_k(c_i)
+    \end{align}
+    for $i = 1, \ldots, t$: each block is encrypted independently, exactly as
+    if it were a message on its own.
+\end{definition}
+
+Because every block uses the same key and no state, ECB is
+\emph{deterministic}: equal plaintext blocks always produce equal ciphertext
+blocks. This leaks the structure of the message --- encrypting an image
+leaves its outline visible --- and lets an adversary delete, replay, or
+reorder blocks. It is also malleable: flipping a bit in $c_i$ flips the same
+bit in $m_i$. ECB needs padding whenever the message length is not a multiple
+of the block size, and for all these reasons it should never be used for
+multi-block data; it is only suitable for single-block values, such as
+wrapping keys.
+
 \section{Cipher Block Chaining (CBC)}
+
+\begin{definition}
+    \emph{Cipher Block Chaining}\index{Cipher Block Chaining (CBC)} (CBC)
+    removes the determinism of ECB by making each ciphertext block depend on
+    all previous ones. Fix an \emph{initialization vector} (IV) $c_0$ --- a
+    block that need not be secret but must be unpredictable --- and set
+    \begin{align}
+        c_i &\setn E_k(m_i \oplus c_{i-1}), & m_i &\setn D_k(c_i) \oplus c_{i-1}
+    \end{align}
+    where $\oplus$ is bitwise XOR. The IV plays the role of $c_0$ in both
+    directions.
+\end{definition}
+
+A bit error in $c_i$ corrupts $m_i$ completely and flips the corresponding
+bit in $m_{i+1}$, but the blocks $m_j$ with $j > i+1$ decrypt correctly: CBC
+is \emph{self-recovering}. Encryption is inherently sequential, whereas
+decryption parallelizes. The IV must be fresh for every message: reusing it
+under the same key leaks when two plaintexts share a prefix. CBC still needs
+padding and provides no integrity --- it is vulnerable to bit-flipping on the
+first block --- so it should be combined with a MAC (encrypt-then-MAC) when
+authenticity matters.
 
 \section{Propogating Cipher Block Chaining (PCBC)}
 
+\begin{definition}
+    \emph{Propagating Cipher Block Chaining}\index{Propagating Cipher Block
+    Chaining (PCBC)} (PCBC) modifies CBC so that each block depends on both
+    the previous ciphertext block and the previous plaintext block. With an
+    IV $c_0$ and $m_0 = 0$, define
+    \begin{align}
+        c_i &\setn E_k(m_i \oplus m_{i-1} \oplus c_{i-1}), \\
+        m_i &\setn D_k(c_i) \oplus m_{i-1} \oplus c_{i-1}.
+    \end{align}
+\end{definition}
+
+The intent was that a change in any ciphertext block propagates to every
+later block, giving a degree of error detection; it was used in Kerberos v4.
+That same propagation means PCBC never recovers from a single error, and it
+does \emph{not} yield a secure MAC: swapping adjacent ciphertext blocks can
+go undetected in some settings. PCBC is legacy and should not be used in new
+designs --- prefer an authenticated mode such as GCM.
+
 \section{Cipher FeedBack (CFB)}
+
+\begin{definition}
+    \emph{Cipher FeedBack}\index{Cipher FeedBack (CFB)} (CFB) turns the block
+    cipher into a stream cipher: rather than encrypting the message, we
+    encrypt the previous ciphertext block and use the result as the
+    keystream. With an IV $c_0$,
+    \begin{align}
+        c_i &\setn m_i \oplus E_k(c_{i-1}), & m_i &\setn c_i \oplus E_k(c_{i-1}).
+    \end{align}
+\end{definition}
+
+Decryption uses the \emph{encryption} function $E_k$, which is convenient in
+hardware. CFB is self-synchronizing: after a corrupted block, the keystream
+is regenerated from the received ciphertext, so the damage is confined to
+about one block and recovery happens once a full block of correct ciphertext
+arrives. No padding is needed and the ciphertext has the length of the
+message. As in every stream mode, the IV must be unique per key; reusing it
+produces a two-time pad. CFB can encrypt segments shorter than a block,
+which makes it practical for streaming protocols.
 
 \section{Output FeedBack (OFB)}
 
+\begin{definition}
+    \emph{Output FeedBack}\index{Output FeedBack (OFB)} (OFB) also builds a
+    stream cipher, but feeds back the \emph{output} of the block cipher
+    instead of the ciphertext. With an IV $o_0$,
+    \begin{align}
+        o_i &\setn E_k(o_{i-1}), & c_i &\setn m_i \oplus o_i, & m_i &\setn c_i \oplus o_i.
+    \end{align}
+\end{definition}
+
+The keystream $o_1, o_2, \ldots$ does not depend on the message, so it can be
+generated in advance, and a transmission error affects only the bits it
+touches (there is no error propagation). The keystream is periodic --- it
+repeats after at most $2^{\text{block size}}$ blocks --- and the mode is
+inherently sequential. Most importantly, the IV must never be reused under
+the same key: that reuses the keystream and reduces the cipher to a one-time
+pad used twice.
+
 \section{CounTeR (CTR)}
+
+\begin{definition}
+    \emph{CounTeR}\index{CounTeR (CTR)} (CTR) mode generates the $i$-th
+    keystream block by encrypting a counter, typically a nonce concatenated
+    with a block counter:
+    \begin{align}
+        c_i &\setn m_i \oplus E_k(\texttt{nonce} \,\|\, i), &
+        m_i &\setn c_i \oplus E_k(\texttt{nonce} \,\|\, i).
+    \end{align}
+\end{definition}
+
+CTR is the most flexible mode: blocks are independent, so it is fully
+parallelizable, allows random access, needs no padding, and the ciphertext
+has the length of the message. Decryption again uses $E_k$. The price is
+that a counter value must never repeat under the same key --- a repeated
+nonce yields a two-time pad, with catastrophic consequences --- and CTR
+provides no integrity, since bit flips in the ciphertext translate directly
+into bit flips in the plaintext. It is therefore used together with a MAC,
+or inside an authenticated mode: GCM, for instance, is CTR combined with
+the GHASH authenticator.
 
 \chapter{Shift cipher}
 \begin{definition}
@@ -350,6 +469,33 @@ A permutation cipher is a special case of a Hill cipher.
 
 \section{Autokey cipher}
 
+\begin{definition}
+    The \emph{autokey cipher}\index{autokey cipher} is a polyalphabetic shift
+    cipher whose key is extended by the message itself. Over $\mathbb{Z}_{26}$,
+    with an initial key $k_1 k_2 \ldots k_s$ and plaintext
+    $m_1 m_2 \ldots m_t$, define the keystream
+    \begin{align}
+        \kappa_i &\setn
+        \begin{cases}
+            k_i & i \le s, \\
+            m_{i-s} & i > s,
+        \end{cases}
+    \end{align}
+    and then
+    \begin{align}
+        c_i &\setn m_i + \kappa_i \pmod{26}, &
+        m_i &\setn c_i - \kappa_i \pmod{26},
+    \end{align}
+    extending the keystream with the recovered plaintext while decrypting.
+\end{definition}
+
+The idea (Vigen\`ere, 1586) avoids the short period of a repeating key, which
+is exactly what Kasiski's examination exploits. A \emph{ciphertext autokey}
+variant feeds back the ciphertext instead of the plaintext, which makes
+decryption self-synchronizing. Both variants are classical ciphers: they
+fall to frequency analysis and known-plaintext attacks, and are of
+historical interest only.
+
 
 \section{Modes of Encryption}
 
@@ -357,8 +503,8 @@ A permutation cipher is a special case of a Hill cipher.
 \begin{enumerate}
     \item \emph{Electronic CodeBook}(ECB): is the simplest block cipher mode of operation. It divides plaintext into fixed -size blocks and encrypts each independently using the same key. Because identical plaintext blocks always produce identical ciphertext blocks, it fails to hide data patters and is generally insecure.
     \item \emph{Cipher Block Chaining}(CBC): xors the plaintext woth the prior ciphertext block. The first block must use an \emph{initialization vector}(IV) because there is no prior block.
-    \item \emph{Cipher FeedBack mode} (CFB): 
-    \item  \emph{Output FeedBack mode} (OFB).
+    \item \emph{Cipher FeedBack mode} (CFB): \todo{add description here}
+    \item  \emph{Output FeedBack mode} (OFB): \todo{add description here}
 
 
 \end{enumerate}
@@ -369,7 +515,7 @@ A permutation cipher is a special case of a Hill cipher.
 
 The following modes create a stream cipher from a block cipher. 
 \begin{enumerate}
-    \item CounTeR mode (CTR).
+    \item CounTeR mode (CTR): \todo{add description here}
 \end{enumerate}
 
 
@@ -408,6 +554,7 @@ The following modes create a stream cipher from a block cipher.
 \chapter{Symmetric key cryptography}
 
 
+\todo{insert sections with detailed content}
 
 
 
@@ -415,13 +562,15 @@ The following modes create a stream cipher from a block cipher.
 
 \chapter{Public Key Cryptography}
 
+\todo{insert sections with detailed content}
 
 
 
 
 
 
-\chapter{Diffie-Hellman (DH) protocol}
+
+\chapter{DH protocol}
 
 Diffie-Hellman (DH) is a mathematical protocol\footnote{A protocol can also be thought as a special case of an algorithm.} that allows two parties to securely establish a shared secret over an insecure public network. Once generated, this shared secret is typically used as an encryption key for faster symmetric algorithms like AES to communicate privately.
 
@@ -478,30 +627,21 @@ The mathematical basis for this algorithm is Discrete Logarithm Problem (DLP).
 
 \end{tikzpicture}
 
+\todo{add more description, and examples}
 
 
-% \begin{pchstack}
-%     \procedure{Alice}{
-%         $a \xleftarrow{\$} \mathbb{Z}_q$\\
-%         $A \gets g^a$\\
-%         \sendmessageright*{$A$}
-%         \\
-%         $K \gets B^a$
-%     }
-%     \pchspace
-%     \procedure{Bob}{
-%         $b \xleftarrow{\$} \mathbb{Z}_q$\\
-%         $B \gets g^b$\\
-%         \sendmessageright*{$B$}
-%         \\
-%         $K \gets A^b$
-%     }
-% \end{pchstack}
+\todo{add protocol's implementation in pseudocode}
 
 
-\chapter{Rivest-Shamir-Adleman (RSA) protocol}
+
+
+\chapter{RSA protocol}
+
 
 Rivest-Shamir-Adleman (RSA) is an asymmetric cryptographic algorithm used by modern computers that relies on factoring integers.
+
+
+\todo{add description}
 
 
 
@@ -550,7 +690,9 @@ The use cases for that
 
 \chapter{AES}
 
-\href{Online AES simulator}{https://aesencryption.net/}
+\todo{add sections with detailed content}
+
+A reference to the \href{Online AES simulator}{https://aesencryption.net/} is provided for further exploration.
 
 
 

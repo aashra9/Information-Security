@@ -1,0 +1,62 @@
+\documentclass[a4paper, 12pt]{book}
+\usepackage{InfoSec}
+
+\title{Information Security \\ Mathematical Preliminaries --- Lab 1 \\ Euclid and Modular Inverses}
+\author{Ahmed U. Ashraf}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents\label{toc}
+
+\chapter{Euclid's algorithm and modular inverses}
+
+\section{Objectives}
+By the end of this lab you should be able to
+\begin{enumerate}
+    \item compute $\gcd(a, b)$ with the Euclidean algorithm;
+    \item run the \emph{extended} Euclidean algorithm to write
+          $\gcd(a, b) = ax + by$;
+    \item find modular inverses and solve congruences with the Chinese
+          remainder theorem (CRT).
+\end{enumerate}
+
+\section{Files}
+\begin{description}
+    \item[\texttt{Lab-01-euclid-and-inverses.ipynb}] --- the Python exercises;
+    \item[\texttt{lab-01.sh}] --- the corresponding shell commands.
+\end{description}
+
+\section{Background}
+The Euclidean algorithm repeatedly replaces $(a, b)$ by $(b, a \bmod b)$
+until the remainder is zero; the last nonzero remainder is $\gcd(a, b)$.
+Recording the quotients along the way yields \emph{Bézout's identity}
+\begin{align}
+    \gcd(a, b) = a x + b y,
+\end{align}
+and hence, when $\gcd(a, m) = 1$, an inverse $a^{-1} \equiv x \pmod{m}$.
+
+The CRT then solves systems
+\begin{align}
+    x \equiv x_1 \pmod{m_1}, \qquad x \equiv x_2 \pmod{m_2}
+\end{align}
+whenever $\gcd(m_1, m_2) = 1$.
+
+\section{Exercises}
+\begin{enumerate}
+    \item Implement \texttt{gcd(a, b)} with a loop and compare with
+          \texttt{math.gcd}.
+    \item Implement \texttt{ext\_gcd(a, b)} returning $(g, x, y)$ with
+          $g = ax + by$, and verify the identity on random inputs.
+    \item Compute the inverse of every unit modulo $12$ and check
+          $a \cdot a^{-1} \equiv 1$.
+    \item Solve $x \equiv 2 \pmod 3$, $x \equiv 3 \pmod 5$,
+          $x \equiv 2 \pmod 7$ with your CRT function and verify the answer.
+\end{enumerate}
+
+\section{Deliverables}
+An executed notebook with all cells running.
+
+\end{document}

@@ -1,0 +1,68 @@
+\documentclass[a4paper, 12pt]{book}
+\usepackage{InfoSec}
+
+\title{Information Security \\ Cryptosystems --- Lab 1 \\ Classical Ciphers}
+\author{Ahmed U. Ashraf}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents\label{toc}
+
+\chapter{Classical ciphers}
+
+\section{Objectives}
+By the end of this lab you should be able to
+\begin{enumerate}
+    \item implement the Caesar and Vigen\`ere ciphers;
+    \item break a Caesar ciphertext by brute force;
+    \item use letter-frequency analysis to start breaking a Vigen\`ere
+          ciphertext.
+\end{enumerate}
+
+\section{Files}
+\begin{description}
+    \item[\texttt{Lab-01-classical-ciphers.ipynb}] --- the Python exercises;
+    \item[\texttt{lab-01.sh}] --- the corresponding shell commands.
+\end{description}
+
+\section{Background}
+Recall that a \emph{shift cipher} over $\mathbb{Z}_{26}$ encrypts with
+$e_k(x) = x + k \pmod{26}$ and decrypts with $d_k(y) = y - k \pmod{26}$; for
+$k = 3$ this is the Caesar cipher.
+
+\begin{definition}
+    The \emph{Vigen\`ere cipher} uses a keyword $k = k_1 k_2 \ldots k_s$ and
+    encrypts a message $m = m_1 m_2 \ldots m_t$ letter by letter with
+    \begin{align}
+        c_i = m_i + \kappa_i \pmod{26}, \qquad \kappa_i = k_{(i-1 \bmod s) + 1},
+    \end{align}
+    that is, a Caesar shift that changes periodically along the message.
+\end{definition}
+
+The Caesar cipher has only 26 keys, so it falls to exhaustive search. The
+Vigen\`ere cipher has many more keys, but if $s$ is small the message is still
+a sum of $s$ interleaved Caesar ciphers, and each one can be attacked with
+letter frequencies --- in English, \texttt{e} is by far the most common
+letter.
+
+\section{Exercises}
+\begin{enumerate}
+    \item Write \texttt{caesar\_encrypt} and \texttt{caesar\_decrypt} and
+          check that they are inverse to each other for all $26$ keys.
+    \item Decrypt \texttt{HPHTWWXPPELEXTOYTRSE} without being told the key:
+          print all $26$ shifts and pick the readable one.
+    \item Write \texttt{vigenere} for encryption and decryption (only
+          letters are shifted; spaces and punctuation pass through).
+    \item Encrypt a paragraph of English with a keyword of your choice and
+          find the keyword length by looking for repeated sequences in the
+          ciphertext.
+\end{enumerate}
+
+\section{Deliverables}
+An executed notebook with all cells running and short answers to the
+questions in the exercise cells.
+
+\end{document}

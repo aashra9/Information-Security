@@ -1,0 +1,56 @@
+\documentclass[a4paper, 12pt]{book}
+\usepackage{InfoSec}
+
+\title{Information Security \\ Transport Layer Security --- Lab 2 \\ Certificate Validation}
+\author{Ahmed U. Ashraf}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents\label{toc}
+
+\chapter{Why a certificate is rejected}
+
+\section{Objectives}
+By the end of this lab you should be able to
+\begin{enumerate}
+    \item produce certificates that fail each validation check
+          independently: untrusted issuer, expired, wrong hostname;
+    \item read \texttt{openssl verify} error codes;
+    \item explain which check a given error message corresponds to.
+\end{enumerate}
+
+\section{Files}
+\begin{description}
+    \item[\texttt{Lab-02-certificate-validation.ipynb}] --- the Python exercises;
+    \item[\texttt{lab-02.sh}] --- the corresponding shell commands.
+\end{description}
+
+\section{Background}
+A TLS client accepts a server certificate only if
+\begin{enumerate}
+    \item the chain ends in a trusted root,
+    \item every certificate is inside its validity window,
+    \item the requested hostname matches the certificate's SAN.
+\end{enumerate}
+Each check fails with a different error, and telling them apart is the
+first step of every debugging session.
+
+\section{Exercises}
+\begin{enumerate}
+    \item Build one CA and three server certificates: a good one, an expired
+          one, and one for the wrong hostname.
+    \item Run \texttt{openssl verify} against each and record the exit code
+          and error message.
+    \item For the expired certificate, show that adding \texttt{-attime}
+          changes the verdict while everything else stays fixed.
+    \item Summarize the mapping ``error message $\to$ failed check'' in a
+          table in the notebook.
+\end{enumerate}
+
+\section{Deliverables}
+An executed notebook with the table filled in.
+
+\end{document}

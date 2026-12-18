@@ -1,0 +1,4 @@
+# Pinned for reproducible notebook execution (local and CI).
+jupyter==1.1.1
+matplotlib==3.11.1
+numpy==2.5.2

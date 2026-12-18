@@ -2,7 +2,10 @@ services:
   opencode:
     build:
       context: .
-      dockerfile: Dockerfile
+      args:
+        CLI_PACKAGE: "@opencode/cli"
+        CLI_VERSION: "2.6.3"
+        CLI_BIN: opencode
     image: informationsecurity-opencode:latest
     stdin_open: true
     tty: true
@@ -14,7 +17,10 @@ services:
   kilo:
     build:
       context: .
-      dockerfile: Dockerfile.kilo
+      args:
+        CLI_PACKAGE: "@kilocode/cli"
+        CLI_VERSION: "7.9.0"
+        CLI_BIN: kilo
     image: informationsecurity-kilo:latest
     stdin_open: true
     tty: true

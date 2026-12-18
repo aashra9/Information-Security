@@ -1,0 +1,55 @@
+\documentclass[a4paper, 12pt]{book}
+\usepackage{InfoSec}
+
+\title{Information Security \\ Public Key Infrastructure --- Lab 2 \\ Certificate Forensics}
+\author{Ahmed U. Ashraf}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents\label{toc}
+
+\chapter{Parsing and validating certificates}
+
+\section{Objectives}
+By the end of this lab you should be able to
+\begin{enumerate}
+    \item parse a PEM certificate and read its fields in Python;
+    \item match a hostname against SAN entries, including wildcards;
+    \item tell an expired certificate apart from an untrusted one.
+\end{enumerate}
+
+\section{Files}
+\begin{description}
+    \item[\texttt{Lab-02-certificate-forensics.ipynb}] --- the Python exercises;
+    \item[\texttt{lab-02.sh}] --- the corresponding shell commands.
+\end{description}
+
+\section{Background}
+A server certificate is only accepted if \emph{all} of the following hold:
+it chains to a trusted root, it is within its validity window, and the
+requested hostname matches a SAN entry. Each check fails independently, so
+when a connection fails it matters which one broke.
+
+\section{Exercises}
+\begin{enumerate}
+    \item Generate a CA and a certificate for
+          \texttt{*.example.com}, then parse it with
+          \texttt{cryptography.x509}.
+    \item Write \texttt{matches(host, san)} supporting exact names,
+          \texttt{127.0.0.1} and wildcards; test it on
+          \texttt{a.example.com}, \texttt{a.b.example.com},
+          \texttt{example.com}.
+    \item Generate an already-expired certificate and show that
+          \texttt{openssl verify -attime} rejects it while the chain is
+          otherwise valid.
+    \item Load a bundle containing two concatenated PEM certificates and
+          print one line per certificate.
+\end{enumerate}
+
+\section{Deliverables}
+An executed notebook with short answers.
+
+\end{document}

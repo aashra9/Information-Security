@@ -1,0 +1,61 @@
+\documentclass[a4paper, 12pt]{book}
+\usepackage{InfoSec}
+
+\title{Information Security \\ Network Layers --- Lab 1 \\ Packet Anatomy}
+\author{Ahmed U. Ashraf}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents\label{toc}
+
+\chapter{Building and parsing packets by hand}
+
+\section{Objectives}
+By the end of this lab you should be able to
+\begin{enumerate}
+    \item lay out an IPv4 header field by field;
+    \item compute and verify the IPv4 header checksum;
+    \item write and read a minimal pcap file.
+\end{enumerate}
+
+\section{Files}
+\begin{description}
+    \item[\texttt{Lab-01-packet-anatomy.ipynb}] --- the Python exercises;
+    \item[\texttt{lab-01.sh}] --- the corresponding shell commands.
+\end{description}
+
+\section{Background}
+An IPv4 header is 20 bytes (without options):
+\begin{center}
+\begin{tabular}{ll}
+    byte 0 & version (4 bits) + IHL (4 bits) \\
+    byte 1 & DSCP/ECN \\
+    bytes 2--3 & total length \\
+    bytes 4--5 & identification \\
+    bytes 6--7 & flags + fragment offset \\
+    byte 8 & TTL \\
+    byte 9 & protocol (6 = TCP, 17 = UDP) \\
+    bytes 10--11 & header checksum \\
+    bytes 12--15 & source address \\
+    bytes 16--19 & destination address
+\end{tabular}
+\end{center}
+The checksum is the 16-bit one's complement of the one's complement sum of
+all 16-bit words of the header.
+
+\section{Exercises}
+\begin{enumerate}
+    \item Pack an IPv4 header with \texttt{struct}, fill in the checksum,
+          and check that the checksum of the finished header is zero.
+    \item Add a UDP header and payload, and parse everything back.
+    \item Wrap the packet in an Ethernet frame, write a pcap file, read it
+          back, and (if available) display it with \texttt{tcpdump -r}.
+\end{enumerate}
+
+\section{Deliverables}
+An executed notebook.
+
+\end{document}

@@ -1,0 +1,54 @@
+\documentclass[a4paper, 12pt]{book}
+\usepackage{InfoSec}
+
+\title{Information Security \\ Mathematical Preliminaries --- Lab 2 \\ Hashing and the Birthday Bound}
+\author{Ahmed U. Ashraf}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents\label{toc}
+
+\chapter{Hash functions and the birthday bound}
+
+\section{Objectives}
+By the end of this lab you should be able to
+\begin{enumerate}
+    \item compute SHA-2/3 digests and explain their fixed-size output;
+    \item observe the \emph{avalanche effect}: a one-bit input change flips
+          about half of the output bits;
+    \item measure birthday collisions on truncated digests and compare with
+          the $\sqrt{2^{n}}$ prediction.
+\end{enumerate}
+
+\section{Files}
+\begin{description}
+    \item[\texttt{Lab-02-hashing-and-birthday.ipynb}] --- the Python exercises;
+    \item[\texttt{lab-02.sh}] --- the corresponding shell commands.
+\end{description}
+
+\section{Background}
+For a hash $h$ with $n$-bit output, a collision $h(x) = h(x')$ is expected
+after only about $\sqrt{\pi/2} \cdot 2^{n/2}$ random inputs --- the birthday
+paradox. This is why a $128$-bit digest gives at most $64$ bits of collision
+resistance, and why MD5 (128-bit output) is no longer trusted.
+
+\section{Exercises}
+\begin{enumerate}
+    \item Compute \texttt{sha256} of \texttt{b"hello"} and of
+          \texttt{b"hellp"}; count how many of the 256 output bits differ.
+    \item Repeat the avalanche measurement for 100 random single-bit input
+          flips and average the Hamming distance.
+    \item Truncate SHA-256 to 16 bits and collect random inputs until a
+          collision appears; record how many inputs were needed.
+    \item Repeat the experiment 20 times; compare the average with the
+          theoretical $\sqrt{\pi/2} \cdot 2^{8} \approx 402$.
+\end{enumerate}
+
+\section{Deliverables}
+An executed notebook with a short discussion of whether the measurements
+agree with theory.
+
+\end{document}

@@ -1,11 +1,11 @@
-\ProvidesPackage{InfoSec}
-%--- We create a style file for all projects related to matroids.
+\ProvidesPackage{InfoSec}[2026/12/18 v8.3 Shared style for the Information Security notes]
+%--- We create a style file for all projects related to information security.
 
 
 % Author: Ahmed Ashraf
 % Email: aashra9@gmail.com
 % Dated: March 09, 2025
-% Version: 2.4
+% Version: 8.3 (keep in sync with \infosecversion at the end of this file)
 
 
 %--- Notation for this document. Skip it now. Only read if needed
@@ -13,16 +13,12 @@
 %--- TOC: Table of Contents
 
 
-\usepackage[utf8]{inputenc}
-%--- This specifies an input encoding. We will be using UTF-8 encoding.
-%--- For example, we can write Résumé rather than R\'esum\'e directly into the latex document.
-%--- This might be redundant in newer versions.
+%--- UTF-8 is the default input encoding in modern LaTeX (since 2018), so
+%--- inputenc is intentionally not loaded.
 \usepackage[T1]{fontenc}
 %--- supports accented characters
 \usepackage{lmodern}
 %--- The Latin Modern fonts
-\usepackage{textcomp}
-%--- Text Companion
 
 
 % \usepackage{microtype}
@@ -62,7 +58,7 @@
 \setlength{\epigraphwidth}{0.6\textwidth}
 \usepackage{marginnote} % for margin note
 \usepackage{tcolorbox}
-\tcbuselibrary{most}
+\tcbuselibrary{skins, breakable}
 
 %--- \usepackage{glossaries}
 %--- glossary for symbols and notation asked by overleaf good for bigger documents
@@ -94,7 +90,7 @@
 
 
 %--- Special Math Packages
-\usepackage{stmaryrd, mathrsfs, thmtools, upgreek, mathtools, faktor, ytableau, shuffle, bm, simplebnf}   
+\usepackage{stmaryrd, mathrsfs, thmtools, upgreek, mathtools, faktor, kbordermatrix, ytableau, shuffle, bm, simplebnf}
 %--- stmaryrd: TCS symbols eg. \llbracket \rrbracket, diamond
 %--- mathrsfs: Raph Smith Formal Script eg. \mathscr{} looks better
 %--- thmtools: Clickable theorem eg. example continues
@@ -104,9 +100,8 @@
 %--- kbordermatrix: for matrices with labelling entries outside the border
 %--- ytableau: for making young tableau
 %--- shuffle: for shuffle product
-%--- mathabx: squigly arrows
 %--- bm: for bold font for 0 and 1
-%--- syntax: for Backus Naur form of syntax
+%--- simplebnf: for Backus Naur form of syntax
 \usepackage{manfnt} %--- for Bourbaki's symbol \dbend
 %--- Note: Use \dbend without (dollar) math environment
 \usepackage[makeroom]{cancel} % for striking a letter
@@ -126,6 +121,12 @@
 % \newcommand{\bbone}{\text{\usefont{U}{bbold}{m}{n}1}}  % Raw font hack
 % \newcommand{\bbzero}{\text{\usefont{U}{bbold}{m}{n}0}}  % Raw font hack
 
+% stmaryrd has no bold face. Do NOT try to declare U/stmry/b/n here: the
+% bold symbol font ends up in the normal math version's font list, and any
+% declaration makes footnote-sized math fail with "Font U/stmry/b/n/5 not
+% found". Leaving it undeclared lets NFSS substitute the medium face with a
+% harmless warning.
+
 
 
 
@@ -139,12 +140,15 @@
 %--- etoolbox: this will help us define subtitle
 %--- which we do right below
 \makeatletter
+\providecommand{\@subtitle}{}
 \def\subtitle#1{\gdef\@subtitle{#1}}
 \patchcmd\maketitle
   {{\LARGE \@title \par}}
   {{\LARGE \@title \par}%
    \vskip 1.5em
    {\Large \@subtitle \par}}
+  {}
+  {\PackageWarning{InfoSec}{Could not patch \string\maketitle\space for subtitles}}
 \makeatother
 
 
@@ -157,11 +161,11 @@
 
 
 
-
 %--- For hyperlinking text
 \usepackage[linktoc=all]{hyperref}
 %--- Use \texorpdfstring{<TeX>}{<pdfstring>} for mathematical section names
 %--- backref=page option: bibliography entry will include a link to the page(s) where the citation occurred
+\usepackage{bookmark}
 
 
 
@@ -220,7 +224,6 @@
 % {\ifx#1\@empty \hyperchapter[#2]{\hyperlink{toc.appendix.\thechapter}{#2}}
 %  \else \hyperchapter[#1]{\hyperlink{toc.appendix.\thechapter}{#2}}
 %  \fi}
-\makeatother
 
 
 %--- The chapter headings of appendices are redirecting to frontpage rather than their respective position on toc.
@@ -263,16 +266,13 @@
 
 
 
-%--- For testing
-\usepackage{blindtext}
-%--- to insert blind text for testing eg. \blindtext
-
-
 \usepackage{booktabs}
 
 \usepackage{array, blkarray}
+\usepackage{tabularx}
 %--- array: for various kind of arrays: multicolumn, tabular environment
-%---blkarray: for environments: matrix, bmatrix, pmatrix, vmatrix
+%--- blkarray: for environments: matrix, bmatrix, pmatrix, vmatrix
+%--- tabularx: tables with an adjustable-width X column
 
 
 
@@ -331,55 +331,51 @@
 % \usepackage{setspace}
 \usepackage[english]{babel}
 
-% fonts
+% fonts (lmodern is already loaded near the top of this file)
 %\usepackage[T1]{fontenc}
-\usepackage{lmodern}   % Latin modern for sans serif
 %\usepackage{mathpazo}  % Palatino for serif and math
 %--- mathpazo makes font look nice, but it conflicts with bm
 \usepackage{sansmath} % for sanserif
-% \usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage[protrusion=true,expansion=true]{microtype} % better justification
 %\usepackage{mathscinet}
 
 
 
 %\usepackage{breqn} % for equations spanning multiple lines
 
-\usepackage[ruled,,vlined,linesnumbered]{algorithm2e}
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
 \RestyleAlgo{ruled}
 
 %--------- TikZ commands for algorithms as flowcharts
 \usetikzlibrary{shapes.geometric, arrows}
-\tikzstyle{startstop} = [rectangle, rounded corners, 
-minimum width=3cm, 
-minimum height=1cm,
-text centered, 
-draw=black, 
-fill=red!30]
-
-\tikzstyle{io} = [trapezium, 
-trapezium stretches=true, % A later addition
-trapezium left angle=70, 
-trapezium right angle=110, 
-minimum width=3cm,
-minimum height=1cm, text centered, 
-draw=black, fill=blue!30]
-
-\tikzstyle{process} = [rectangle, 
-minimum width=3cm, 
-minimum height=1cm, 
-text centered, 
-text width=3cm, 
-draw=black, 
-fill=orange!30]
-
-\tikzstyle{decision} = [diamond,
-aspect=2,
-text centered,
-draw=black,
-fill=green!30]
-
-
-\tikzstyle{arrow} = [thick,->,>=stealth]
+\tikzset{
+  startstop/.style={rectangle, rounded corners,
+    minimum width=3cm,
+    minimum height=1cm,
+    text centered,
+    draw=black,
+    fill=red!30},
+  io/.style={trapezium,
+    trapezium stretches=true, % A later addition
+    trapezium left angle=70,
+    trapezium right angle=110,
+    minimum width=3cm,
+    minimum height=1cm, text centered,
+    draw=black, fill=blue!30},
+  process/.style={rectangle,
+    minimum width=3cm,
+    minimum height=1cm,
+    text centered,
+    text width=3cm,
+    draw=black,
+    fill=orange!30},
+  decision/.style={diamond,
+    aspect=2,
+    text centered,
+    draw=black,
+    fill=green!30},
+  arrow/.style={thick,->,>=stealth},
+}
 
 
 
@@ -398,8 +394,6 @@ fill=green!30]
 
 
 
-
-\usepackage{etoc}
 
 \usepackage{bbding}
 
@@ -442,9 +436,6 @@ fill=green!30]
 
 
 
-
-
-% various environments
 % various environments
 \theoremstyle{remark}
 \newtheorem{theorem}{Theorem}[chapter] % change this later to section
@@ -453,8 +444,6 @@ fill=green!30]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{conjecture}[theorem]{Conjecture}
 \newtheorem{nonexample}[theorem]{Nonexample}
-% a different one for example-likes
-\theoremstyle{remark}
 \newtheorem{exercise}[theorem]{Exercise}
 \newtheorem{jargon}[theorem]{Jargon}
 \newtheorem{axiom}[theorem]{Axiom}
@@ -471,16 +460,13 @@ fill=green!30]
 \newtheorem{myth}[theorem]{Myth}
 \newtheorem{dequivalence}[theorem]{Equivalent Definitions}
 
-
-
 % Scratchwork
 % idea from "Proofs by Jay Cummings"
 \newtheorem{scratchwork}[theorem]{Scratchwork} 
 
 \newtheorem{axioms}[theorem]{Axioms}
 \newtheorem{example}[theorem]{Example}
-%\newtheorem{problem}[theorem]{Problem}
-%\newtheorem{algorithm}[theorem]{Algorithm}
+% \newtheorem{algorithm}[theorem]{Algorithm} % clashes with algorithm2e
 \newtheorem{claim}[theorem]{Claim}
 \newtheorem{corollary}[theorem]{Corollary}
 \newtheorem{remark}[theorem]{Remark}
@@ -489,7 +475,12 @@ fill=green!30]
 \newtheorem{formula}[theorem]{Formula}
 \newtheorem{problem}[theorem]{Problem}
 
-
+%--- Chapter-qualified hyperref anchors so theorem environments and footnotes
+%--- do not collide across chapters (duplicate PDF destinations).
+\makeatletter
+\renewcommand{\theHtheorem}{\thechapter.\arabic{theorem}}
+\renewcommand{\theHfootnote}{\thechapter.\arabic{footnote}}
+\makeatother
 
 
 
@@ -529,7 +520,7 @@ fill=green!30]
 \definecolor{ao}{rgb}{0.0, 0.0, 1.0}
 \newcommand\Sage{\textcolor{ao}{\mathsf{Sage}}~}
 
-%--- Can use \bf 
+%--- Can use \bf (still used by the notes, e.g. {\bf Pepin's primality test})
 \DeclareOldFontCommand{\bf}{\normalfont\bfseries}{\mathbf} 
 
 %--- Multichoose symbol
@@ -538,8 +529,13 @@ fill=green!30]
 %--- Integers in sans math
 \newcommand{\sanset}[1]{\mbox{\sansmath$\mathsf{#1}$}}
 
-\usepackage{tcolorbox}
-\tcbuselibrary{skins}
+%--- Incomplete-material markers. The manuscript is written with inline
+%--- \todo{...} notes for material still to be written (proofs, examples,
+%--- diagrams, citations). Set \todosfalse (or pass class option "notodos")
+%--- to compile them out of the final PDF.
+\newif\iftodos
+\todostrue
+\newcommand{\todo}[1]{\iftodos\textcolor{red}{[#1]}\fi}
 
 %--- sidenote
 \newcommand{\sidenote}[1]{%
@@ -598,6 +594,17 @@ fill=green!30]
   \genfrac{[}{]}{0pt}{}{#1}{#2}%
 }
 
+%--- For Eulerian numbers
+\newcommand{\eulerian}[2]{%
+  \left< \hspace{-2mm}
+    \begin{array}{c}
+      {#1}\\
+      {#2}
+    \end{array} \hspace{-2mm} 
+  \right>
+%
+}
+
 %--- For a bigger sum symbol as a matrix entry
 \newcommand\dsum[2]{{\displaystyle\sum_{#1}^{#2}}} 
 
@@ -615,6 +622,21 @@ fill=green!30]
 \newcommand{\caution}{\raisebox{0.8ex}{\scalebox{0.5}{\dbend}}}
 
 
+%--- Defining tetra symbol for K4
+\newcommand{\tetra}{
+{\begin{tikzpicture}[scale=0.035,tempstyle/.style={ inner sep=0pt}]
+		\node [style=tempstyle] (0) at (0, 7.25) {};
+		\node [style=tempstyle] (1) at (-3.25, 1) {};
+		\node [style=tempstyle] (2) at (3.25, 1) {};
+		\node [style=tempstyle] (3) at (0, 3.25) {};
+		\draw (0.center) to (1.center);
+		\draw (1.center) to (2.center);
+		\draw (0.center) to (2.center);
+		\draw (1.center) to (3.center);
+		\draw (0.center) to (3.center);
+		\draw (3.center) to (2.center);
+\end{tikzpicture}}
+}
 
 
 %--- General notation
@@ -654,7 +676,6 @@ fill=green!30]
 \newcommand{\wff}{\mathrm{wff}} % well-formed formulas
 \newcommand{\PL}{\mathsf{PL}} % propositional logic
 \newcommand{\Var}{\mathrm{Var}} % set of variables of propositional logic
-
 
 
 
@@ -720,11 +741,6 @@ fill=green!30]
 \setlength{\headheight}{14.5pt}
 \usepackage{multirow}
 
-\makeatletter
-\providecommand{\subtitle}[1]{\gdef\@subtitle{#1}}
-\providecommand{\@subtitle}{}
-\makeatother
-
 \newcommand{\infosecversion}{8.3}
 \pagestyle{fancy}
 \lhead{}
@@ -732,4 +748,4 @@ fill=green!30]
 \cfoot{\thepage\ of \pageref{LastPage}}
 \rfoot{Version~\infosecversion}
 
-
+\endinput

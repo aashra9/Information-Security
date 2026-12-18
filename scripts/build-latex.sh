@@ -32,8 +32,8 @@ export BSTINPUTS="$ROOT_DIR/Bibliography:${BSTINPUTS:-}"
 rm -f -- \
   "$BASE.aux" "$BASE.bbl" "$BASE.blg" "$BASE.bcf" "$BASE.idx" \
   "$BASE.ilg" "$BASE.ind" "$BASE.log" "$BASE.out" "$BASE.toc" \
-  "$BASE.fls" "$BASE.fdb_latexmk" "$BASE.synctex.gz" \
-  "$BASE.pass1.log" "$BASE.pass2.log" "$BASE.pass3.log" \
+  "$BASE.fls" "$BASE.fdb_latexmk" "$BASE.run.xml" "$BASE.synctex.gz" \
+  "$BASE-blx.bib" "$BASE.pass1.log" "$BASE.pass2.log" "$BASE.pass3.log" \
   "$BASE.bibtex.log" "$BASE.makeindex.log"
 
 run_pdflatex() {
@@ -41,6 +41,7 @@ run_pdflatex() {
   echo "==> $BASE.tex: pdflatex pass $pass"
   pdflatex \
     -shell-escape \
+    -synctex=1 \
     -interaction=nonstopmode \
     -halt-on-error \
     -file-line-error \

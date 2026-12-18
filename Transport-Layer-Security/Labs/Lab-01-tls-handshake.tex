@@ -1,0 +1,52 @@
+\documentclass[a4paper, 12pt]{book}
+\usepackage{InfoSec}
+
+\title{Information Security \\ Transport Layer Security --- Lab 1 \\ TLS Handshake Forensics}
+\author{Ahmed U. Ashraf}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents\label{toc}
+
+\chapter{Watching a TLS handshake}
+
+\section{Objectives}
+By the end of this lab you should be able to
+\begin{enumerate}
+    \item run a local TLS server and connect to it;
+    \item read the negotiated protocol version and cipher suite;
+    \item extract and parse the server certificate from a live connection.
+\end{enumerate}
+
+\section{Files}
+\begin{description}
+    \item[\texttt{Lab-01-tls-handshake.ipynb}] --- the Python exercises;
+    \item[\texttt{lab-01.sh}] --- the corresponding shell commands.
+\end{description}
+
+\section{Background}
+A TLS handshake negotiates a protocol version and a cipher suite, authenticates
+the server (usually with an X.509 certificate), and derives shared traffic
+keys. With \texttt{openssl s\_server} we get a deliberately minimal server on
+\texttt{127.0.0.1}, so everything stays on your own machine.
+
+\section{Exercises}
+\begin{enumerate}
+    \item Start \texttt{openssl s\_server} with a throwaway certificate and
+          connect with \texttt{openssl s\_client}.
+    \item Do the same from Python with \texttt{ssl}; print
+          \texttt{version()}, \texttt{cipher()} and the peer certificate.
+    \item Repeat with a verifying context that trusts your root CA.
+          Why does it say \texttt{localhost} must be passed as
+          \texttt{server\_hostname}?
+    \item Try connecting with a context that does not trust the CA and read
+          the exception.
+\end{enumerate}
+
+\section{Deliverables}
+An executed notebook with all cells running.
+
+\end{document}

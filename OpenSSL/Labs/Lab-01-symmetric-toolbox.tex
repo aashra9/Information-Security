@@ -1,0 +1,50 @@
+\documentclass[a4paper, 12pt]{book}
+\usepackage{InfoSec}
+
+\title{Information Security \\ OpenSSL --- Lab 1 \\ The Symmetric Toolbox}
+\author{Ahmed U. Ashraf}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents\label{toc}
+
+\chapter{Digests, MACs, and symmetric encryption}
+
+\section{Objectives}
+By the end of this lab you should be able to
+\begin{enumerate}
+    \item compute digests and HMACs with \texttt{openssl} and with Python;
+    \item encrypt and decrypt with a raw key and IV;
+    \item see why AES-GCM (an AEAD) rejects tampered ciphertexts.
+\end{enumerate}
+
+\section{Files}
+\begin{description}
+    \item[\texttt{Lab-01-symmetric-toolbox.ipynb}] --- the Python exercises;
+    \item[\texttt{lab-01.sh}] --- the corresponding shell commands.
+\end{description}
+
+\section{Background}
+A digest is a fixed-size fingerprint; an HMAC is a keyed digest used as a
+MAC. For encryption, \texttt{openssl enc} takes a raw key (\texttt{-K}) and
+IV (\texttt{-iv}) in hex, or derives them from a password
+(\texttt{-pbkdf2 -pass}). AES-GCM additionally authenticates the ciphertext.
+
+\section{Exercises}
+\begin{enumerate}
+    \item Compute SHA-256 of a message in the shell and in Python; they
+          must agree byte for byte.
+    \item Compute an HMAC-SHA256 with a shared key the same way.
+    \item Encrypt with AES-CBC under a random key/IV, decrypt, and compare.
+          What happens if the IV is wrong?
+    \item Encrypt with AES-GCM, flip one ciphertext bit, and show that
+          decryption raises an exception instead of returning garbage.
+\end{enumerate}
+
+\section{Deliverables}
+An executed notebook.
+
+\end{document}

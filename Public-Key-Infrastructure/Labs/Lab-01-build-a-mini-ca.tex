@@ -1,0 +1,54 @@
+\documentclass[a4paper, 12pt]{book}
+\usepackage{InfoSec}
+
+\title{Information Security \\ Public Key Infrastructure --- Lab 1 \\ Build a Mini CA}
+\author{Ahmed U. Ashraf}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents\label{toc}
+
+\chapter{Building a certificate chain}
+
+\section{Objectives}
+By the end of this lab you should be able to
+\begin{enumerate}
+    \item create a self-signed root certificate authority;
+    \item generate a server key pair and a certificate signing request
+          (CSR);
+    \item sign the CSR with the root CA and verify the resulting chain.
+\end{enumerate}
+
+\section{Files}
+\begin{description}
+    \item[\texttt{Lab-01-build-a-mini-ca.ipynb}] --- the Python exercises;
+    \item[\texttt{lab-01.sh}] --- the corresponding shell commands.
+\end{description}
+
+\section{Background}
+A certificate binds a subject name to a public key and is signed by a
+certificate authority (CA). A verifier trusts a small set of \emph{root}
+certificates and accepts a server certificate if a chain of signatures
+leads back to a trusted root. In this lab we play the CA ourselves.
+
+\section{Exercises}
+\begin{enumerate}
+    \item Generate a root CA certificate with
+          \texttt{basicConstraints: CA:TRUE} and a server certificate with
+          \texttt{CA:FALSE} and a subject alternative name (SAN) for
+          \texttt{localhost}.
+    \item Print the subject, issuer, validity window, and SANs of both
+          certificates.
+    \item Verify the server certificate against the root with both
+          \texttt{cryptography} and \texttt{openssl verify}.
+    \item Inspect the certificate in a text editor: find the signature
+          algorithm and the serial number.
+\end{enumerate}
+
+\section{Deliverables}
+An executed notebook with all cells running.
+
+\end{document}
