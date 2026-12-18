@@ -4,9 +4,11 @@ on:
   push:
     paths:
       - 'Mathematical-Preliminaries/Lean-Files/**'
+      - '.github/workflows/lean_action_ci.yml'
   pull_request:
     paths:
       - 'Mathematical-Preliminaries/Lean-Files/**'
+      - '.github/workflows/lean_action_ci.yml'
   workflow_dispatch:
 
 jobs:

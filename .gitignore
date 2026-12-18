@@ -15,6 +15,14 @@
 *.ilg
 *.brf
 _minted/
+*.data.minted
+*-SAVE-ERROR
+*-blx.bib
+*.pass1.log
+*.pass2.log
+*.pass3.log
+*.bibtex.log
+*.makeindex.log
 build/
 
 # macOS
@@ -23,6 +31,7 @@ build/
 # Jupyter
 .ipynb_checkpoints/
 .jupyter/
+.notebook-check/
 *.ipynb_checkpoints
 
 # Lean
@@ -35,6 +44,7 @@ __pycache__/
 
 # Outputs
 *.pdf
+version.dat
 
 # Misc artifacts
 passwd_hash_v1.txt

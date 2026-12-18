@@ -1,77 +1,9 @@
 \documentclass[a4paper, 12pt]{book} % changed from scrbook
 % not using \documentclass[a4paper, twoside=semi]{scrreprt} anymore
-\usepackage{csquotes}
-
-\usepackage{../Files/Style/InfoSec}
-\usepackage[style=alphabetic, backref=true]{biblatex}
-\addbibresource{../Bibliography/references.bib}
+\usepackage{InfoSec}
 \usepackage{cryptocode}
 \usepackage{bytefield}
 \usepackage{msc}
-
-% \definecolor{bg}{RGB}{0.39,0.27,0.27}
-% \definecolor{fg}{RGB}{220,220,220}
-% \definecolor{keyword}{RGB}{130,170,255}
-% \definecolor{comment}{RGB}{120,120,120}
-% \definecolor{string}{RGB}{255,200,120}
-
-\lstdefinestyle{darkbash}{
-    backgroundcolor=\color{bg},
-    basicstyle=\scriptsize\ttfamily\color{fg},
-    keywordstyle=\color{keyword},
-    commentstyle=\color{comment},
-    autogobble=true,
-    stringstyle=\color{string},
-    breaklines=true,
-    showstringspaces=false,
-    frame=single
-}
-
-% \usepackage{titlesec}
-% \setkomafont{chapter}{\Huge\bfseries}
-% \setkomafont{section}{\Large\bfseries}
-% \setkomafont{subsection}{\large\bfseries}
-\usepackage{fancyhdr, lastpage}
-\usepackage{lstautogobble}
-\usepackage{euscript}
-
-
-\makeatletter
-\providecommand{\subtitle}[1]{\gdef\@subtitle{#1}}
-\providecommand{\@subtitle}{}
-\makeatother
-
-
-\usepackage{booktabs}
-\usepackage{array}
-\usepackage{multirow}
-
-
-
-
-\usepackage{newfloat}
-%\usepackage{tocloft}
-
-% % Define new float environment
-% \DeclareFloatingEnvironment[
-%   fileext=lof,
-%   listname={List of Flowcharts},
-%   name=Flowchart,
-% ]{flowchart}
-
-
-\pagestyle{fancy}
-%\fancyhf{}
-\lhead{}
-\chead{}
-%\rhead{Introduction to the Theory of Computation}
-\cfoot{\thepage\ of \pageref{LastPage}}
-\rfoot{Version 8.3}
-
-
-
-
-\RequirePackage{etex} 
 
 
 %--- The documentation for the title can be found at: https://en.wikibooks.org/wiki/LaTeX/Title_Creation
@@ -575,9 +507,9 @@ Rivest-Shamir-Adleman (RSA) is an asymmetric cryptographic algorithm used by mod
 
 \chapter{Models of encryption}
 
-\subsection{Symmetric encryption model}
+\section{Symmetric encryption model}
 \begin{figure}[H]
-    \includegraphics[scale=0.3]{symmetricmodel.png}
+    \includegraphics[scale=0.3]{../Files/Figures/symmetricmodel.png}
 \end{figure}
 The use cases for that are
 \begin{enumerate}
@@ -596,7 +528,7 @@ Requirements for symmetric encryption:
 
 \subsection{Public key encryption model}
 \begin{figure}[H]
-    \includegraphics[scale=0.3]{publickey.png}
+    \includegraphics[scale=0.3]{../Files/Figures/publickey.png}
 \end{figure}
 The use cases for that
 \begin{enumerate}
@@ -609,7 +541,7 @@ The use cases for that
 
 \subsection{Public key digital signature model}
 \begin{figure}[H]
-    \includegraphics[scale=0.3]{publickeysign.png}
+    \includegraphics[scale=0.3]{../Files/Figures/publickeysign.png}
 \end{figure}
 
 
@@ -631,14 +563,13 @@ The use cases for that
 
 %-- Computation Engineering by Ganesh Gopalakrishnan
 
-\cite{adamson2012set}
-
 % \nocite{*}
 
 
 
 
-\printbibliography
+\bibliographystyle{alpha}
+\bibliography{references}
 \printindex
 
 

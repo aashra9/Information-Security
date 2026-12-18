@@ -1,94 +1,9 @@
 \documentclass[a4paper, 12pt]{book} % changed from scrbook
 % not using \documentclass[a4paper, twoside=semi]{scrreprt} anymore
 
-\usepackage{../Files/Style/InfoSec}
+\usepackage{InfoSec}
 \usepackage{algorithmic}
 
-
-\definecolor{bg}{RGB}{20,20,20}
-\definecolor{fg}{RGB}{220,220,220}
-\definecolor{keyword}{RGB}{130,170,255}
-\definecolor{comment}{RGB}{120,120,120}
-\definecolor{string}{RGB}{255,200,120}
-
-\lstdefinestyle{darkbash}{
-    backgroundcolor=\color{bg},
-    basicstyle=\scriptsize\ttfamily\color{fg},
-    keywordstyle=\color{keyword},
-    commentstyle=\color{comment},
-    autogobble=true,
-    stringstyle=\color{string},
-    breaklines=true,
-    showstringspaces=false,
-    frame=single
-}
-
-% ------------------------------------------------
-% Dracula background
-% ------------------------------------------------
-\definecolor{draculabg}{HTML}{282A36}
-
-% ------------------------------------------------
-% Minted / Pygments
-% ------------------------------------------------
-\setminted{
-    style=dracula,
-    bgcolor=draculabg,
-    fontsize=\small,
-    fontfamily=tt,
-    breaklines=true,
-    autogobble=false,
-    tabsize=4,
-    linenos=false,
-    framesep=0pt,
-    baselinestretch=1.05
-}
-
-% \usepackage{titlesec}
-% \setkomafont{chapter}{\Huge\bfseries}
-% \setkomafont{section}{\Large\bfseries}
-% \setkomafont{subsection}{\large\bfseries}
-\usepackage{fancyhdr, lastpage}
-\usepackage{lstautogobble}
-\usepackage{euscript}
-
-
-\makeatletter
-\providecommand{\subtitle}[1]{\gdef\@subtitle{#1}}
-\providecommand{\@subtitle}{}
-\makeatother
-
-
-\usepackage{booktabs}
-\usepackage{array}
-\usepackage{multirow}
-
-
-
-
-\usepackage{newfloat}
-%\usepackage{tocloft}
-
-% % Define new float environment
-% \DeclareFloatingEnvironment[
-%   fileext=lof,
-%   listname={List of Flowcharts},
-%   name=Flowchart,
-% ]{flowchart}
-
-
-\pagestyle{fancy}
-%\fancyhf{}
-\lhead{}
-\chead{}
-%\rhead{Introduction to the Theory of Computation}
-\cfoot{\thepage\ of \pageref{LastPage}}
-\rfoot{Version 8.3}
-
-
-
-
-\RequirePackage{etex} 
 
 
 %--- The documentation for the title can be found at: https://en.wikibooks.org/wiki/LaTeX/Title_Creation
@@ -143,6 +58,8 @@
 
 \chapter{Integers}
 \label{ch:integers}
+\notebook{00-prime-numbers.ipynb}
+
 References are \cite{slinko2015algebra, childs2019cryptology,silverman2008introduction, shemanske2017modern}
 
 
@@ -1880,7 +1797,6 @@ uses the conditional probability $\pr(x|y)$ of a plaintext $x$ given a ciphertex
 \chapter{Information Theory}
 \label{ch:infotheory}
 Information theory was founded by Claude Shannon in 1948 as a discipline to study the quantification, storage, and communication of information. In the past decades, it has played a critical role in modern communication as well as many other applications in engineering and computer science.  
-% Mutual information and the Kullback-Leibler (KL) divergence 
 
 
 \section{Information}
@@ -2528,6 +2444,7 @@ The Message Digest (version 5) algorithm (MD5) is a widely used hash function pr
     MD5 is considered \emph{completely broken}\index{MD5!broken} for collision resistance: Wang et al.\ (2004) found collisions in seconds on a standard PC. MD5 collision exploits (e.g., the Flame malware, 2012) demonstrate that MD5 must not be used for security-critical applications. However, MD5 is still used for non-security purposes such as checksums for data integrity.
 \end{example}
 
+\notebook{08-hashing.ipynb}
 \notebook{09-hash-functions.ipynb}
 
 \chapter{Codes}
@@ -2914,7 +2831,8 @@ $n$-bit symmetric key.
 
 
 
-\printbibliography
+\bibliographystyle{alpha}
+\bibliography{references}
 \printindex
 
 

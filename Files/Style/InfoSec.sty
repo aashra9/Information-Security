@@ -5,7 +5,7 @@
 % Author: Ahmed Ashraf
 % Email: aashra9@gmail.com
 % Dated: March 09, 2025
-% Version: 2.3
+% Version: 2.4
 
 
 %--- Notation for this document. Skip it now. Only read if needed
@@ -32,10 +32,8 @@
 
 
 
-\usepackage{etex}
-%--- This increase the number of registers available for allocation
-%--- The newer distribution may not need this
-%--- This is important
+% The etex package is no longer needed by modern LaTeX kernels (and warns
+% when loaded), so it is intentionally omitted here.
 
 
 
@@ -150,7 +148,9 @@
 \makeatother
 
 
-% Bibliography is configured per-document (bibtex or biblatex).
+% Bibliography is plain BibTeX. Each document declares
+% \bibliographystyle{alpha} and \bibliography{references}; the build script
+% puts the shared Bibliography directory on BIBINPUTS/BSTINPUTS.
 
 
 
@@ -159,7 +159,7 @@
 
 
 %--- For hyperlinking text
-\usepackage[pdftex, linktoc=all]{hyperref}
+\usepackage[linktoc=all]{hyperref}
 %--- Use \texorpdfstring{<TeX>}{<pdfstring>} for mathematical section names
 %--- backref=page option: bibliography entry will include a link to the page(s) where the citation occurred
 
@@ -286,16 +286,8 @@
 %--- float: to put figures and tables strictly where we would like them to be
 
 
-\usepackage{bbm}
 \usepackage{tablefootnote} %--- for footnotes in tables
 
-%--- Counting version number
-\usepackage{mVersion} 
-%--- mVersion: provides version with build number.
-\setVersion{2025.7} 
-%--- Sets the "official" version number. We are using the format year.month.build
-\increaseBuild 
-%--- Increases the build number at each build.
 
 
 
@@ -673,5 +665,71 @@ fill=green!30]
 \newcommand{\wt}{\mathrm{wt}} % weight of a codeword
 \newcommand{\enc}{\mathrm{enc}} % encoding
 \newcommand{\dec}{\mathrm{dec}} % decoding
+
+%------------------------------------------------------------
+% Shared setup for all InfoSec book chapters.
+% Individual documents only declare their document class,
+% document-specific packages, bibliography resource, and title.
+%------------------------------------------------------------
+
+% Bibliography. Each document supplies \bibliographystyle and \bibliography;
+% this shared file only loads the citation-friendly quoting package.
+\usepackage{csquotes}
+
+% Code listings and syntax highlighting.
+\usepackage{listings}
+\usepackage{lstautogobble}
+\usepackage{euscript}
+
+\definecolor{bg}{RGB}{20,20,20}
+\definecolor{fg}{RGB}{220,220,220}
+\definecolor{keyword}{RGB}{130,170,255}
+\definecolor{comment}{RGB}{120,120,120}
+\definecolor{string}{RGB}{255,200,120}
+\definecolor{draculabg}{HTML}{282A36}
+
+\lstdefinestyle{darkbash}{
+    backgroundcolor=\color{bg},
+    basicstyle=\scriptsize\ttfamily\color{fg},
+    keywordstyle=\color{keyword},
+    commentstyle=\color{comment},
+    autogobble=true,
+    stringstyle=\color{string},
+    breaklines=true,
+    showstringspaces=false,
+    frame=single
+}
+
+\setminted{
+    style=dracula,
+    bgcolor=draculabg,
+    fontsize=\small,
+    fontfamily=tt,
+    breaklines=true,
+    autogobble=false,
+    tabsize=4,
+    linenos=false,
+    framesep=0pt,
+    baselinestretch=1.05
+}
+
+% Tables, floats, headers, and the title-page subtitle.
+\usepackage{fancyhdr, lastpage}
+% fancyhdr warns when the default 12pt headheight is too small for the
+% chosen fonts; reserve enough room up front.
+\setlength{\headheight}{14.5pt}
+\usepackage{multirow}
+
+\makeatletter
+\providecommand{\subtitle}[1]{\gdef\@subtitle{#1}}
+\providecommand{\@subtitle}{}
+\makeatother
+
+\newcommand{\infosecversion}{8.3}
+\pagestyle{fancy}
+\lhead{}
+\chead{}
+\cfoot{\thepage\ of \pageref{LastPage}}
+\rfoot{Version~\infosecversion}
 
 

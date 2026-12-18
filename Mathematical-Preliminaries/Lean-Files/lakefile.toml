@@ -1,10 +1,13 @@
 name = "Lean-Files"
 version = "0.1.0"
-defaultTargets = ["lean-files"]
+defaultTargets = ["LeanFiles", "lean-files"]
 
 [[lean_lib]]
 name = "LeanFiles"
 
+[[lean_exe]]
+name = "lean-files"
+root = "Main"
 
 [[require]]
 name = "mathlib"

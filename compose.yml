@@ -1,0 +1,28 @@
+services:
+  opencode:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: informationsecurity-opencode:latest
+    stdin_open: true
+    tty: true
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+      - opencode_data:/root/.local/share/opencode
+
+  kilo:
+    build:
+      context: .
+      dockerfile: Dockerfile.kilo
+    image: informationsecurity-kilo:latest
+    stdin_open: true
+    tty: true
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+      - kilo_config:/root/.config/kilo
+
+volumes:
+  opencode_data:
+  kilo_config:
