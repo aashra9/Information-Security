@@ -1,0 +1,52 @@
+\documentclass[a4paper, 12pt]{book}
+\usepackage{InfoSec}
+
+\title{Tools \\ Lab 11 --- SoftHSM}
+\author{Ahmed U. Ashraf}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents\label{toc}
+
+\chapter{Lab 11: SoftHSM and PKCS\#11}
+
+\section{Objectives}
+By the end of this lab you should be able to
+\begin{enumerate}
+    \item explain what an HSM provides and what PKCS\#11 standardizes;
+    \item derive a key hierarchy (master key $\to$ wrapping key $\to$
+          data key) in Python;
+    \item use \texttt{softhsm2-util} and \texttt{pkcs11-tool} if installed.
+\end{enumerate}
+
+\section{Files}
+\begin{description}
+    \item[\texttt{Lab-11-softhsm.ipynb}] --- the Python exercises;
+    \item[\texttt{lab-11.sh}] --- the shell walkthrough.
+\end{description}
+
+\section{Background}
+A hardware security module keeps keys non-exportable: cryptographic
+operations happen \emph{inside} it. PKCS\#11 is the vendor-neutral API
+(libraries, slots, tokens, objects, sessions). SoftHSM2 implements that API
+in software, which is enough to develop and test code that later runs
+against real hardware.
+
+\section{Exercises}
+\begin{enumerate}
+    \item Initialize a token (if SoftHSM is installed) and list slots.
+    \item Generate an RSA key pair \emph{on the token} and confirm the
+          private key cannot be read out.
+    \item In Python, implement a key hierarchy with HKDF: one master key
+          derives a wrapping key, which wraps a data key (AES KeyWrap).
+    \item Discuss: what does the HSM protect against that a file-based key
+          does not?
+\end{enumerate}
+
+\section{Deliverables}
+An executed notebook.
+
+\end{document}

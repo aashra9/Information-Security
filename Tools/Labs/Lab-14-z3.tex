@@ -1,0 +1,45 @@
+\documentclass[a4paper, 12pt]{book}
+\usepackage{InfoSec}
+
+\title{Tools \\ Lab 14 --- Z3}
+\author{Ahmed U. Ashraf}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents\label{toc}
+
+\chapter{Lab 14: Z3}
+
+\section{Objectives}
+By the end of this lab you should be able to
+\begin{enumerate}
+    \item decide formulas over integers and bit-vectors with Z3;
+    \item prove a statement by showing its negation is unsatisfiable;
+    \item solve a small puzzle and a bit-vector overflow question.
+\end{enumerate}
+
+\section{Files}
+\begin{description}
+    \item[\texttt{Lab-14-z3.ipynb}] --- the Python exercises;
+    \item[\texttt{lab-14.sh}] --- the shell walkthrough.
+\end{description}
+
+\section{Exercises}
+\begin{enumerate}
+    \item Solve $x^2 + y^2 = 25$ with $x, y > 0$ and print the model.
+    \item Prove $\forall x\ y \in \mathbb{Z}:\ x + y = y + x$ by showing
+          the negation is \texttt{unsat}.
+    \item Solve the puzzle: $a + b + c = 10$, $a < b < c$,
+          $a$ even --- enumerate \emph{all} solutions with
+          \texttt{s.check()} in a loop.
+    \item Bit-vectors: with 8-bit unsigned integers, find $x$ with
+          $x + 1 < x$ (overflow!). What does $x$ have to be?
+\end{enumerate}
+
+\section{Deliverables}
+An executed notebook.
+
+\end{document}

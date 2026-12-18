@@ -1,0 +1,46 @@
+\documentclass[a4paper, 12pt]{book}
+\usepackage{InfoSec}
+
+\title{Tools \\ Lab 08 --- Kubernetes}
+\author{Ahmed U. Ashraf}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents\label{toc}
+
+\chapter{Lab 08: Kubernetes}
+
+\section{Objectives}
+By the end of this lab you should be able to
+\begin{enumerate}
+    \item read and validate a Deployment manifest;
+    \item find misconfigurations in YAML with a small checker;
+    \item use \texttt{kubectl} in client-only mode (no cluster needed).
+\end{enumerate}
+
+\section{Files}
+\begin{description}
+    \item[\texttt{Lab-08-kubernetes.ipynb}] --- the Python exercises;
+    \item[\texttt{lab-08.sh}] --- the shell walkthrough.
+\end{description}
+
+\section{Exercises}
+\begin{enumerate}
+    \item Parse the Deployment YAML with \texttt{yaml.safe\_load} and print
+          containers, images, and ports.
+    \item Write a checker that flags: \texttt{:latest} image tags, missing
+          resource limits, \texttt{privileged: true}, and missing
+          \texttt{runAsNonRoot}.
+    \item If \texttt{kubectl} is installed, dry-run the manifest with
+          \texttt{kubectl apply --dry-run=client -f}.
+    \item Explain why a Kubernetes \texttt{Secret} is not secret by
+          default.
+\end{enumerate}
+
+\section{Deliverables}
+An executed notebook.
+
+\end{document}

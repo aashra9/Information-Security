@@ -1,0 +1,45 @@
+\documentclass[a4paper, 12pt]{book}
+\usepackage{InfoSec}
+
+\title{Tools \\ Lab 07 --- Docker}
+\author{Ahmed U. Ashraf}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents\label{toc}
+
+\chapter{Lab 07: Docker}
+
+\section{Objectives}
+By the end of this lab you should be able to
+\begin{enumerate}
+    \item write a small, non-root Dockerfile;
+    \item build and run it if a Docker daemon is available;
+    \item spot the classic Dockerfile security mistakes.
+\end{enumerate}
+
+\section{Files}
+\begin{description}
+    \item[\texttt{Lab-07-docker.ipynb}] --- the Python exercises;
+    \item[\texttt{lab-07.sh}] --- the shell walkthrough.
+\end{description}
+
+\section{Exercises}
+\begin{enumerate}
+    \item Write a Dockerfile lint in Python: flag \texttt{FROM} images
+          without a pin, a missing \texttt{USER}, and \texttt{ADD} of remote
+          URLs (use \texttt{COPY} instead).
+    \item Run your linter on a deliberately bad Dockerfile and on a good
+          one.
+    \item Build and run the good image if \texttt{docker} works.
+    \item Explain why a secret copied into a layer stays in the image even
+          if a later layer deletes the file.
+\end{enumerate}
+
+\section{Deliverables}
+An executed notebook.
+
+\end{document}

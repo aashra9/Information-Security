@@ -236,7 +236,7 @@ padding and provides no integrity --- it is vulnerable to bit-flipping on the
 first block --- so it should be combined with a MAC (encrypt-then-MAC) when
 authenticity matters.
 
-\section{Propogating Cipher Block Chaining (PCBC)}
+\section{Propagating Cipher Block Chaining (PCBC)}
 
 \begin{definition}
     \emph{Propagating Cipher Block Chaining}\index{Propagating Cipher Block
@@ -341,7 +341,7 @@ the GHASH authenticator.
     \begin{align}
         d_k(y) &\setn y - k \pmod{26} 
     \end{align}
-    Consider the usual encoding $\{0,1,\ldots,25\} \equiv \{A, B, \ldots, Z\}$ and take $k = 3$, then this corresponds to the \textsf{Caeser} cipher \index{Caeser cipher}.
+    Consider the usual encoding $\{0,1,\ldots,25\} \equiv \{A, B, \ldots, Z\}$ and take $k = 3$, then this corresponds to the \textsf{Caesar} cipher \index{Caesar cipher}.
 \end{example}
 
 \begin{example}
@@ -483,7 +483,7 @@ A permutation cipher is a special case of a Hill cipher.
     \end{align}
     and then
     \begin{align}
-        c_i &\setn m_i + \kappa_i \pmod{26}, &
+        c_i &\setn m_i + \kappa_i \pmod{26}, \\
         m_i &\setn c_i - \kappa_i \pmod{26},
     \end{align}
     extending the keystream with the recovered plaintext while decrypting.
@@ -501,10 +501,10 @@ historical interest only.
 
 
 \begin{enumerate}
-    \item \emph{Electronic CodeBook}(ECB): is the simplest block cipher mode of operation. It divides plaintext into fixed -size blocks and encrypts each independently using the same key. Because identical plaintext blocks always produce identical ciphertext blocks, it fails to hide data patters and is generally insecure.
-    \item \emph{Cipher Block Chaining}(CBC): xors the plaintext woth the prior ciphertext block. The first block must use an \emph{initialization vector}(IV) because there is no prior block.
-    \item \emph{Cipher FeedBack mode} (CFB): \todo{add description here}
-    \item  \emph{Output FeedBack mode} (OFB): \todo{add description here}
+    \item \emph{Electronic CodeBook}(ECB): is the simplest block cipher mode of operation. It divides plaintext into fixed-size blocks and encrypts each independently using the same key. Because identical plaintext blocks always produce identical ciphertext blocks, it fails to hide data patterns and is generally insecure.
+    \item \emph{Cipher Block Chaining}(CBC): xors the plaintext with the prior ciphertext block. The first block must use an \emph{initialization vector}(IV) because there is no prior block.
+    \item \emph{Cipher FeedBack mode} (CFB): encrypts the previous ciphertext block and XORs the result with the plaintext, so the block cipher becomes a stream cipher. Decryption uses the encryption function, no padding is needed, and the receiver resynchronizes one block after an error.
+    \item  \emph{Output FeedBack mode} (OFB): repeatedly encrypts the previous keystream block (starting from an IV) to produce a keystream independent of the message, then XORs it with the plaintext. Errors do not propagate, but the keystream is periodic, so an IV must never be reused under the same key.
 
 
 \end{enumerate}
@@ -515,7 +515,7 @@ historical interest only.
 
 The following modes create a stream cipher from a block cipher. 
 \begin{enumerate}
-    \item CounTeR mode (CTR): \todo{add description here}
+    \item CounTeR mode (CTR): encrypts a counter (typically a nonce followed by a block index) to form the keystream, which is XORed with the message. It is fully parallelizable, allows random access, needs no padding, and turns the block cipher into a stream cipher --- but a counter value must never repeat under the same key.
 \end{enumerate}
 
 
@@ -553,8 +553,83 @@ The following modes create a stream cipher from a block cipher.
 
 \chapter{Symmetric key cryptography}
 
+Symmetric cryptography uses \emph{one} key for both directions: the sender
+encrypts with $k$ and the receiver decrypts with the same $k$. It is the workhorse
+of practical security --- every TLS session, disk encryption scheme, and
+messaging app ultimately runs a symmetric cipher, often after setting up the
+key with a public-key protocol.
 
-\todo{insert sections with detailed content}
+\begin{definition}
+    A \emph{symmetric cryptosystem} consists of a plaintext space
+    $\EuScript{P}$, a ciphertext space $\EuScript{C}$, and a key space
+    $\EuScript{K}$, together with encryption maps
+    $e_k \colon \EuScript{P} \to \EuScript{C}$ and decryption maps
+    $d_k \colon \EuScript{C} \to \EuScript{P}$ for each $k \in \EuScript{K}$,
+    such that $d_k(e_k(m)) = m$ for every $m \in \EuScript{P}$.
+\end{definition}
+
+\section{The one-time pad}
+
+Take $\EuScript{P} = \EuScript{C} = \EuScript{K} = \{0,1\}^\ell$, choose
+$k \in \EuScript{K}$ uniformly at random, and set
+\begin{align}
+    e_k(m) = m \oplus k, \qquad d_k(c) = c \oplus k,
+\end{align}
+where $\oplus$ is bitwise XOR. Because $k$ is uniform and used only once,
+the ciphertext is uniformly distributed and independent of $m$: an
+adversary learns \emph{nothing} about the plaintext. Shannon called this
+\emph{perfect secrecy}. The catch is the key handling: the key must be as
+long as the message, uniformly random, and never reused --- reusing it
+gives the two-time pad, where $c_1 \oplus c_2 = m_1 \oplus m_2$.
+
+\section{Stream ciphers}
+
+A \emph{stream cipher} replaces the random pad by a pseudorandom
+\emph{keystream} generated from a short key (and a nonce):
+\begin{align}
+    c_i = m_i \oplus z_i, \qquad z = \mathrm{Keystream}(k, \mathrm{nonce}).
+\end{align}
+It is as fast as the generator, produces ciphertext of the same length as
+the message (no padding), and is ideal for streaming data. Its security
+reduces to the keystream being indistinguishable from random --- and to the
+nonce never repeating under the same key. Examples: ChaCha20, Salsa20, and
+the block-cipher-based modes CFB, OFB, and CTR from earlier.
+
+\section{Block ciphers}
+
+A \emph{block cipher} is a family of invertible maps on fixed-size blocks:
+\begin{align}
+    E_k \colon \{0,1\}^n \to \{0,1\}^n,
+\end{align}
+where $n$ is the block size (128 bits for AES). For each key, $E_k$ is a
+permutation, and $D_k = E_k^{-1}$. To handle messages longer than one
+block, a \emph{mode of operation} (ECB, CBC, CFB, OFB, CTR, GCM, \ldots) is
+used. Desirable properties, in Shannon's language, are \emph{confusion}
+(each ciphertext bit depends on many key bits) and \emph{diffusion}
+(each ciphertext bit depends on many plaintext bits). Examples: AES
+(the modern standard, see the AES chapter), DES, and 3DES.
+
+\section{Security notions}
+
+Modern definitions are game-based: an adversary $\mathcal{A}$ plays a game
+against a challenger and must guess something it should not be able to.
+The most common are:
+\begin{enumerate}
+    \item \emph{IND-CPA} (indistinguishability under chosen plaintext
+          attack): $\mathcal{A}$ may encrypt arbitrary plaintexts and must
+          distinguish $e_k(m_0)$ from $e_k(m_1)$ for a pair it chooses.
+          A deterministic cipher such as ECB cannot pass this.
+    \item \emph{IND-CCA}: as above, but $\mathcal{A}$ may also decrypt
+          everything except the challenge ciphertext.
+    \item \emph{Authenticated encryption} (AEAD): both secrecy and
+          integrity --- the recipient rejects any modified ciphertext.
+          AES-GCM and ChaCha20-Poly1305 are standard examples.
+\end{enumerate}
+
+\section{Labs}
+
+Hands-on exercises for this chapter live in
+\texttt{Cryptosystems/Labs/}: classical ciphers and block cipher modes.
 
 
 
@@ -562,7 +637,69 @@ The following modes create a stream cipher from a block cipher.
 
 \chapter{Public Key Cryptography}
 
-\todo{insert sections with detailed content}
+Public-key (asymmetric) cryptography gives each party a \emph{key pair}: a
+public key that may be published, and a private key that must be kept
+secret. It solves the key distribution problem of symmetric cryptography,
+at the cost of being much slower --- which is why in practice it is used to
+establish or transport a symmetric key (\emph{hybrid encryption}).
+
+\section{The two-key idea}
+
+Instead of one shared key, we have two complementary operations:
+\begin{align}
+    c = E_{pk}(m), \qquad m = D_{sk}(c),
+\end{align}
+where $pk$ is public and $sk$ is private. Anyone can encrypt to the owner of
+$sk$, but only the owner can decrypt. Swapping the roles gives signatures:
+only the owner of $sk$ can produce $s = \mathrm{Sign}_{sk}(m)$, and anyone
+can check it with $pk$.
+
+\section{Hard problems}
+
+Public-key schemes are built from problems believed to be intractable:
+\begin{enumerate}
+    \item \emph{Integer factorization}: given $n = pq$, find $p$ and $q$
+          (basis of RSA).
+    \item \emph{Discrete logarithm problem} (DLP): given $g$ and $g^x$ in a
+          group, find $x$ (basis of Diffie--Hellman and DSA).
+    \item \emph{Elliptic curve discrete logarithm}: the same in the group of
+          points of an elliptic curve, where the best known attacks need
+          far larger classical effort per bit of key.
+\end{enumerate}
+Also central are one-way functions (easy to compute, hard to invert) and
+\emph{trapdoor} one-way functions (hard to invert unless one knows an extra
+secret) --- the latter are exactly what makes decryption possible.
+
+\section{Public key encryption}
+
+\begin{definition}
+    A \emph{public key encryption scheme} is a triple of algorithms
+    $(\mathrm{Gen}, E, D)$: $\mathrm{Gen}$ outputs a key pair $(pk, sk)$;
+    $E_{pk}(m)$ encrypts; $D_{sk}(c)$ decrypts, with $D_{sk}(E_{pk}(m)) = m$.
+\end{definition}
+Textbook RSA (see the RSA chapter) is deterministic and thus malleable;
+padding schemes such as OAEP make it IND-CCA secure. Other examples:
+ElGamal (built on Diffie--Hellman), ECIES, and post-quantum schemes such as
+ML-KEM.
+
+\section{Digital signatures}
+
+\begin{definition}
+    A \emph{signature scheme} is a triple $(\mathrm{Gen}, \mathrm{Sign},
+    \mathrm{Verify})$ with $\mathrm{Verify}_{pk}(m, \mathrm{Sign}_{sk}(m)) =
+    \mathrm{accept}$ for all messages $m$.
+\end{definition}
+The standard security notion is \emph{existential unforgeability under
+chosen-message attack} (EUF-CMA): even after seeing signatures on many
+messages, an adversary cannot produce a valid signature on a new one.
+Examples: RSA-PSS, ECDSA, Ed25519.
+
+\section{Why hybrid encryption wins}
+
+Public-key operations are orders of magnitude slower than AES or ChaCha20.
+The usual pattern is therefore: use Diffie--Hellman (or RSA key transport)
+to agree on a fresh symmetric key, then encrypt the bulk data symmetrically.
+TLS, SSH, and PGP all follow this recipe.
 
 
 
@@ -577,9 +714,6 @@ Diffie-Hellman (DH) is a mathematical protocol\footnote{A protocol can also be t
 DH is still in use today, but certain precautions have to be taken with respect to its building blocks. Authentication also needs to be implemented on top of DH to prevent man-in-the-middle threats.
 
 The mathematical basis for this algorithm is Discrete Logarithm Problem (DLP).
-\usetikzlibrary{arrows.meta, calc, positioning}
-
-\usetikzlibrary{arrows.meta, calc, positioning}
 \usetikzlibrary{arrows.meta, calc, positioning}
 
 \begin{tikzpicture}[
@@ -627,10 +761,81 @@ The mathematical basis for this algorithm is Discrete Logarithm Problem (DLP).
 
 \end{tikzpicture}
 
-\todo{add more description, and examples}
+\section{The protocol}
 
+Let $p$ be a prime and $g$ a generator of the multiplicative group
+$\mathbb{Z}_p^\times = \{1, 2, \ldots, p-1\}$ (in practice one uses a
+subgroup of prime order). Both parameters are public.
 
-\todo{add protocol's implementation in pseudocode}
+\begin{enumerate}
+    \item Alice picks a secret exponent $a \in \{2, \ldots, p-2\}$ and sends
+          $A = g^a \bmod p$.
+    \item Bob picks a secret exponent $b \in \{2, \ldots, p-2\}$ and sends
+          $B = g^b \bmod p$.
+    \item Alice computes $K_A = B^a \bmod p$.
+    \item Bob computes $K_B = A^b \bmod p$.
+\end{enumerate}
+
+\section{Correctness}
+
+Both parties end up with the same value because exponentiation commutes:
+\begin{align}
+    K_A = B^a = (g^b)^a = g^{ab} = (g^a)^b = A^b = K_B \pmod p.
+\end{align}
+An eavesdropper sees $p$, $g$, $A = g^a$ and $B = g^b$, and must compute
+$g^{ab}$ --- the \emph{Computational Diffie--Hellman} (CDH) assumption says
+this is hard. Distinguishing $g^{ab}$ from a random group element is the
+\emph{Decisional Diffie--Hellman} (DDH) assumption, and recovering $a$ from
+$g^a$ is the discrete logarithm problem. Note that DLP $\Rightarrow$ CDH
+$\Rightarrow$ DDH in the sense that a break of the weaker one breaks the
+harder one --- so DDH is the strongest assumption to hold.
+
+\section{Worked example}
+
+Take $p = 23$ and $g = 5$. Alice picks $a = 6$, so
+$A = 5^6 \equiv 8 \pmod{23}$. Bob picks $b = 15$, so
+$B = 5^{15} \equiv 19 \pmod{23}$. Then
+\begin{align}
+    K_A &= 19^6 \equiv 2 \pmod{23}, &
+    K_B &= 8^{15} \equiv 2 \pmod{23},
+\end{align}
+and both share $K = 2$. An eavesdropper seeing $(23, 5, 8, 19)$ must solve
+$5^x \equiv 8$ or $5^x \equiv 19$, i.e.\ a discrete logarithm. With numbers
+this small it is trivial by brute force --- $a = 6$ and $b = 15$ --- which is
+why real deployments use groups of at least 2048 bits (or elliptic curves).
+
+\section{Man-in-the-middle attack}
+
+Plain DH does not authenticate the parties. Mallory can sit between them:
+she receives $A$, sends her own $M_A = g^{m_1}$ to Bob, receives $B$, sends
+$M_B = g^{m_2}$ to Alice. Alice and Bob believe they share a key with each
+other, but in fact Alice shares $g^{am_1}$ with Mallory and Bob shares
+$g^{bm_2}$ with Mallory. Fixes include signing the exchanged values with
+long-term keys (as in TLS with certificates), or using a pre-shared key or
+password to authenticate (as in PAKE protocols).
+
+\section{Pseudocode}
+
+\begin{algorithm}[H]
+    \caption{Diffie--Hellman key exchange}
+    \KwIn{A prime $p$ and a generator $g$ of $\mathbb{Z}_p^\times$}
+    \KwOut{A shared secret $K = g^{ab} \bmod p$}
+    Alice chooses $a \in \{2, \ldots, p-2\}$ uniformly at random\;
+    $A \gets g^{a} \bmod p$\;
+    Bob chooses $b \in \{2, \ldots, p-2\}$ uniformly at random\;
+    $B \gets g^{b} \bmod p$\;
+    Alice sends $A$ to Bob and receives $B$\;
+    Bob sends $B$ to Alice and receives $A$\;
+    Alice computes $K_A \gets B^{a} \bmod p$\;
+    Bob computes $K_B \gets A^{b} \bmod p$\;
+    \Return{$K_A = K_B$}
+\end{algorithm}
+
+In Python this is just \texttt{pow(B, a, p)} --- modular exponentiation with
+a modulus is a built-in, which makes the arithmetic side trivial and the
+protocol side (authentication!) the hard part. A full toy implementation
+lives in \texttt{Mathematical-Preliminaries/Lean-Files} for the number theory
+and in the \texttt{Cryptosystems/Labs} notebooks for the cipher modes.
 
 
 
@@ -640,8 +845,59 @@ The mathematical basis for this algorithm is Discrete Logarithm Problem (DLP).
 
 Rivest-Shamir-Adleman (RSA) is an asymmetric cryptographic algorithm used by modern computers that relies on factoring integers.
 
+\section{Key generation}
+\begin{enumerate}
+    \item Pick two distinct large primes $p$ and $q$ and set $n = pq$.
+    \item Compute $\varphi(n) = (p-1)(q-1)$ (or the Carmichael value
+          $\lambda(n) = \operatorname{lcm}(p-1, q-1)$).
+    \item Choose a public exponent $e$ with $\gcd(e, \varphi(n)) = 1$,
+          usually $e = 65537$.
+    \item Compute $d \equiv e^{-1} \pmod{\varphi(n)}$ with the extended
+          Euclidean algorithm.
+\end{enumerate}
+The public key is $(n, e)$; the private key is $(n, d)$ (plus the primes
+$p, q$, which are needed for efficient decryption with CRT).
 
-\todo{add description}
+\section{Encryption and decryption}
+For a message $m \in \{0, 1, \ldots, n-1\}$,
+\begin{align}
+    c &= m^{e} \bmod n, & m &= c^{d} \bmod n.
+\end{align}
+
+\section{Correctness}
+Since $ed \equiv 1 \pmod{\varphi(n)}$, say $ed = 1 + t\varphi(n)$, Euler's
+theorem gives, for $\gcd(m, n) = 1$,
+\begin{align}
+    c^{d} = m^{ed} = m \cdot (m^{\varphi(n)})^{t} \equiv m \pmod n.
+\end{align}
+The case where $m$ shares a factor with $n$ is handled by the CRT (the
+congruence holds modulo $p$ and modulo $q$ separately), so decryption
+always recovers $m$.
+
+\section{Worked example}
+Take $p = 61$, $q = 53$, so $n = 3233$ and $\varphi(n) = 3120$. With
+$e = 17$ the inverse is $d = 2753$, since $17 \cdot 2753 = 46801 = 15 \cdot
+3120 + 1$. Encrypting $m = 65$:
+\begin{align}
+    c &= 65^{17} \bmod 3233 = 2790, &
+    m &= 2790^{2753} \bmod 3233 = 65.
+\end{align}
+With $n = 3233$ this is of course trivially breakable --- $3233 = 53 \cdot
+61$ --- but it shows all the moving parts.
+
+\section{Security and padding}
+The security rests on the \emph{RSA problem}: inverting $x \mapsto x^e
+\bmod n$ without $d$, which is believed to require factoring $n$ (for large
+$n$; factoring records today reach a few hundred decimal digits). Textbook
+RSA is \emph{deterministic} and \emph{malleable}:
+$E(m_1) \cdot E(m_2) = E(m_1 m_2 \bmod n)$, which enables chosen-ciphertext
+attacks. Practical RSA therefore always uses padding:
+\begin{enumerate}
+    \item encryption: RSA-OAEP;
+    \item signatures: RSA-PSS or PKCS\#1 v1.5.
+\end{enumerate}
+Factoring is also easy for a quantum computer (Shor's algorithm), so
+post-quantum migration (e.g.\ ML-KEM) is planned for RSA-based systems.
 
 
 
@@ -690,9 +946,58 @@ The use cases for that
 
 \chapter{AES}
 
-\todo{add sections with detailed content}
+The \emph{Advanced Encryption Standard} (AES, FIPS 197) is a block cipher with
+128-bit blocks and keys of 128, 192, or 256 bits. It was selected in 2001
+from the Rijndael submission by Daemen and Rijmen, and is the default block
+cipher of the internet.
 
-A reference to the \href{Online AES simulator}{https://aesencryption.net/} is provided for further exploration.
+\section{The state}
+
+AES operates on a \emph{state}: the 16 bytes of a block arranged in a
+$4 \times 4$ column-major matrix,
+\begin{align}
+    \begin{pmatrix}
+        s_{0,0} & s_{0,1} & s_{0,2} & s_{0,3} \\
+        s_{1,0} & s_{1,1} & s_{1,2} & s_{1,3} \\
+        s_{2,0} & s_{2,1} & s_{2,2} & s_{2,3} \\
+        s_{3,0} & s_{3,1} & s_{3,2} & s_{3,3}
+    \end{pmatrix}.
+\end{align}
+
+\section{The round function}
+Each round applies four operations:
+\begin{enumerate}
+    \item \emph{SubBytes}: each byte is replaced by its image under the
+          S-box, a fixed nonlinear permutation of 256 elements built from
+          inversion in the field $\mathbb{F}_{2^8}$ and an affine map.
+    \item \emph{ShiftRows}: row $i$ is cyclically shifted left by $i$.
+    \item \emph{MixColumns}: each column is multiplied by a fixed invertible
+          matrix over $\mathbb{F}_{2^8}$.
+    \item \emph{AddRoundKey}: the state is XORed with a round key from the
+          key schedule.
+\end{enumerate}
+SubBytes supplies confusion, ShiftRows and MixColumns supply diffusion. The
+number of rounds is 10 for a 128-bit key, 12 for 192-bit, and 14 for 256-bit.
+The first round applies AddRoundKey before the rounds, and the final round
+omits MixColumns. Decryption is the inverse operation with the reverse round
+keys.
+
+\section{Key schedule}
+The 128-bit key is expanded into 11 round keys of 16 bytes each. Words are
+extended one at a time; every fourth word goes through \emph{RotWord}, the
+S-box (SubWord), and an XOR with a round constant (Rcon). Similar schedules
+with more steps apply to 192- and 256-bit keys.
+
+\section{Why it is the standard}
+AES is fast in both software (table lookups, AES-NI instructions) and
+hardware, has a clean algebraic structure, and no practical key-recovery
+attack is known after more than two decades of analysis. The realistic
+threats are implementation bugs --- padding oracles and side-channel leaks
+--- not the cipher itself. Since the whole cipher is a permutation, AES must
+always be used inside a mode such as GCM (see the modes of encryption
+section).
+
+A reference to the \href{https://aesencryption.net/}{Online AES simulator} is provided for further exploration.
 
 
 

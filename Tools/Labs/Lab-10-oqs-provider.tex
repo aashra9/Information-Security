@@ -1,0 +1,51 @@
+\documentclass[a4paper, 12pt]{book}
+\usepackage{InfoSec}
+
+\title{Tools \\ Lab 10 --- oqs-provider}
+\author{Ahmed U. Ashraf}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents\label{toc}
+
+\chapter{Lab 10: oqs-provider}
+
+\section{Objectives}
+By the end of this lab you should be able to
+\begin{enumerate}
+    \item list the providers OpenSSL has loaded;
+    \item explain what a provider adds to OpenSSL 3;
+    \item use post-quantum algorithms through OpenSSL if
+          oqs-provider is installed.
+\end{enumerate}
+
+\section{Files}
+\begin{description}
+    \item[\texttt{Lab-10-oqs-provider.ipynb}] --- the Python exercises;
+    \item[\texttt{lab-10.sh}] --- the shell walkthrough.
+\end{description}
+
+\section{Background}
+OpenSSL 3 delegates algorithms to \emph{providers}: the \emph{default}
+provider supplies RSA, ECDSA, AES, \ldots, and oqs-provider adds liboqs
+algorithms such as ML-KEM and ML-DSA. A command chooses providers with
+\texttt{-provider-path} and \texttt{-provider} flags.
+
+\section{Exercises}
+\begin{enumerate}
+    \item Run \texttt{openssl list -providers} and describe what is
+          loaded.
+    \item List the KEM and signature algorithms available on this machine.
+    \item If oqs-provider is installed, create an ML-DSA certificate and
+          verify it.
+    \item Explain why a PQ certificate alone does not make a connection
+          post-quantum secure.
+\end{enumerate}
+
+\section{Deliverables}
+An executed notebook.
+
+\end{document}

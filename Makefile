@@ -8,7 +8,8 @@ BOOKS := \
 	Network-Layers/Network-Layers.tex \
 	OpenSSL/OpenSSL.tex \
 	Public-Key-Infrastructure/PKI.tex \
-	Transport-Layer-Security/TLS.tex
+	Transport-Layer-Security/TLS.tex \
+	Tools/Tools.tex
 
 LABS := $(wildcard */Labs/*.tex)
 

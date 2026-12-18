@@ -1,0 +1,48 @@
+\documentclass[a4paper, 12pt]{book}
+\usepackage{InfoSec}
+
+\title{Tools \\ Lab 06 --- Wireshark}
+\author{Ahmed U. Ashraf}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents\label{toc}
+
+\chapter{Lab 06: Wireshark and tshark}
+
+\section{Objectives}
+By the end of this lab you should be able to
+\begin{enumerate}
+    \item read a pcap file with the \texttt{struct} module;
+    \item distinguish capture filters from display filters;
+    \item explain why TLS traffic cannot be decrypted from the private key
+          alone and what \texttt{SSLKEYLOGFILE} solves.
+\end{enumerate}
+
+\section{Files}
+\begin{description}
+    \item[\texttt{Lab-06-wireshark.ipynb}] --- the Python exercises;
+    \item[\texttt{lab-06.sh}] --- the shell walkthrough.
+\end{description}
+
+\section{Exercises}
+\begin{enumerate}
+    \item Build a pcap file with two Ethernet/IPv4/UDP packets and parse it
+          back with \texttt{struct}.
+    \item Write a tiny display filter evaluator: given parsed packets,
+          keep those matching \texttt{udp.port == 53} and
+          \texttt{ip.src == 192.0.2.1}.
+    \item If \texttt{tshark} is installed, display the same capture with
+          \texttt{tshark -r}.
+    \item Answer: a client dumps TLS keys to \texttt{SSLKEYLOGFILE}. Which
+          file must Wireshark be pointed to, and why is the private key
+          insufficient?
+\end{enumerate}
+
+\section{Deliverables}
+An executed notebook.
+
+\end{document}

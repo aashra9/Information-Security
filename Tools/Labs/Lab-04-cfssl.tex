@@ -1,0 +1,50 @@
+\documentclass[a4paper, 12pt]{book}
+\usepackage{InfoSec}
+
+\title{Tools \\ Lab 04 --- CFSSL}
+\author{Ahmed U. Ashraf}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents\label{toc}
+
+\chapter{Lab 04: CFSSL}
+
+\section{Objectives}
+By the end of this lab you should be able to
+\begin{enumerate}
+    \item read CFSSL's JSON configuration and CSRs;
+    \item reproduce a CFSSL-style CA with the \texttt{cryptography}
+          library;
+    \item run \texttt{cfssl} itself if it is installed.
+\end{enumerate}
+
+\section{Files}
+\begin{description}
+    \item[\texttt{Lab-04-cfssl.ipynb}] --- the Python exercises;
+    \item[\texttt{lab-04.sh}] --- the shell walkthrough.
+\end{description}
+
+\section{Background}
+CFSSL describes everything --- CA configuration, signing profiles, and
+certificate requests --- in JSON. A signing profile is just a named set of
+allowed key usages plus an expiry, which the notebook applies by hand.
+
+\section{Exercises}
+\begin{enumerate}
+    \item Parse \texttt{ca-config.json} and print every profile with its
+          usages and expiry.
+    \item Given a CSR JSON, build the corresponding certificate with
+          \texttt{cryptography}, honoring the profile's usages.
+    \item Convert the expiry string \texttt{"720h"} into a datetime.
+    \item If \texttt{cfssl} is installed, create a CA and a server cert
+          and inspect them with \texttt{cfssl certinfo}.
+\end{enumerate}
+
+\section{Deliverables}
+An executed notebook.
+
+\end{document}

@@ -708,6 +708,7 @@
 \definecolor{comment}{RGB}{120,120,120}
 \definecolor{string}{RGB}{255,200,120}
 \definecolor{draculabg}{HTML}{282A36}
+\definecolor{codefg}{HTML}{F8F8F2} % light foreground for dark code blocks
 
 \lstdefinestyle{darkbash}{
     backgroundcolor=\color{bg},
@@ -724,6 +725,9 @@
 \setminted{
     style=dracula,
     bgcolor=draculabg,
+    % tokens the style leaves uncolored would otherwise inherit the
+    % document's black; force light text on the dark background
+    formatcom=\color{codefg},
     fontsize=\small,
     fontfamily=tt,
     breaklines=true,

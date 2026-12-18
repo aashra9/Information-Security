@@ -1,0 +1,57 @@
+\documentclass[a4paper, 12pt]{book}
+\usepackage{InfoSec}
+
+\title{Tools \\ Lab 03 --- HashiCorp Vault}
+\author{Ahmed U. Ashraf}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents\label{toc}
+
+\chapter{Lab 03: HashiCorp Vault}
+
+\section{Objectives}
+By the end of this lab you should be able to
+\begin{enumerate}
+    \item evaluate a Vault-style policy against requests;
+    \item reason about leases and token expiry;
+    \item run a Vault development server if \texttt{vault} is installed.
+\end{enumerate}
+
+\section{Files}
+\begin{description}
+    \item[\texttt{Lab-03-hashicorp-vault.ipynb}] --- the Python exercises;
+    \item[\texttt{lab-03.sh}] --- the shell walkthrough.
+\end{description}
+
+\section{Background}
+A Vault token carries a set of policies. Each policy grants
+\emph{capabilities} (\texttt{read}, \texttt{create}, \texttt{update},
+\texttt{delete}, \texttt{list}) on path patterns, and every request is
+allowed only if the token's policies permit it. Secrets obtained from
+dynamic engines also carry a \emph{lease}: they expire and must be renewed.
+
+\section{Exercises}
+\begin{enumerate}
+    \item Given the policy below, decide which of a list of requests are
+          allowed:
+\begin{verbatim}
+path "secret/data/db"   { capabilities = ["read"] }
+path "secret/data/app"  { capabilities = ["create", "update"] }
+path "transit/encrypt/*" { capabilities = ["update"] }
+\end{verbatim}
+    \item Implement \texttt{allowed(policies, path, capability)} with
+          glob matching on paths.
+    \item Model a lease: a secret is valid for 30 minutes; compute when it
+          must be renewed and what happens after expiry.
+    \item If \texttt{vault} is installed, start a dev server, write and
+          read a KV secret.
+\end{enumerate}
+
+\section{Deliverables}
+An executed notebook.
+
+\end{document}

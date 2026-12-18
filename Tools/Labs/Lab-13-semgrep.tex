@@ -1,0 +1,45 @@
+\documentclass[a4paper, 12pt]{book}
+\usepackage{InfoSec}
+
+\title{Tools \\ Lab 13 --- Semgrep}
+\author{Ahmed U. Ashraf}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents\label{toc}
+
+\chapter{Lab 13: Semgrep}
+
+\section{Objectives}
+By the end of this lab you should be able to
+\begin{enumerate}
+    \item explain how pattern matching on syntax trees differs from grep;
+    \item write a Semgrep rule and run it on Python code;
+    \item build a miniature AST matcher in Python to see the engine at
+          work.
+\end{enumerate}
+
+\section{Files}
+\begin{description}
+    \item[\texttt{Lab-13-semgrep.ipynb}] --- the Python exercises;
+    \item[\texttt{lab-13.sh}] --- the shell walkthrough.
+\end{description}
+
+\section{Exercises}
+\begin{enumerate}
+    \item Write the rule \texttt{insecure-subprocess-shell} (YAML) and run
+          it on the sample code if \texttt{semgrep} is installed.
+    \item In Python, parse the same sample with \texttt{ast} and find every
+          call to \texttt{subprocess.*} with \texttt{shell=True}.
+    \item Extend the matcher: also flag \texttt{os.system(...)}.
+    \item Compare with \texttt{grep -n 'shell=True'}: which findings would
+          grep miss or over-report?
+\end{enumerate}
+
+\section{Deliverables}
+An executed notebook.
+
+\end{document}

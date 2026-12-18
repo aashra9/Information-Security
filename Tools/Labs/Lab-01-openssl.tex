@@ -1,0 +1,48 @@
+\documentclass[a4paper, 12pt]{book}
+\usepackage{InfoSec}
+
+\title{Tools \\ Lab 01 --- OpenSSL}
+\author{Ahmed U. Ashraf}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents\label{toc}
+
+\chapter{Lab 01: OpenSSL}
+
+\section{Objectives}
+By the end of this lab you should be able to
+\begin{enumerate}
+    \item compute digests and HMACs with \texttt{openssl} and reproduce
+          them byte for byte in Python;
+    \item encrypt and decrypt with a raw key and IV;
+    \item generate a key pair and a self-signed certificate and verify it.
+\end{enumerate}
+
+\section{Files}
+\begin{description}
+    \item[\texttt{Lab-01-openssl.ipynb}] --- the Python exercises;
+    \item[\texttt{lab-01.sh}] --- the shell walkthrough (honours
+          \texttt{OPENSSL=/path/to/openssl}).
+\end{description}
+
+\section{Exercises}
+\begin{enumerate}
+    \item Compute SHA-256 of \texttt{attack at dawn} in the shell and with
+          \texttt{hashlib}; the hex strings must be equal.
+    \item Do the same for HMAC-SHA256 with key \texttt{shared secret}.
+    \item Encrypt with AES-CBC under a random key and IV, decrypt, and
+          explain what changes if only the IV is wrong.
+    \item Encrypt with AES-GCM, flip one ciphertext bit, and observe the
+          authentication failure.
+    \item Generate an RSA key, a self-signed certificate, and verify the
+          certificate against itself.
+\end{enumerate}
+
+\section{Deliverables}
+An executed notebook with the comparisons filled in.
+
+\end{document}

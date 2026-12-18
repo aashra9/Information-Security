@@ -1,0 +1,57 @@
+\documentclass[a4paper, 12pt]{book}
+\usepackage{InfoSec}
+
+\title{Tools \\ Lab 09 --- liboqs}
+\author{Ahmed U. Ashraf}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents\label{toc}
+
+\chapter{Lab 09: liboqs and KEMs}
+
+\section{Objectives}
+By the end of this lab you should be able to
+\begin{enumerate}
+    \item explain the KEM interface: keypair, encaps, decaps;
+    \item implement a toy KEM from X25519 and HKDF in Python;
+    \item show why encapsulation must use a \emph{fresh} ephemeral key.
+\end{enumerate}
+
+\section{Files}
+\begin{description}
+    \item[\texttt{Lab-09-liboqs.ipynb}] --- the Python exercises;
+    \item[\texttt{lab-09.sh}] --- the shell walkthrough.
+\end{description}
+
+\section{Background}
+A key encapsulation mechanism produces a random shared secret together
+with a ciphertext that only the holder of the private key can turn back
+into that secret:
+\begin{align}
+    (pk, sk) &\gets \mathrm{KeyGen}(), \\
+    (ct, ss) &\gets \mathrm{Encaps}(pk), \\
+    ss' &\gets \mathrm{Decaps}(sk, ct), \quad ss' = ss.
+\end{align}
+ML-KEM is built from module lattices; the X25519 + HKDF construction in the
+notebook is a toy KEM with the same interface (not post-quantum, but ideal
+for seeing the API).
+
+\section{Exercises}
+\begin{enumerate}
+    \item Implement \texttt{keygen}, \texttt{encaps}, \texttt{decaps} with
+          X25519 and HKDF-SHA256.
+    \item Verify the round trip and show that decaps with the wrong key
+          yields a different secret.
+    \item Encaps twice against the same public key: are the ciphertexts
+          equal? Should they be?
+    \item If liboqs is built, run its KEM example binary.
+\end{enumerate}
+
+\section{Deliverables}
+An executed notebook.
+
+\end{document}

@@ -1,0 +1,51 @@
+\documentclass[a4paper, 12pt]{book}
+\usepackage{InfoSec}
+
+\title{Tools \\ Lab 02 --- Terraform}
+\author{Ahmed U. Ashraf}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents\label{toc}
+
+\chapter{Lab 02: Terraform}
+
+\section{Objectives}
+By the end of this lab you should be able to
+\begin{enumerate}
+    \item read a Terraform state file and explain what it records;
+    \item compute the create/update/delete diff (the ``plan'') by hand;
+    \item describe why state files must be treated as secrets.
+\end{enumerate}
+
+\section{Files}
+\begin{description}
+    \item[\texttt{Lab-02-terraform.ipynb}] --- the Python exercises;
+    \item[\texttt{lab-02.sh}] --- the shell walkthrough.
+\end{description}
+
+\section{Background}
+Terraform compares the \emph{desired} configuration with the \emph{actual}
+world, as remembered in the state file, and proposes a plan: resources to
+create, update, or destroy. The plan is exactly a diff between two JSON-like
+documents, which is what the notebook re-implements in miniature.
+
+\section{Exercises}
+\begin{enumerate}
+    \item Parse the sample \texttt{tfstate} JSON and list resource addresses
+          and attributes.
+    \item Implement \texttt{plan(desired, state)} returning
+          \texttt{(create, update, delete)} sets; match Terraform's
+          \texttt{+}, \texttt{$\sim$}, \texttt{-} notation.
+    \item Find the secret in the state and explain how it got there.
+    \item If \texttt{terraform} is installed, format a sample config with
+          \texttt{terraform fmt}.
+\end{enumerate}
+
+\section{Deliverables}
+An executed notebook with the plan output for the sample inputs.
+
+\end{document}

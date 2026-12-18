@@ -1,0 +1,51 @@
+\documentclass[a4paper, 12pt]{book}
+\usepackage{InfoSec}
+
+\title{Tools \\ Lab 05 --- Smallstep}
+\author{Ahmed U. Ashraf}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents\label{toc}
+
+\chapter{Lab 05: Smallstep}
+
+\section{Objectives}
+By the end of this lab you should be able to
+\begin{enumerate}
+    \item create short-lived certificates with the \texttt{step} CLI;
+    \item explain why automation and short lifetimes improve security;
+    \item inspect a certificate chain with \texttt{step certificate}.
+\end{enumerate}
+
+\section{Files}
+\begin{description}
+    \item[\texttt{Lab-05-smallstep.ipynb}] --- the Python exercises;
+    \item[\texttt{lab-05.sh}] --- the shell walkthrough.
+\end{description}
+
+\section{Background}
+\texttt{step-ca} issues short-lived certificates that clients renew
+automatically; a leaked key is therefore useless after a few hours.
+\texttt{step} is the client that both talks to the CA and performs local
+cryptographic operations.
+
+\section{Exercises}
+\begin{enumerate}
+    \item Create a key pair and a self-signed certificate with the
+          \texttt{step} CLI (guarded: skip if not installed).
+    \item In Python, inspect the certificate: subject, SAN, validity.
+    \item Discuss: what is the blast radius of a stolen key with a 24-hour
+          certificate versus a 1-year one?
+    \item If \texttt{step} is installed, hash a password with
+          \texttt{step crypto hash} and verify it with
+          \texttt{step crypto hash compare}.
+\end{enumerate}
+
+\section{Deliverables}
+An executed notebook.
+
+\end{document}

@@ -1,0 +1,50 @@
+\documentclass[a4paper, 12pt]{book}
+\usepackage{InfoSec}
+
+\title{Tools \\ Lab 12 --- Trivy}
+\author{Ahmed U. Ashraf}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents\label{toc}
+
+\chapter{Lab 12: Trivy}
+
+\section{Objectives}
+By the end of this lab you should be able to
+\begin{enumerate}
+    \item explain what a vulnerability scanner can and cannot tell you;
+    \item write a miniature dependency scanner in Python;
+    \item run Trivy on an image or directory if it is installed.
+\end{enumerate}
+
+\section{Files}
+\begin{description}
+    \item[\texttt{Lab-12-trivy.ipynb}] --- the Python exercises;
+    \item[\texttt{lab-12.sh}] --- the shell walkthrough.
+\end{description}
+
+\section{Background}
+Trivy matches the packages found in an artifact (lockfiles, OS packages,
+SBOMs) against advisory databases. The interesting part is the matching
+logic: parse a requirements file, compare versions with PEP 440 semantics,
+and report only versions inside a vulnerable range.
+
+\section{Exercises}
+\begin{enumerate}
+    \item Parse a \texttt{requirements.txt} into (name, version) pairs.
+    \item Given a tiny advisory database (a dict of ranges), report
+          vulnerable packages with severity.
+    \item Implement \texttt{--ignore-unfixed}: drop advisories without a
+          fixed version.
+    \item If \texttt{trivy} is installed, scan this repository
+          (\texttt{trivy fs}) and compare its findings with yours.
+\end{enumerate}
+
+\section{Deliverables}
+An executed notebook.
+
+\end{document}

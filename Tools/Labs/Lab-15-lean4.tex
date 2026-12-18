@@ -1,0 +1,46 @@
+\documentclass[a4paper, 12pt]{book}
+\usepackage{InfoSec}
+
+\title{Tools \\ Lab 15 --- Lean 4}
+\author{Ahmed U. Ashraf}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents\label{toc}
+
+\chapter{Lab 15: Lean 4}
+
+\section{Objectives}
+By the end of this lab you should be able to
+\begin{enumerate}
+    \item prove simple statements about natural numbers in tactic mode;
+    \item understand the difference between \texttt{decide}, \texttt{simp},
+          induction, and library lemmas;
+    \item connect this to the proofs in \texttt{Mathematical-Preliminaries/Lean-Files}.
+\end{enumerate}
+
+\section{Files}
+\begin{description}
+    \item[\texttt{Lab-15-lean4.ipynb}] --- the Python exercises (they drive
+          the \texttt{lean} binary);
+    \item[\texttt{lab-15.sh}] --- the shell walkthrough.
+\end{description}
+
+\section{Exercises}
+\begin{enumerate}
+    \item Run \texttt{lean --version} and record the toolchain.
+    \item Prove \texttt{a + b = b + a} for \texttt{Nat} with
+          \texttt{Nat.add\_comm}.
+    \item Prove \texttt{2 * n = n + n} by induction.
+    \item Create an intentionally false theorem and read the error message.
+    \item Open \texttt{Mathematical-Preliminaries/Lean-Files/LeanFiles/Primes.lean}
+          and map the tactics you learned to the ones used there.
+\end{enumerate}
+
+\section{Deliverables}
+An executed notebook.
+
+\end{document}
