@@ -7,7 +7,7 @@
 
 
 %--- The documentation for the title can be found at: https://en.wikibooks.org/wiki/LaTeX/Title_Creation
-\title{Information Security \\ Mathematical Preliminaries}
+\title{Mathematical Preliminaries}
 \author{Ahmed U. Ashraf}
 \date{\today }
 % \subtitle{Version~\version}
@@ -51,17 +51,14 @@
 % %\addcontentsline{toc}{chapter}{List of Flowcharts}
 
 
-% GENERAL REFERENCES
-% Algebra for Applications by Arkadii Slinko
 
 
 \chapter{Integers}
 \label{ch:integers}
-\notebook{00-prime-numbers.ipynb}
-
-References are \cite{slinko2015algebra, childs2019cryptology,silverman2008introduction, shemanske2017modern}
 
 
+Here the references are \cite{slinko2015algebra, childs2019cryptology,silverman2008introduction, shemanske2017modern}. 
+% \notebook{00-prime-numbers.ipynb}
 Let $a, b \in \mathbb{Z}$ with $a \neq 0$. Then $a$ is called a \emph{divisor}\index{divisor}\footnote{So the term divisor is not defined for $0$.} or \emph{factor}\index{factor} of $b$ if there exists an integer $q \in \mathbb{Z}$ such that $b = qa$, and $b$ is then said to be \emph{divisible}\index{divisible} by $a$, or a \emph{multiple}\index{multiple} of $a$. We denote this by $a|b$. Thus, by definition,
 \begin{align}
     a|b ~\overset{\text{def}}{\Leftrightarrow}~\exists~q \in \mathbb{Z} \st b = qa
@@ -92,6 +89,17 @@ The number 1 is (by definition) not considered prime. The number 2 is the only e
     \end{align}
     with $0 \leq r < a$. In this case, we also say that $q$ and $r$ are, respectively, the quotient and the remainder of $b$ when it is divided by $a$. It is often said that $q$ and $r$ are the quotient and remainder of dividing $a$ into $b$. The notation $r \equiv b \pmod a$ is often used.
 \end{theorem}
+\begin{proof}
+    \todo{insert proof here}
+\end{proof}
+
+\begin{example}
+    \todo{insert an example here}
+\end{example}
+
+\begin{example}
+    \todo{insert another example here}
+\end{example}
 
 
 \begin{definition}
@@ -103,6 +111,19 @@ The number 1 is (by definition) not considered prime. The number 2 is the only e
     If $\gcd(a, b) = 1$, we say that $a$ and $b$ are \emph{relatively prime}\index{relatively prime}.
 \end{definition}
 
+\begin{example}
+    \todo{insert an example here}
+\end{example}
+
+\begin{example}
+    \todo{insert another example here}
+\end{example}
+
+
+\begin{example}
+    \todo{insert another example here}
+\end{example}
+
 
 \begin{theorem}
     (\emph{Bezout's identity}\index{Bezout's identity}) If $a, b \in \mathbb{Z}$, then
@@ -111,6 +132,20 @@ The number 1 is (by definition) not considered prime. The number 2 is the only e
     \end{align} 
     for some integers $s, t \in \mathbb{Z}$. Moreover, $\gcd(a, b)$ is the smallest positive integer which is an integer linear combination $sa + tb$ of $a$ and $b$.
 \end{theorem}
+
+
+
+
+\begin{proof}
+    \todo{insert proof here}
+\end{proof}
+
+\begin{example}
+    \todo{insert an example here}
+\end{example}
+
+\todo{insert a paragraph about applications of the above in practical cryptography.}
+
 
 
 \section{Fundamental Theorem of Arithmetic}
@@ -124,6 +159,18 @@ The number 1 is (by definition) not considered prime. The number 2 is the only e
     \end{align}
     then $p$ divides at least one of the individual $a_i$.
 \end{lemma}
+\begin{proof}
+    \todo{insert proof here}
+\end{proof}
+
+\begin{example}
+    \todo{insert a concrete example here}
+\end{example}
+
+\begin{example}
+    \todo{insert another concrete example here}
+\end{example}
+
 \begin{theorem}
     (\emph{Fundamental Theorem of Arithmetic}\index{Fundamental Theorem of Arithmetic}) Every positive integer $n > 1$ can be expressed as a product of primes (with perhaps only one factor), that is
     \begin{align}
@@ -131,6 +178,9 @@ The number 1 is (by definition) not considered prime. The number 2 is the only e
     \end{align}
     where $p_1, p_2, \ldots, p_\ell$ are distinct primes and $k_1, k_2, \ldots, k_\ell$ are positive integers. This factorisation is unique apart from the order of the prime factors.
 \end{theorem}
+\begin{proof}
+    \todo{insert proof here}
+\end{proof}
 
 \begin{example}
     The number $360$ factors as
@@ -203,34 +253,34 @@ The number 1 is (by definition) not considered prime. The number 2 is the only e
 
 
 
-Here is the python program for Seive of Erastothenes
-\begin{minted}{python}
-def sieve_of_eratosthenes(n: int) -> list[int]:
-    """Generates a list of all prime numbers up to n."""
-    if n < 2:
-        return []
+% Here is the python program for Seive of Erastothenes
+% \begin{minted}{python}
+% def sieve_of_eratosthenes(n: int) -> list[int]:
+%     """Generates a list of all prime numbers up to n."""
+%     if n < 2:
+%         return []
 
-    # Initialize a tracking list with True values
-    is_prime = [True] * (n + 1)
-    is_prime[0] = is_prime[1] = False  # 0 and 1 are not prime
+%     # Initialize a tracking list with True values
+%     is_prime = [True] * (n + 1)
+%     is_prime[0] = is_prime[1] = False  # 0 and 1 are not prime
 
-    # Only loop up to the square root of n
-    for p in range(2, int(n**0.5) + 1):
-        if is_prime[p]:
-            # Mark all multiples of p starting from p^2 as False
-            for i in range(p * p, n + 1, p):
-                is_prime[i] = False
+%     # Only loop up to the square root of n
+%     for p in range(2, int(n**0.5) + 1):
+%         if is_prime[p]:
+%             # Mark all multiples of p starting from p^2 as False
+%             for i in range(p * p, n + 1, p):
+%                 is_prime[i] = False
 
-    # Extract all indices that remained True
-    return [num for num, prime in enumerate(is_prime) if prime]
+%     # Extract all indices that remained True
+%     return [num for num, prime in enumerate(is_prime) if prime]
 
 
-# Example Usage: Find all primes up to 30
-print(sieve_of_eratosthenes(30))
-# Output: [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
-\end{minted}
+% # Example Usage: Find all primes up to 30
+% print(sieve_of_eratosthenes(30))
+% # Output: [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
+% \end{minted}
 
-\notebook{01-integers.ipynb}
+% \notebook{01-integers.ipynb}
 
 \section{Prime Numbers}
 The problem to decide whether a given number is a prime has been studied comprehensively. 
@@ -417,6 +467,10 @@ years later by Alford, Granville, and Pomerance.
 % W.R. Alford, A. Granville, and C. Pomerance, There are infinitely many Carmichael numbers, Annals of Mathematics 140 (1994), 703–722.
 
 
+\begin{application}
+\todo{insert application of Carmichael numbers in practical cryptography.}
+\end{application}
+
 
 \section{Euler's Totient Function}
 \begin{definition}
@@ -507,7 +561,7 @@ and $a$ is not a quadratic residue modulo $p$.
     Applying Euler's criterion $(a|7) \equiv a^{(7-1)/2} = a^3 \pmod 7$ reproduces these values, e.g.\ $3^3 = 27 \equiv 6 \equiv -1 \pmod 7$.
 \end{example}
 
-\section{Primality testing}
+\chapter{Primality testing}
 % ref: Cryptography by Simon Rubinstein-Salzedo.pdf
 
 RSA and other public key algorithms require large random prime numbers. The Prime
@@ -536,15 +590,33 @@ desired properties of:
 \end{enumerate}
 
 
-\subsection{Pepin's primality test}
+\section{Pepin's primality test}
 
-{\bf Pepin's primality test}\index{Pepin's primality test}: Let $F_n = 2^{2^n} + 1$ be the $n$-th Fermat number. The Fermat's number $F_n$ is prime if and only if 
+
+\begin{theorem}[Pepin's primality test]\index{Pepin's primality test}
+    Let $F_n = 2^{2^n} + 1$ be the $n$-th Fermat number. The Fermat's number $F_n$ is prime if and only if 
 \begin{align}
 3^{\frac{F_n - 1}{2}} \equiv - 1 \pmod{F_n}    
 \end{align}
+\end{theorem}
+
+\begin{example}
+    \todo{insert an example here}
+\end{example}
 
 
-\subsection{Fermat Test}
+\begin{example}
+    \todo{insert an example here}
+\end{example}
+
+
+\begin{example}
+    \todo{insert an applicationof Pepin's primality test in practical cryptography}
+\end{example}
+
+
+
+\section{Fermat Test}
 
 In the 17th century, Pierre de Fermat proved the Fermat's Little Theorem, which can be turned into a simple primality testing algorithm.
 Fermat's Little Theorem states that for any prime number $p$ and any number a not
@@ -554,11 +626,11 @@ divisible by $p$, the equivalence
     \end{align}
 must hold. Consequently, one can test the primality---or rather the compositeness---of $n$ by randomly choosing a value for $a$ (not divisible by $n$) and computing $a^{n-1} \pmod{n}$. If this value is not equal to 1, then $n$ is definitively not a prime (and we have found a witness for the compositeness of $n$, respectively). Unfortunately, the converse is not true: finding an $a$ for which $a^{n-1} \equiv 1 \pmod{n}$ does not imply that $n$ is prime. In fact, there is an entire class of composite numbers for which $a^{n-1} \equiv 1 \pmod{n}$ holds for all $a$ with $\gcd(a, n) = 1$. These numbers are called \emph{Carmichael numbers}. Because the Fermat test is not able to correctly handle Carmichael numbers, it is not widely deployed in practice. Instead, either the Solovay-Strassen test or the Miller-Rabin test is used.
 
-\subsection{Solovay-Strassen test}
+\section{Solovay-Strassen test}
 
 The Solovay-Strassen test is a probabilistic compositeness testing algorithm that was developed by Robert Solovay and Volker Strassen in 1976. It can prove the compositeness of a large number n with certainty, but it can prove the primality of $n$ only with a certain probability.
 
-\subsection{Miller-Rabin test}
+\section{Miller-Rabin test}
 
 
 \begin{proposition}
@@ -1334,18 +1406,39 @@ print(f"2 * 0x57 over GF(2^8) = {gf_mul(2, 0x57):#04x}")
     Trace and norm maps are used in pairing-based cryptography and in the design of efficient implementations of finite field arithmetic.
 \end{remark}
 
+
+\section{Examples}
+
+Here we explicitly include some examples of Finite Fields and their multiplcation tables:
+
+\begin{example}
+    \todo{insert an example of $\mathbb{F}_{4}$ with its multiplication table}
+\end{example}
+
+\begin{example}
+    \todo{insert an example of $\mathbb{F}_{8}$ with its multiplication table}
+\end{example}
+
+\begin{example}
+    \todo{insert an example of $\mathbb{F}_{9}$ with its multiplication table}
+\end{example}
+
+\begin{example}
+    \todo{insert an example of $\mathbb{F}_{25}$ with its multiplication table}
+\end{example}
+
 \notebook{04-finite-fields.ipynb}
 
 \chapter{Elliptic Curves}
 \label{ch:elliptic}
 
-Elliptic curve cryptography (ECC) is a modern public-key cryptographic framework
-that offers advantages over traditional schemes: smaller key sizes, faster
-computation, and lower bandwidth requirements. For example, a 256-bit elliptic
-curve key offers comparable security to a 3072-bit RSA key. The security of ECC
-relies on the hardness of the \emph{Elliptic Curve Discrete Logarithm Problem}
-(ECDLP). In this chapter, we develop the mathematical framework of elliptic
-curves, focusing on the group law and the cryptographic applications.
+Elliptic curve cryptography (ECC) is a modern public-key cryptographic framework that offers following advantages over traditional schemes:
+\begin{enumerate}
+    \item smaller key sizes,
+    \item faster computation,
+    \item lower bandwidth requirements
+\end{enumerate}
+For example, a 256-bit elliptic curve key offers comparable security to a 3072-bit RSA key. \todo{how do you measure that} The security of ECC relies on the hardness of the \emph{Elliptic Curve Discrete Logarithm Problem} (ECDLP). In this chapter, we develop the mathematical framework of elliptic curves, focusing on the group law and the cryptographic applications.
 
 % ref: An Introduction to Mathematical Cryptography by Hoffstein, Pipher, and Silverman
 
@@ -1360,7 +1453,7 @@ curves, focusing on the group law and the cryptographic applications.
     \begin{align}
         \Delta = -16(4a^3 + 27b^2) \neq 0
     \end{align}
-    Together with a special point $\mathcal{O} = (0:1:0)$ called the \emph{point at infinity}\index{point at infinity}. The condition $\Delta \neq 0$ ensures that the curve is \emph{non-singular}---that is, it has no cusps or self-intersections.
+    Together with a special point $O = (0:1:0)$ called the \emph{point at infinity}\index{point at infinity}. The condition $\Delta \neq 0$ ensures that the curve is \emph{non-singular}---that is, it has no cusps or self-intersections.
 \end{definition}
 
 \begin{remark}
@@ -1368,7 +1461,7 @@ curves, focusing on the group law and the cryptographic applications.
     \begin{align}
         y^2 + xy = x^3 + ax^2 + b
     \end{align}
-    These are called \emph{binary} or \emph{Koblitz} curves, and are used in some standards (e.g., NIST binary curves).
+    These are called \emph{binary} or \emph{Koblitz} curves, and are used in some standards (e.g., NIST binary curves) \todo{be explicit about what standards}.
 \end{remark}
 
 \begin{example}
@@ -1386,11 +1479,11 @@ Abelian group under a geometrically defined operation. We describe this
 operation first geometrically, then give explicit algebraic formulas.
 
 \begin{description}
-    \item[\emph{Point addition.}] Given two distinct points $P$ and $Q$ on $E$, draw the line through $P$ and $Q$. This line intersects the curve at a third point $R'$. Reflecting $R'$ across the $x$-axis gives the point $R = P + Q$.
-    \item[\emph{Point doubling.}] If $P = Q$, draw the tangent line to the curve at $P$. This line intersects the curve at a second point $R'$. Reflecting gives $R = 2P$.
+    \item \emph{Point addition}: Given two distinct points $P$ and $Q$ on $E$, draw the line through $P$ and $Q$. This line intersects the curve at a third point $R'$. Reflecting $R'$ across the $x$-axis gives the point $R = P + Q$.
+    \item \emph{Point doubling}: If $P = Q$, draw the tangent line to the curve at $P$. This line intersects the curve at a second point $R'$. Reflecting gives $R = 2P$.
 \end{description}
 
-The point at infinity $\mathcal{O}$ serves as the identity element: $P + \mathcal{O} = P$ for all points $P$.
+The point at infinity $O$ serves as the identity element: $P + O = P$ for all points $P$.
 
 \begin{theorem}
     (\emph{Explicit formulas for the group law}) Let $E: y^2 = x^3 + ax + b$ be an elliptic curve over a field of characteristic not $2$ or $3$, and let $P = (x_1, y_1)$ and $Q = (x_2, y_2)$ be points on $E$ with $P, Q \neq \mathcal{O}$.
@@ -1478,6 +1571,15 @@ deep result:
     The quantity $t$ is called the \emph{trace of Frobenius}.
 \end{theorem}
 
+\begin{example}
+    \todo{insert a concrete example here}
+\end{example}
+
+
+\begin{example}
+    \todo{insert an application of Hasse's theorem in practical cryptography}
+\end{example}
+
 \begin{theorem}
     (\emph{Structure of $E(\mathbb{F}_q)$}) The group $E(\mathbb{F}_q)$ is either cyclic, or the product of two cyclic groups:
     \begin{align}
@@ -1485,6 +1587,16 @@ deep result:
     \end{align}
     where $n_2$ divides $n_1$.
 \end{theorem}
+
+
+\begin{example}
+    \todo{insert a concrete example here}
+\end{example}
+
+
+\begin{example}
+    \todo{insert an application of the above theorem in practical cryptography}
+\end{example}
 
 \begin{example}
     Count the rational points on $E: y^2 = x^3 + 2x + 2$ over $\mathbb{F}_{17}$. For each $x \in \mathbb{F}_{17}$ we compute $x^3 + 2x + 2 \bmod 17$ and count square roots:
@@ -2300,7 +2412,79 @@ PRNGs can be categorized based on their internal mechanisms:
     \item \emph{Cryptographically Secure PRNGs} (CSPRNGs): CSPRNGs are designed specifically for cryptographic applications, ensuring that the output cannot be feasibly predicted or reproduced, even if part of the state is known. Examples include the Fortuna algorithm and the Yarrow algorithm, which use entropy sources to provide robust randomness.
 \end{enumerate}
 
+\section{LCGs}
 
+\begin{definition}
+    \todo{insert definition of LCGs}
+\end{definition}
+
+\begin{example}
+    \todo{insert a concrete example of an LCG}
+\end{example}
+
+\begin{example}
+    \todo{insert a concrete example of an LCG}
+\end{example}
+
+
+\begin{example}
+    \todo{insert a concrete example of an LCG}
+\end{example}
+
+\begin{application}
+    \todo{insert application of LCG in practical cryptography}
+\end{application}
+
+
+
+\section{Mersenne Twister}
+
+
+
+\begin{definition}
+    \todo{insert definition of Mersenne Twister}
+\end{definition}
+
+\begin{example}
+    \todo{insert a concrete example of the Mersenne Twister}
+\end{example}
+
+\begin{example}
+    \todo{insert a concrete example of a Mersenne Twister}
+\end{example}
+
+
+\begin{example}
+    \todo{insert a concrete example of the Mersenne Twister}
+\end{example}
+
+\begin{application}
+    \todo{insert application of Mersenne Twister in practical cryptography}
+\end{application}
+
+
+\section{CSPRNGs}
+
+\begin{definition}
+    \todo{insert definition of CSPRNGs}
+\end{definition}
+
+\begin{example}
+    \todo{insert a concrete example of a CSPRNG}
+\end{example}
+
+\begin{example}
+    \todo{insert a concrete example of a CSPRNG}
+\end{example}
+
+
+\begin{example}
+    \todo{insert a concrete example of a CSPRNG}
+\end{example}
+
+\begin{application}
+    \todo{insert application of CSPRNG in practical cryptography}
+\end{application}
 
 \chapter{Hash Function}
 
@@ -2648,17 +2832,11 @@ print(f"Codeword: {codeword}")
 \chapter{Complexity}
 \label{ch:complexity}
 
-Complexity theory provides the mathematical framework for reasoning about the
-efficiency of algorithms and the hardness of problems. It is foundational to
-modern cryptography: the security of virtually all public-key cryptosystems
-rests on the assumed \emph{computational hardness} of certain mathematical
-problems (factoring, discrete logarithm, etc.). In this chapter we develop the
-asymptotic notation and complexity classes needed throughout the book.
+Complexity theory provides the mathematical framework for reasoning about the efficiency of algorithms and the hardness of problems. It is foundational to modern cryptography: the security of virtually all public-key cryptosystems rests on the assumed \emph{computational hardness} of certain mathematical problems (factoring, discrete logarithm, etc.). In this chapter we develop the asymptotic notation and complexity classes needed throughout the book.
 
 \section{Asymptotic notation}
 
-Asymptotic notation describes how the resource requirements (typically time or
-space) of an algorithm grow as a function of the input size $n$.
+Asymptotic notation describes how the resource requirements (typically time or space) of an algorithm grow as a function of the input size $n$.
 
 \begin{definition}
     Let $f, g: \mathbb{N} \longrightarrow \mathbb{R}_{>0}$.
@@ -2666,7 +2844,11 @@ space) of an algorithm grow as a function of the input size $n$.
         \item $f(n) = O(g(n))$ if there exist constants $c > 0$ and $N \in \mathbb{N}$ such that $f(n) \leq c \cdot g(n)$ for all $n \geq N$. We say $g$ is an \emph{asymptotic upper bound}\index{Big Oh} for $f$.
         \item $f(n) = \Omega(g(n))$ if there exist constants $c > 0$ and $N \in \mathbb{N}$ such that $f(n) \geq c \cdot g(n)$ for all $n \geq N$. We say $g$ is an \emph{asymptotic lower bound}\index{Big Omega} for $f$.
         \item $f(n) = \Theta(g(n))$ if $f(n) = O(g(n))$ and $f(n) = \Omega(g(n))$. We say $f$ and $g$ have the same \emph{asymptotic growth rate}\index{Big Theta}.
-        \item $f(n) = o(g(n))$ if $\lim_{n \to \infty} \frac{f(n)}{g(n)} = 0$. We say $f$ is asymptotically negligible compared to $g$.
+        \item $f(n) = o(g(n))$ if 
+        \begin{align}
+            \lim_{n \to \infty} \frac{f(n)}{g(n)} = 0
+        \end{align}
+        We say $f$ is asymptotically negligible compared to $g$.
     \end{enumerate}
 \end{definition}
 
@@ -2715,30 +2897,30 @@ space) of an algorithm grow as a function of the input size $n$.
 
 \begin{definition}
     \begin{enumerate}
-        \item \textbf{P}\index{P} is the class of decision problems solvable in polynomial time by a deterministic algorithm.
-        \item \textbf{NP}\index{NP} (Nondeterministic Polynomial) is the class of decision problems for which a solution can be \emph{verified} in polynomial time, given a certificate.
-        \item \textbf{coNP} is the class of decision problems whose complements are in \textbf{NP}.
-        \item \textbf{BPP} (Bounded-error Probabilistic Polynomial) is the class of decision problems solvable by a probabilistic polynomial-time algorithm with error probability at most $\tfrac{1}{3}$.
-        \item \textbf{ZPP} (Zero-error Probabilistic Polynomial) is the class solvable by a randomized algorithm that always gives the correct answer and runs in expected polynomial time.
-        \item \textbf{PSPACE} is the class of decision problems solvable using polynomial space (regardless of time).
+        \item $\texttt{P}$\index{P} is the class of decision problems solvable in polynomial time by a deterministic algorithm.
+        \item $\texttt{NP}$\index{NP} (Nondeterministic Polynomial) is the class of decision problems for which a solution can be \emph{verified} in polynomial time, given a certificate.
+        \item $\texttt{coNP}$ is the class of decision problems whose complements are in $\textbf{NP}$.
+        \item $\texttt{BPP}$ (Bounded-error Probabilistic Polynomial) is the class of decision problems solvable by a probabilistic polynomial-time algorithm with error probability at most $\tfrac{1}{3}$.
+        \item $\texttt{ZPP}$ (Zero-error Probabilistic Polynomial) is the class solvable by a randomized algorithm that always gives the correct answer and runs in expected polynomial time.
+        \item $\texttt{PSPACE}$ is the class of decision problems solvable using polynomial space (regardless of time).
     \end{enumerate}
 \end{definition}
 
 \begin{theorem}
     The following inclusions are known:
     \begin{align}
-        \mathbf{P} \subseteq \mathbf{NP} \subseteq \mathbf{PSPACE}, \quad \mathbf{P} \subseteq \mathbf{BPP}, \quad \mathbf{NP} \subseteq \textbf{PSPACE}
+        \texttt{P} \subseteq \texttt{NP} \subseteq \texttt{PSPACE}, \quad \texttt{P} \subseteq \texttt{BPP}, \quad \texttt{NP} \subseteq \texttt{PSPACE}
     \end{align}
-    Whether $\mathbf{P} = \mathbf{NP}$ is the most famous open problem in computer science.
+    Whether $\texttt{P} = \texttt{NP}$ is the most famous open problem in computer science.
 \end{theorem}
 
 \begin{definition}
     A decision problem $L$ is said to be \emph{NP-complete}\index{NP-complete} if:
     \begin{enumerate}
-        \item $L \in \mathbf{NP}$, and
-        \item every problem in \textbf{NP} can be reduced to $L$ in polynomial time (i.e., $L$ is \emph{NP-hard}).
+        \item $L \in \texttt{NP}$, and
+        \item every problem in \texttt{NP} can be reduced to $L$ in polynomial time (i.e., $L$ is \emph{NP-hard}).
     \end{enumerate}
-    If any NP-complete problem were shown to be in \textbf{P}, then $\mathbf{P} = \mathbf{NP}$ would follow.
+    If any NP-complete problem were shown to be in \texttt{P}, then $\texttt{P} = \texttt{NP}$ would follow.
 \end{definition}
 
 \begin{theorem}
@@ -2746,13 +2928,13 @@ space) of an algorithm grow as a function of the input size $n$.
 \end{theorem}
 
 \begin{example}
-    (\emph{Problems in various classes}) Primality testing is in \textbf{P}: the AKS algorithm (Agrawal--Kayal--Saxena, 2002) runs in deterministic polynomial time, so the question ``is $n$ prime?'' belongs to \textbf{P}. Factoring $N$ into primes is widely believed \emph{not} to be in \textbf{P}, but it lies in $\mathbf{NP} \cap \mathbf{coNP}$: a certificate (the factorisation) lets us verify it in polynomial time, and a \emph{no}-instance is witnessed by a prime certificate. Its $O(2^{\log N)^{1/3}})$-ish running time (via the number field sieve) is exponential in the \emph{bit-length} $\log N$, which is why 2048-bit moduli are still safe despite $N$ itself being astronomically large.
+    (\emph{Problems in various classes}) Primality testing is in \texttt{P}: the AKS algorithm (Agrawal--Kayal--Saxena, 2002) runs in deterministic polynomial time, so the question ``is $n$ prime?'' belongs to \texttt{P}. Factoring $N$ into primes is widely believed \emph{not} to be in \texttt{P}, but it lies in $\texttt{NP} \cap \texttt{coNP}$: a certificate (the factorisation) lets us verify it in polynomial time, and a \emph{no}-instance is witnessed by a prime certificate. Its $O(2^{\log N)^{1/3}})$-ish running time (via the number field sieve) is exponential in the \emph{bit-length} $\log N$, which is why 2048-bit moduli are still safe despite $N$ itself being astronomically large.
 \end{example}
 
 \section{Relevance to cryptography}
 
 \begin{remark}
-    Cryptography is built on the assumption that certain problems are hard---but they are typically \emph{not} NP-complete. In fact, problems used in cryptography (factoring, discrete logarithm, ECDLP) are believed to lie in the intersection $\mathbf{NP} \cap \mathbf{coNP}$ and are generally believed \emph{not} to be NP-complete.\footnote{If a problem in $\mathbf{NP} \cap \mathbf{coNP}$ were NP-complete, then $\mathbf{NP} = \mathbf{coNP}$, which is believed false.} This means that:
+    Cryptography is built on the assumption that certain problems are hard---but they are typically \emph{not} NP-complete. In fact, problems used in cryptography (factoring, discrete logarithm, ECDLP) are believed to lie in the intersection $\texttt{NP} \cap \texttt{coNP}$ and are generally believed \emph{not} to be NP-complete.\footnote{If a problem in $\texttt{NP} \cap \texttt{coNP}$ were NP-complete, then $\texttt{NP} = \texttt{coNP}$, which is believed false.} This means that:
     \begin{itemize}
         \item These problems have efficient (randomized) algorithms on average instances, but not on the worst-case instances that are specifically engineered to be difficult.
         \item The hardness is \emph{average-case} hardness for a specific distribution of instances, not worst-case hardness.
@@ -2778,14 +2960,12 @@ space) of an algorithm grow as a function of the input size $n$.
 \end{example}
 
 \begin{remark}
-    The central open question in cryptography is whether one-way functions exist unconditionally. If $\mathbf{P} = \mathbf{NP}$, then no one-way functions exist, and essentially all of public-key cryptography would collapse. Conversely, the existence of one-way functions is strictly stronger than $\mathbf{P} \neq \mathbf{NP}$, since it implies average-case hardness of some problem.
+    The central open question in cryptography is whether one-way functions exist unconditionally. If $\texttt{P} = \texttt{NP}$, then no one-way functions exist, and essentially all of public-key cryptography would collapse. Conversely, the existence of one-way functions is strictly stronger than $\texttt{P} \neq \texttt{NP}$, since it implies average-case hardness of some problem.
 \end{remark}
 
 \section{Concrete security parameters}
 
-In practice, the security parameter $n$ determines the key size. The following
-table lists the approximate key sizes for equivalent security levels (as
-recommended by NIST):
+In practice, the security parameter $n$ determines the key size. The following table lists the approximate key sizes for equivalent security levels (as recommended by NIST):
 
 \begin{center}
 \begin{tabular}{lccc}
@@ -2807,6 +2987,10 @@ approximately $2^n$ operations---the same as a brute-force key search on an
 $n$-bit symmetric key.
 
 
+
+\section{Analysis}
+
+\todo{Provide analysis of various security protocols used in practical cryptography}.
 
 
 

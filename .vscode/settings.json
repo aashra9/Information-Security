@@ -33,7 +33,7 @@
   ],
   "latex-workshop.latex.recipe.default": "Build current book",
   "latex-workshop.latex.outDir": "%DIR%",
-  "latex-workshop.latex.autoBuild.run": "never",
+  "latex-workshop.latex.autoBuild.run": "onSave",
   "latex-workshop.latex.autoClean.run": "onBuilt",
   "latex-workshop.latex.clean.fileTypes": [
     ".aux",

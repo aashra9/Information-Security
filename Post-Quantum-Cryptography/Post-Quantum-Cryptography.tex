@@ -135,9 +135,10 @@ submission. Its hardness rests on the Module-Learning With Errors
           \texttt{Encaps}$(pk) \to (ct, ss)$;
           \texttt{Decaps}$(sk, ct) \to ss$. The shared secret $ss$ is then
           fed into a KDF together with the classical secret.
-    \item \emph{Parameters}: ML-KEM-512, -768, -1024, corresponding to the
-          former Kyber-512/768/1024, with increasing lattice dimension and
-          security (roughly 128/192/256-bit classical levels).
+    \item \emph{Parameters}: ML-KEM-512, ML-KEM-768 and ML-KEM-1024 (the
+          former Kyber-512, Kyber-768 and Kyber-1024), with increasing
+          lattice dimension and security (roughly 128/192/256-bit classical
+          levels).
     \item \emph{Sizes} (ML-KEM-768): public key 1184 bytes, ciphertext
           1088 bytes, shared secret 32 bytes --- compact enough for TLS.
     \item \emph{Internals}: an encryption in the CPA-secure scheme plus a
@@ -149,7 +150,15 @@ submission. Its hardness rests on the Module-Learning With Errors
 ML-KEM is already deployed in browsers as part of hybrid TLS key exchange,
 which is exactly the HNDL mitigation from the first chapter.
 
-\todo{write down the algorithm in pseudocode}
+\begin{algorithm}[H]
+    \caption{ML-KEM (FIPS 203), high level}
+    \KwIn{A parameter set (ML-KEM-512/768/1024)}
+    \KwOut{A key pair and an encapsulated shared secret}
+    \textbf{KeyGen:} sample the public matrix $A$ (from a seed) and the secret vectors $s, e$; set $t \gets A s + e$; return $pk \gets (t, \text{seed})$ and $sk \gets s$\;
+    \textbf{Encaps$(pk)$:} draw $m \in \{0,1\}^{256}$ uniformly; run the CPA encryption with the Fujisaki--Okamoto transform to obtain $(K, c)$ from $(pk, m)$\;
+    \textbf{Decaps$(sk, c)$:} $m' \gets$ decrypt$(sk, c)$; re-encrypt and compare with $c$; if equal return $K = H(m')$, otherwise a pseudorandom key\;
+\end{algorithm}
+The re-encryption step makes decapsulation constant-behavior: a malformed ciphertext yields a useless key instead of a decryption oracle.
 
 \section{ML-DSA}
 
@@ -173,7 +182,14 @@ Because signatures are verified at use-time (not retroactively), ML-DSA
 migration is less urgent than KEM migration --- but certificates have long
 validity periods, so root and intermediate CAs are typically migrated
 first, with hybrid certificates in the transition.
-\todo{write down the algorithm in pseudocode}
+
+\begin{algorithm}[H]
+    \caption{ML-DSA (FIPS 204), high level}
+    \KwIn{Key pair $(pk, sk)$ and a message $m$}
+    \textbf{Sign$(sk, m)$:} $\mu \gets H(\mathrm{tr} \,\|\, m)$; repeat: sample $y$, compute $w \gets A y$, $c \gets H(\mu \,\|\, w)$, $z \gets y + c s_1$; reject and retry if $z$ or $c s_2$ has a large norm\;
+    \textbf{Verify$(pk, m, \sigma)$:} parse $\sigma = (c, z, h)$; recompute $w' \gets A z - c\, t_1 2^{d}$; accept iff $c = H(\mu \,\|\, w')$ and $\|z\|$ is small\;
+\end{algorithm}
+The rejection loop is what keeps the distribution of $z$ independent of the secret, and the norm checks block forgery attempts.
 
 
 
@@ -201,7 +217,14 @@ Typical role: root certificates and firmware signing, where signatures are
 rare and longevity matters more than size or speed. The contrast with
 ML-KEM/ML-DSA is a good illustration of the tradeoff between efficiency
 and conservative assumptions.
-\todo{write down the algorithm in pseudocode}
+
+\begin{algorithm}[H]
+    \caption{SLH-DSA (FIPS 205), high level}
+    \KwIn{Key pair $(pk, sk)$ and a message $m$}
+    \textbf{Sign$(sk, m)$:} $R \gets \mathrm{PRF}(sk, m)$; digest $D = H(R \,\|\, pk \,\|\, m)$; use $D$ to pick a leaf; sign $D$ with a few-time signature (FORS), then authenticate the leaf up the hypertree\;
+    \textbf{Verify$(pk, m, \sigma)$:} recover the FORS public key from $\sigma$, recompute the root of the hypertree and accept iff it equals $pk$\;
+\end{algorithm}
+No number-theoretic assumption enters: only the security of $H$ (and PRF) is used, which is why the signatures are large --- they contain many sibling hashes along the tree path.
 
 
 
@@ -215,17 +238,27 @@ An API is ``PQ-ready'' when every cryptographic step in its path can use
 post-quantum algorithms --- and can change them --- without redesign.
 
 \begin{example}
-    \todo{insert an example here.}
+    (\emph{Hybrid TLS}) A client connecting to a PQ-ready endpoint negotiates the group \texttt{X25519MLKEM768}: the session secret is the KDF output of the X25519 and ML-KEM secrets, so an attacker must break \emph{both} to read the traffic.
 \end{example}
 
 
 \begin{example}
-    \todo{insert an example here.}
+    (\emph{PQ-signed JWT}) The JOSE header names the algorithm:
+    \begin{minted}{json}
+{"alg": "ML-DSA-65", "typ": "JWT"}
+    \end{minted}
+    A verifier that does not know the algorithm must reject the token cleanly --- the classic agility mistake is falling back to \texttt{alg: none}.
 \end{example}
 
 
 \begin{example}
-    \todo{insert an example here.}
+    (\emph{PQ certificate chain}) With oqs-provider loaded (Tools book, Lab 10), OpenSSL can issue and verify ML-DSA certificates:
+    \begin{minted}{bash}
+openssl req -x509 -newkey mldsa65 -keyout pq.key -out pq.crt \
+    -days 365 -nodes -subj "/CN=pq" \
+    -provider oqsprovider -provider default
+openssl verify -CAfile pq.crt pq.crt
+    \end{minted}
 \end{example}
 
 \section{Where PQC appears in an API}
@@ -271,7 +304,16 @@ WireGuard's Noise IK handshake uses X25519 only, so a tunnel is PQ-vulnerable
 by itself. The common add-on is \emph{Rosenpass}: it runs a separate
 post-quantum key exchange (ML-KEM combined with a code-based KEM) on the
 same endpoints and feeds a rotating pre-shared key into WireGuard's
-\texttt{PresharedKey} slot. \todo{pros and cons of Rosenpass}
+\texttt{PresharedKey} slot.
+
+Pros and cons of Rosenpass:
+\begin{enumerate}
+    \item \emph{pro}: it protects an \emph{unmodified} WireGuard tunnel, because the negotiated pre-shared key is mixed into WireGuard's own handshake;
+    \item \emph{pro}: the exchange is hybrid (ML-KEM plus a code-based KEM), so it survives the break of either family;
+    \item \emph{pro}: the PSK rotates, bounding the lifetime of any compromised exchange;
+    \item \emph{con}: it is a second daemon with its own configuration, monitoring, and failure modes --- if it stops, the tunnel silently degrades to classical-only;
+    \item \emph{con}: the extra exchange costs CPU and operational complexity, and the implementation is younger (and less audited) than WireGuard itself.
+\end{enumerate}
 
 \section{IPsec / IKEv2}
 
@@ -341,7 +383,73 @@ modules in HSMs.
 \end{enumerate}
 
 
+\chapter{MTC}
 
+\emph{Merkle Tree Certificates} (MTCs) are a new certificate architecture that
+replaces the per-certificate issuer signature of X.509 with a Merkle-tree
+inclusion proof, and folds public logging (in the style of Certificate
+Transparency) directly into issuance.
+
+\section{Why: PQ signatures are large}
+
+A TLS server certificate chain today is a few kilobytes. With PQ signatures
+it explodes: an ML-DSA-65 signature is about 3.3\,KB and an SLH-DSA one can
+reach tens of kilobytes, and a chain has several certificates plus the
+handshake signature. Google's February 2026 announcement estimates roughly
+$14{,}700$ bytes of authentication data for a conventional PQ chain, versus
+as little as $736$ bytes with MTCs --- smaller than today's classical chains,
+because a Merkle inclusion proof is just a handful of hashes.
+
+\section{How it works}
+
+\begin{enumerate}
+    \item A certificate authority maintains an append-only Merkle tree over
+          the certificates it issues (one tree can cover a whole batch of
+          millions of certificates).
+    \item A certificate contains its leaf data plus an \emph{inclusion proof}:
+          the sibling hashes on the path from the leaf to the root.
+    \item The root --- the \emph{tree head} --- is signed once per batch with a
+          PQ signature, and countersigned by independent \emph{cosigners} that
+          witness the log's consistency.
+    \item A verifier hashes the leaf, walks up the proof to the root, and
+          checks the tree-head signature(s) against its trust store.
+\end{enumerate}
+Because the tree \emph{is} a transparency log, misissuance is detectable by
+construction, and the expensive signature is amortized over many
+certificates instead of paid per certificate.
+
+\section{Trust model}
+
+Browser root stores would distribute tree-head signing keys instead of (or
+in addition to) individual CA roots. Google has proposed a
+\emph{Chrome Quantum-resistant Root Store} (CQRS) that would accept only
+MTCs, while conventional PQ X.509 remains the path for enterprise PKI,
+S/MIME, VPNs, and code signing.
+
+\section{Status (2026)}
+
+\begin{enumerate}
+    \item Standardization: the IETF \emph{PLANTS} working group
+          (PKI, Logs, and Transparency Standards) is developing
+          \texttt{draft\-ietf\-plants\-merkle\-tree\-certs} --- still an
+          Internet-Draft, not an RFC, as of late 2026.
+    \item Deployment: Google and Cloudflare announced the MTC architecture
+          for Chrome in February 2026; Let's Encrypt has stated it targets a
+          staging environment in late 2026. Mainstream browsers and TLS
+          libraries do not yet rely on MTCs in production.
+\end{enumerate}
+
+\section{Tradeoffs and open questions}
+
+\begin{enumerate}
+    \item Smaller handshakes and built-in transparency, but dependence on
+          timely distribution and freshness of tree heads --- a new
+          availability problem in the trust path.
+    \item New trust anchors and operational tooling; the ecosystem may split
+          between MTCs (web PKI) and classic X.509 (everything else).
+    \item Revocation and privacy of logged leaf data remain active design
+          questions.
+\end{enumerate}
 
 
 

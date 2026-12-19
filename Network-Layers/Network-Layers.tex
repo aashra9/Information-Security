@@ -45,8 +45,36 @@
 
 
 
-
 \chapter{Introduction}
+
+\section{Architecture of Internet}
+
+The Internet is a \emph{network of networks}. Three parts are usually distinguished:
+\begin{enumerate}
+    \item \emph{end systems} (hosts): servers, laptops, phones --- anything running applications;
+    \item \emph{access networks}: the first link from a host to its ISP (Ethernet, Wi-Fi, cellular);
+    \item \emph{the network core}: routers and switches interconnecting ISPs, organized hierarchically (tier-1 backbones, regional ISPs, local ISPs) with peering and transit relationships.
+\end{enumerate}
+Communication is \emph{packet-switched}: messages are chopped into packets forwarded independently, with the TCP/IP suite providing addressing, routing, reliability and the rest. The \emph{hourglass model} captures the design: many applications and many link technologies, but a single narrow waist --- IP --- between them.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.3]{../Files/Figures/hourglass.png}
+    \caption{Internet hourglass architecture}
+\end{figure}
+
+Characteristics of Internet that makes security hard:
+\begin{enumerate}
+    \item Traffic from a source to a destination flows through nodes controlled by different entities.
+    \item End nodes cannot control through which nodes traffic flows: Worse, all traffic is split up into individual packets, and each packet could be routed along a different path
+    \item Different types of nodes: Server, laptop, router, UNIX, Windows, etc.
+    \item Different types of communication links: Wireless vs. wired.
+    \item TCP/IP suite of protocols: Packet format, routing of packets, dealing with packet loss, etc.
+\end{enumerate}
+
+
+\chapter{Network layers}
+
 Here are the two models: OSI ISO model is abstraction-based, while TCP/IP model is implementation based.
 \begin{longtable}{|c|c|c|} \hline 
     
@@ -74,36 +102,120 @@ Message moves down through layers on sending device. When data reaches physical 
 
 Each layer encapsulates data sent by the layers above it and provides specific features to higherlayer protocols.
 
-% \begin{figure}[H]
-%     \centering
-%     \includegraphics[scale=0.3]{../Files/Figures/hourglass.png}
-%     \caption{Internet Hourglass architecture}
-% \end{figure}
 
 
+\section{Packet format}
 
 
-
+\chapter{Protocols}
 
 \section{IP}
 
-We can check our configurations using the command for \emph{interface configuration}
-\begin{lstlisting}[style=darkbash, language=bash]
-ifconfig
-\end{lstlisting}
-This shows local IP. To check public IP, we use \textcolor{blue}{curl}
-\begin{lstlisting}[style=darkbash, language=bash]
-curl ifconfig.me
-\end{lstlisting}
-To find IP of others, we can use \textcolor{blue}{dig} or \textcolor{blue}{nslookup}
-\begin{lstlisting}[style=darkbash, language=bash]
-dig google.com
-nslookup google.com
-\end{lstlisting}
-Given an public IP address, we can also ask who is at that address by using \textcolor{blue}{whois}
-\begin{lstlisting}[style=darkbash, language=bash]
-whois 192.178.192.138
-\end{lstlisting}
+\emph{Internet Protocol} (IP) delivers \emph{best-effort}, connectionless datagrams between hosts: no guarantees about delivery, ordering, or duplicates --- those are left to transport protocols.
+
+The IPv4 header carries version and header length, total length, identification/flags/fragment offset (for fragmentation), a TTL that is decremented at every hop (packets are dropped at zero, which bounds loops), the protocol number (6 for TCP, 17 for UDP), a header checksum, and source and destination addresses. IPv6 uses 128-bit addresses, a fixed 40-byte header, no router fragmentation, and extension headers instead.
+
+Addresses are written with a prefix length (\texttt{192.0.2.1/24}); routers forward by longest prefix match, and prefixes are exchanged between autonomous systems with BGP.
+\begin{minted}{bash}
+ifconfig          # macOS: addresses and interfaces
+ip addr show      # Linux
+\end{minted}
+
+\section{UDP}
+
+The User Datagram Protocol is the minimal transport: source and destination ports (for multiplexing), a length field, and an optional checksum. It is connectionless and unreliable --- no handshake, no retransmission, no flow control --- which is exactly what DNS, DHCP, NTP, VoIP, and QUIC's datagrams want: the application decides what to do about loss.
+
+\section{TCP}
+
+Transmission Control Protocol provides a reliable, ordered \emph{byte stream} over IP: sequence and acknowledgement numbers, retransmission of lost segments, flow control (receiver window), congestion control, and a checksum. Connections are established with a three-way handshake and closed with FIN/ACK exchanges or reset with RST.
+
+\begin{tikzpicture}[>=stealth, font=\footnotesize]
+    \node[font=\bfseries] (c) at (0, 0) {Client};
+    \node[font=\bfseries] (s) at (9, 0) {Server};
+    \draw (0, -0.3) -- (0, -5.5);
+    \draw (9, -0.3) -- (9, -5.5);
+    \draw[->, thick] (0, -1) -- node[midway, above] {SYN, seq = x} (9, -1);
+    \draw[->, thick] (9, -2) -- node[midway, above] {SYN+ACK, seq = y, ack = x+1} (0, -2);
+    \draw[->, thick] (0, -3) -- node[midway, above] {ACK, ack = y+1} (9, -3);
+    \draw[->, thick] (0, -4) -- node[midway, above] {DATA, seq = x+1, ack = y+1} (9, -4);
+    \draw[->, thick] (9, -5) -- node[midway, above] {ACK, ack = x+1+len(DATA)} (0, -5);
+\end{tikzpicture}
+
+
+
+\chapter{Redundancy}
+
+
+Redundancy means carrying more than the minimum --- extra bits, copies, or paths --- and in protocols it serves several distinct purposes:
+\begin{enumerate}
+    \item \emph{error detection}: checksums in IP/TCP/UDP, CRCs in Ethernet, MACs at higher layers;
+    \item \emph{error recovery}: TCP retransmits lost segments; forward error correction protects real-time media;
+    \item \emph{availability}: replicated servers, anycast, multi-homed routing, RAID;
+    \item \emph{routing convergence}: standby paths while a link fails;
+    \item \emph{security}: defense in depth relies on independent controls.
+\end{enumerate}
+Two cautions: a checksum detects \emph{random} corruption, not malicious modification (an attacker recomputes it) --- integrity against an adversary needs a MAC or signature. And redundancy only helps when failures are \emph{independent}: three replicas on one power supply are one replica.
+
+\chapter{Access controls}
+
+\emph{Access control} decides who may do what with a resource. It splits into \emph{authentication} (who are you), \emph{authorization} (what may you do), and \emph{auditing} (what did you do).
+
+The classical models:
+\begin{enumerate}
+    \item \emph{Discretionary} (DAC): the owner decides --- Unix \texttt{rwx} bits, file ACLs;
+    \item \emph{Mandatory} (MAC): system-wide labels --- SELinux, AppArmor, classification levels;
+    \item \emph{Role-based} (RBAC): permissions attach to roles, users to roles;
+    \item \emph{Attribute-based} (ABAC): policies over attributes (department, time, device);
+    \item \emph{Capabilities}: unforgeable tokens for specific objects.
+\end{enumerate}
+In practice Unix file permissions, \texttt{sudoers}, SSH \texttt{authorized\_keys}, cloud IAM policies, and network ACLs each implement one of these.
+
+\chapter{Firewalls}
+
+A firewall filters or mediates traffic according to a policy.
+
+Kinds:
+\begin{enumerate}
+    \item \emph{stateless packet filter}: matches on the 5-tuple (source/destination address, port, protocol);
+    \item \emph{stateful firewall}: tracks connections and lets replies through;
+    \item \emph{application proxy / WAF}: understands HTTP and inspects content;
+    \item \emph{next-generation firewall}: adds deep packet inspection and intrusion prevention;
+    \item \emph{host firewall}: per machine (pf on macOS, nftables/firewalld on Linux).
+\end{enumerate}
+Principles: default deny, explicit allow rules, and placement both at the perimeter and on hosts. Example with iptables:
+\begin{minted}{bash}
+iptables -A INPUT -p tcp --dport 22  -s 192.0.2.0/24 -j ACCEPT
+iptables -A INPUT -p tcp --dport 443 -j ACCEPT
+iptables -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
+iptables -P INPUT DROP
+\end{minted}
+
+\chapter{Misc}
+
+
+
+
+
+
+% \section{IP}
+
+% We can check our configurations using the command for \emph{interface configuration}
+% \begin{lstlisting}[style=darkbash, language=bash]
+% ifconfig
+% \end{lstlisting}
+% This shows local IP. To check public IP, we use \textcolor{blue}{curl}
+% \begin{lstlisting}[style=darkbash, language=bash]
+% curl ifconfig.me
+% \end{lstlisting}
+% To find IP of others, we can use \textcolor{blue}{dig} or \textcolor{blue}{nslookup}
+% \begin{lstlisting}[style=darkbash, language=bash]
+% dig google.com
+% nslookup google.com
+% \end{lstlisting}
+% Given an public IP address, we can also ask who is at that address by using \textcolor{blue}{whois}
+% \begin{lstlisting}[style=darkbash, language=bash]
+% whois 192.178.192.138
+% \end{lstlisting}
 
 
 

@@ -150,6 +150,21 @@ ca.\ 500 BCE & Scytale (Sparta) & Transposition with a physical key (a rod) \\ \
 1977 & RSA; DES & First public-key encryption; first open standard cipher \\ \hline
 2001 & AES & Modern symmetric standard \\ \hline
 2024 & NIST post-quantum standards (ML-KEM, ML-DSA, SLH-DSA) & Preparing against quantum computers \\ \hline
+1978 & Merkle--Hellman knapsack & First alternative public-key scheme \\ \hline
+1985 & Elliptic curve cryptography (Miller, Koblitz) & Much smaller keys for the same security \\ \hline
+1991 & PGP released & Public-key cryptography for everyone \\ \hline
+1994 & Shor's algorithm & A quantum computer could break RSA and DH \\ \hline
+1997 & DES challenge solved & 56-bit DES brute-forced in public \\ \hline
+2004 & MD5 collisions (Wang et al.) & Collision resistance of MD5 broken \\ \hline
+2010 & RSA-768 factored & A 232-digit RSA modulus broken \\ \hline
+2013 & Snowden revelations & Trust in standards and implementations questioned \\ \hline
+2014 & Heartbleed (OpenSSL) & One implementation bug leaked everything \\ \hline
+2017 & SHA-1 ``SHAttered'' & First public SHA-1 collision \\ \hline
+2018 & TLS 1.3 (RFC 8446) & Modern handshake with forward secrecy by default \\ \hline
+2019 & Quantum supremacy claimed & Quantum advantage on a non-cryptographic task \\ \hline
+2022 & Kyber selected by NIST & Lattice KEM chosen for standardization \\ \hline
+2023 & Hybrid X25519+Kyber in browsers & PQ key exchange deployed at internet scale \\ \hline
+2025--2026 & PQ migration in progress & NIST draft guidance plans to deprecate RSA/ECC by 2030 and disallow them by 2035 \\ \hline
 \end{longtable}
 
 
@@ -217,39 +232,30 @@ ca.\ 500 BCE & Scytale (Sparta) & Transposition with a physical key (a rod) \\ \
 \section{Electronic CodeBook (ECB)}
 
 \begin{definition}
-    The \emph{Electronic CodeBook}\index{Electronic CodeBook (ECB)} (ECB) mode is the simplest way to use a block cipher $e_k$ on a message longer than
+    The \emph{Electronic CodeBook}\index{Electronic CodeBook (ECB)} (ECB) mode is the simplest way to use a block cipher $\enc_k$ on a message longer than
     one block. Write the message as a sequence of blocks
     $m_1, m_2, \ldots, m_t$, padding the last one if necessary. Then
     \begin{align}
-        c_i &\setn e_k(m_i),\\
-        m_i &\setn d_k(c_i)
+        c_i &\setn \enc_k(m_i),\\
+        m_i &\setn \dec_k(c_i)
     \end{align}
-    for $i = 1, \ldots, t$: each block is encrypted independently, exactly as
-    if it were a message on its own.
+    for $i = 1, \ldots, t$: each block is encrypted independently, exactly as if it were a message on its own.
 \end{definition}
 
-\begin{example}
-    (\emph{Toy ECB}) Take the block cipher $e_k(x) = (x + k) \bmod 100$ on
-    two-digit blocks with $k = 17$, and encrypt the message
-    \begin{align}
-        42\;07\;42\;91.
-    \end{align}
-    Each block is encrypted independently:
-    \begin{align}
-        42 \mapsto 59, \quad 07 \mapsto 24, \quad 42 \mapsto 59, \quad 91 \mapsto 08,
-    \end{align}
-    so the ciphertext is $59\;24\;59\;08$. The repeated plaintext block
-    $42$ produced the repeated ciphertext block $59$: the ciphertext is a
-    ``codebook'' of plaintext blocks, exactly as the name says.
+\begin{example}[Toy ECB]
+Take the block cipher $\enc_k(x) = (x + k) \bmod 100$ on two-digit blocks with $k = 17$, and encrypt the message
+\begin{align}
+    42\;07\;42\;91.
+\end{align}
+Each block is encrypted independently:
+\begin{align}
+    42 \mapsto 59, \quad 07 \mapsto 24, \quad 42 \mapsto 59, \quad 91 \mapsto 08,
+\end{align}
+so the ciphertext is $59\;24\;59\;08$. The repeated plaintext block $42$ produced the repeated ciphertext block $59$: the ciphertext is a ``codebook'' of plaintext blocks, exactly as the name says.
 \end{example}
 
-\begin{example}
-    (\emph{Pattern leakage}) Because equal blocks give equal ciphertexts,
-    ECB reveals \emph{equality} of plaintext blocks. If an 8-byte password
-    block is sent twice, the two ciphertext blocks are identical, and an
-    observer learns $m_1 = m_2$ without decrypting anything. On an image the
-    effect is visual: regions of equal color stay equal after encryption and
-    the outline of the picture remains recognizable.
+\begin{example}[Pattern leakage]
+Because equal blocks give equal ciphertexts, ECB reveals \emph{equality} of plaintext blocks. If an 8-byte password block is sent twice, the two ciphertext blocks are identical, and an observer learns $m_1 = m_2$ without decrypting anything. On an image the effect is visual: regions of equal color stay equal after encryption and the outline of the picture remains recognizable.\footnote{Can we quantify amount of information leaked?}
 \end{example}
 
 
@@ -290,17 +296,60 @@ Because every block uses the same key and no state, ECB is
 \section{Cipher Block Chaining (CBC)}
 
 \begin{definition}
-    \emph{Cipher Block Chaining}\index{Cipher Block Chaining (CBC)} (CBC)
-    removes the determinism of ECB by making each ciphertext block depend on
-    all previous ones. Fix an \emph{initialization vector} (IV) $c_0$ --- a
-    block that need not be secret but must be unpredictable --- and set
-    \begin{align}
-        c_i &\setn E_k(m_i \oplus c_{i-1}), \\
-        m_i &\setn D_k(c_i) \oplus c_{i-1}
-    \end{align}
-    where $\oplus$ is bitwise XOR. The IV plays the role of $c_0$ in both
-    directions.
+\emph{Cipher Block Chaining}\index{Cipher Block Chaining (CBC)} (CBC) removes the determinism of ECB by making each ciphertext block depend on all previous ones. Fix an \emph{initialization vector} (IV) $c_0$ --- a block that need not be secret but must be unpredictable --- and set
+\begin{align}
+    c_i &\setn \enc_k(m_i \oplus c_{i-1}), \\
+    m_i &\setn \dec_k(c_i) \oplus c_{i-1}
+\end{align}
+where $\oplus$ is bitwise XOR. The IV plays the role of $c_0$ in both directions.
 \end{definition}
+
+\begin{example}[Toy CBC]
+    With the toy block cipher $\enc_{17}(x) = (x + 17) \bmod 100$, the IV
+    $c_0 = 55$, and message blocks $42, 07, 91$:
+    \begin{align}
+        c_1 &= \enc_{17}(42 \oplus 55) = \enc_{17}(29) = 46, \\
+        c_2 &= \enc_{17}(07 \oplus 46) = \enc_{17}(41) = 58, \\
+        c_3 &= \enc_{17}(91 \oplus 58) = \enc_{17}(97) = 14.
+    \end{align}
+    Decryption undoes each step: $\dec_{17}(46) \oplus 55 = 29 \oplus 55 = 42$,
+    and similarly for the other blocks.
+\end{example}
+
+\begin{example}[The IV changes everything]
+    The same message under the same key with two different IVs gives
+    completely different ciphertexts, because every block is chained to
+    the previous one. Conversely, reusing an IV across two messages leaks
+    whether they share a prefix: the first blocks of the ciphertexts are
+    equal exactly when the first plaintext blocks are.
+\end{example}
+
+\begin{example}[Bit-flip propagation]
+    Flip one bit of $c_2$ in a four-block ciphertext. Then $m_2$ decrypts
+    to garbage, $m_3$ has exactly that one bit flipped (its XOR input
+    changed), and $m_4$ is correct again --- CBC recovers two blocks after
+    the damage.
+\end{example}
+
+\begin{application}
+    TLS up to 1.2 (and many IPsec and VPN suites) used CBC suites such as
+    \texttt{AES\_128\_CBC\_SHA}. They were retired partly because of
+    padding-oracle attacks: POODLE on SSL 3.0, Lucky13 on TLS, and the
+    earlier SSH CBC weaknesses.
+\end{application}
+
+\begin{application}
+    CBC plus a MAC (encrypt-then-MAC) is a sound construction where AEAD
+    modes are unavailable, e.g.\ in older protocols or on constrained
+    devices. The MAC must cover the IV and the ciphertext, and must be
+    checked \emph{before} decryption.
+\end{application}
+
+\begin{application}
+    Disk and file encryption historically used CBC (e.g.\ dm-crypt's
+    \texttt{cbc(aes)}), though modern systems prefer XTS or AEAD modes that
+    also resist reordering across sectors.
+\end{application}
 
 A bit error in $c_i$ corrupts $m_i$ completely and flips the corresponding
 bit in $m_{i+1}$, but the blocks $m_j$ with $j > i+1$ decrypt correctly: CBC
@@ -319,10 +368,51 @@ authenticity matters.
     the previous ciphertext block and the previous plaintext block. With an
     IV $c_0$ and $m_0 = 0$, define
     \begin{align}
-        c_i &\setn E_k(m_i \oplus m_{i-1} \oplus c_{i-1}), \\
-        m_i &\setn D_k(c_i) \oplus m_{i-1} \oplus c_{i-1}.
+        c_i &\setn \enc_k(m_i \oplus m_{i-1} \oplus c_{i-1}), \\
+        m_i &\setn \dec_k(c_i) \oplus m_{i-1} \oplus c_{i-1}.
     \end{align}
 \end{definition}
+\begin{example}[Toy PCBC]
+    With $\enc_{17}(x) = (x + 17) \bmod 100$, $c_0 = 55$, $m_0 = 0$, and
+    blocks $42, 07, 91$:
+    \begin{align}
+        c_1 &= \enc_{17}(42 \oplus 0 \oplus 55) = \enc_{17}(29) = 46, \\
+        c_2 &= \enc_{17}(07 \oplus 42 \oplus 46) = \enc_{17}(3) = 20, \\
+        c_3 &= \enc_{17}(91 \oplus 07 \oplus 20) = \enc_{17}(72) = 89.
+    \end{align}
+    Decryption recursively recovers $m_i = \dec_{17}(c_i) \oplus m_{i-1}
+    \oplus c_{i-1}$, which returns $42, 07, 91$.
+\end{example}
+
+\begin{example}[Errors never heal]
+    Because each block depends on the previous plaintext \emph{and}
+    ciphertext, one corrupted ciphertext block corrupts every following
+    plaintext block. In a 1\,MB message a single bit flip in block 2
+    damages everything after it --- the opposite of CBC's recovery.
+\end{example}
+
+\begin{example}[Block swapping]
+    The propagation does not give integrity. Kohl's analysis of Kerberos v4
+    showed that swapping adjacent ciphertext blocks can go undetected when
+    the corresponding plaintext blocks satisfy certain equalities, so PCBC
+    cannot serve as a MAC.
+\end{example}
+
+\begin{application}
+    Kerberos v4 used PCBC together with a checksum for its ticket and
+    session encryption --- the historical reason the mode exists at all.
+\end{application}
+
+\begin{application}
+    Legacy interoperability: systems that must read Kerberos v4 era data
+    still need the mode, even though new data should use an AEAD.
+\end{application}
+
+\begin{application}
+    As a cautionary comparison in teaching: PCBC shows why "propagation''
+    is neither error \emph{correction} nor authentication in a rigorous
+    sense.
+\end{application}
 
 The intent was that a change in any ciphertext block propagates to every
 later block, giving a degree of error detection; it was used in Kerberos v4.
@@ -339,19 +429,56 @@ designs --- prefer an authenticated mode such as GCM.
     encrypt the previous ciphertext block and use the result as the
     keystream. With an IV $c_0$,
     \begin{align}
-        c_i &\setn m_i \oplus E_k(c_{i-1}), \\
-        m_i &\setn c_i \oplus E_k(c_{i-1}).
+        c_i &\setn m_i \oplus \enc_k(c_{i-1}), \\
+        m_i &\setn c_i \oplus \enc_k(c_{i-1}).
     \end{align}
 \end{definition}
 
-Decryption uses the \emph{encryption} function $E_k$, which is convenient in
-hardware. CFB is self-synchronizing: after a corrupted block, the keystream
-is regenerated from the received ciphertext, so the damage is confined to
-about one block and recovery happens once a full block of correct ciphertext
-arrives. No padding is needed and the ciphertext has the length of the
-message. As in every stream mode, the IV must be unique per key; reusing it
-produces a two-time pad. CFB can encrypt segments shorter than a block,
-which makes it practical for streaming protocols.
+\begin{example}[Toy CFB]
+    With $\enc_{17}(x) = (x + 17) \bmod 100$, IV $c_0 = 55$, and blocks
+    $42, 07, 91$, the keystream is generated from the previous ciphertext:
+    \begin{align}
+        c_1 &= 42 \oplus \enc_{17}(55) = 42 \oplus 72 = 98, \\
+        c_2 &= 07 \oplus \enc_{17}(98) = 07 \oplus 15 = 8, \\
+        c_3 &= 91 \oplus \enc_{17}(8)  = 91 \oplus 25 = 66.
+    \end{align}
+\end{example}
+
+\begin{example}[Decryption is encryption]
+    Decrypting the ciphertext above uses the \emph{same} operation:
+    $m_1 = 98 \oplus \enc_{17}(55) = 98 \oplus 72 = 42$,
+    $m_2 = 8 \oplus \enc_{17}(98) = 8 \oplus 15 = 7$,
+    $m_3 = 66 \oplus \enc_{17}(8) = 66 \oplus 25 = 91$.
+    The block cipher is only ever run in the forward direction, which is why
+    CFB is popular on hardware that implements encryption much faster than
+    decryption.
+\end{example}
+
+\begin{example}[Resynchronization after an error]
+    Corrupt one bit of $c_2$: $m_2$ becomes garbage and $m_3$ is affected
+    too, because the keystream for $m_3$ is computed from the corrupted
+    $c_2$. From $m_4$ on, the keystream is computed from correct
+    ciphertext blocks again, so decryption resynchronizes after two blocks.
+\end{example}
+
+\begin{application}
+    OpenPGP (RFC 4880) encrypts message data with CFB --- one reason the mode
+    is still worth knowing.
+\end{application}
+
+\begin{application}
+    CFB is suited to streaming contexts where the ciphertext must have
+    exactly the length of the plaintext and no padding step is wanted, e.g.
+    telemetry or socket-level feeds.
+\end{application}
+
+\begin{application}
+    It is also a standard building block in the NIST SP 800-38A family, so
+    it appears in legacy protocol specifications that were written against
+    that catalogue.
+\end{application}
+
+Decryption uses the \emph{encryption} function $\enc_k$, which is convenient in hardware. CFB is self-synchronizing: after a corrupted block, the keystream is regenerated from the received ciphertext, so the damage is confined to about one block and recovery happens once a full block of correct ciphertext arrives. No padding is needed and the ciphertext has the length of the message. As in every stream mode, the IV must be unique per key; reusing it produces a two-time pad. CFB can encrypt segments shorter than a block, which makes it practical for streaming protocols.
 
 \section{Output FeedBack (OFB)}
 
@@ -365,9 +492,51 @@ which makes it practical for streaming protocols.
         m_i &\setn c_i \oplus o_i.
     \end{align}
 \end{definition}
+\begin{example}[Toy OFB]
+    With $\enc_{17}(x) = (x + 17) \bmod 100$ and $o_0 = 55$ the keystream is
+    \begin{align}
+        o_1 &= \enc_{17}(55) = 72, \\
+        o_2 &= \enc_{17}(72) = 89, \\
+        o_3 &= \enc_{17}(89) = 6,
+    \end{align}
+    and the message $42, 07, 91$ encrypts to
+    $42 \oplus 72 = 98$, $07 \oplus 89 = 94$, $91 \oplus 6 = 93$.
+\end{example}
 
-The keystream $o_1, o_2, \ldots$ does not depend on the message, so it can be
-generated in advance, and a transmission error affects only the bits it
+\begin{example}[Same IV, same keystream]
+    Encrypting a \emph{different} message with the same IV and key reuses
+    the very same keystream $72, 89, 6$: with $m' = 10, 20, 30$ the
+    ciphertext is $66, 77, 24$. XORing the two ciphertexts cancels the
+    keystream,
+    \begin{align}
+        c \oplus c' = m \oplus m',
+    \end{align}
+    so $98 \oplus 66 = 32 = 42 \oplus 10$, and so on --- the two-time pad
+    again.
+\end{example}
+
+\begin{example}[Errors do not spread]
+    Flip a bit in $c_2$: only $m_2$ changes (one bit), because the keystream
+    does not depend on the ciphertext at all. That is exactly the opposite
+    of PCBC and the reason OFB was attractive on noisy links.
+\end{example}
+
+\begin{application}
+    Lossy or noisy transmission links (satellite, radio) benefit from the
+    lack of error propagation: a damaged bit stays a damaged bit.
+\end{application}
+
+\begin{application}
+    Real-time voice and video encryption, where the keystream can be
+    generated ahead of the data.
+\end{application}
+
+\begin{application}
+    Legacy protocol profiles defined in NIST SP 800-38A, and as a
+    keystream generator for testing stream-cipher code.
+\end{application}
+
+The keystream $o_1, o_2, \ldots$ does not depend on the message, so it can be generated in advance, and a transmission error affects only the bits it
 touches (there is no error propagation). The keystream is periodic --- it
 repeats after at most $2^{\text{block size}}$ blocks --- and the mode is
 inherently sequential. Most importantly, the IV must never be reused under
@@ -381,10 +550,50 @@ pad used twice.
     keystream block by encrypting a counter, typically a nonce concatenated
     with a block counter:
     \begin{align}
-        c_i &\setn m_i \oplus E_k(\texttt{nonce} \,\|\, i), \\
-        m_i &\setn c_i \oplus E_k(\texttt{nonce} \,\|\, i).
+        c_i &\setn m_i \oplus \enc_k(\texttt{nonce} \,\|\, i), \\
+        m_i &\setn c_i \oplus \enc_k(\texttt{nonce} \,\|\, i).
     \end{align}
+    Note that both lines use $\enc_k$: XOR is its own inverse, so decryption is the same operation as encryption (unlike CBC, which needs $\dec_k$).
 \end{definition}
+
+\begin{example}[Toy CTR]
+    With $\enc_{17}(x) = (x + 17) \bmod 100$, nonce block base $10$, and
+    blocks $42, 07, 91$, the keystream is
+    \begin{align}
+        \enc_{17}(11) = 28, \quad \enc_{17}(12) = 29, \quad \enc_{17}(13) = 30,
+    \end{align}
+    so the ciphertext is $42 \oplus 28 = 54$, $07 \oplus 29 = 26$,
+    $91 \oplus 30 = 69$.
+\end{example}
+
+\begin{example}[Random access]
+    To decrypt only block $3$, compute $\enc_k(\texttt{nonce} \,\|\, 3)$ and
+    XOR: $69 \oplus 30 = 91$. No other block needs to be touched --- useful
+    for encrypted databases and disk sectors, where a single record must be
+    read without decrypting its neighbours.
+\end{example}
+
+\begin{example}[Nonce reuse]
+    Encrypting two messages with the same nonce gives
+    $c_1 \oplus c_2 = m_1 \oplus m_2$: the keystream cancels, exactly as in
+    OFB. A counter that restarts after a crash (or a nonce taken from a weak
+    random generator) silently turns CTR into a two-time pad.
+\end{example}
+
+\begin{application}
+    AES-GCM is CTR for encryption plus GHASH for authentication; almost every
+    modern TLS connection encrypts its records this way.
+\end{application}
+
+\begin{application}
+    Parallelizable disk and storage encryption, where each sector gets a
+    distinct counter value derived from its position.
+\end{application}
+
+\begin{application}
+    High-speed network encryption: the counter is a packet sequence number, and
+    both directions can be pipelined because blocks are independent.
+\end{application}
 
 CTR is the most flexible mode: blocks are independent, so it is fully
 parallelizable, allows random access, needs no padding, and the ciphertext
@@ -451,11 +660,11 @@ openssl kdf -keylen 32 \
 \begin{definition}
     Let $G$ be an additive group (for example, $\mathbb{Z}$ or $\mathbb{Z}_n$). Let $\EuScript{P} = \EuScript{C} = G$ and $\EuScript{K}$ be a subset of $G$. Recall that $G$ acts on itself via translation (shift) and so does any subset, in particular $\EuScript{K}$, acts on $G$. We can define a \emph{shift cipher}, by setting:
     \begin{align}
-        e_k(x) &\setn x + k 
+        \enc_k(x) &\setn x + k 
     \end{align}
     and
     \begin{align}
-        d_k(y) &\setn y - k 
+        \dec_k(y) &\setn y - k 
     \end{align}
     That is $\bigg(G, G, G, (g \cdot)_{g \in G}, (g^{-1} \cdot)_{g \in G} \bigg)$\footnote{Here the group $G$ is written multiplicatively.} is called a \emph{shift cipher}.
 \end{definition}
@@ -464,11 +673,11 @@ openssl kdf -keylen 32 \
 \begin{example}
     The usual English-alphabet shift cipher: Let $\EuScript{P} = \EuScript{C} = \EuScript{K} = \mathbb{Z}_{26}$. For $0 \leq k \leq 25$, define 
     \begin{align}
-        e_k(x) &\setn x + k \pmod{26}
+        \enc_k(x) &\setn x + k \pmod{26}
     \end{align}
     and 
     \begin{align}
-        d_k(y) &\setn y - k \pmod{26} 
+        \dec_k(y) &\setn y - k \pmod{26} 
     \end{align}
     Consider the usual encoding $\{0,1,\ldots,25\} \equiv \{A, B, \ldots, Z\}$ and take $k = 3$, then this corresponds to the \textsf{Caesar} cipher \index{Caesar cipher}.
 \end{example}
@@ -526,10 +735,10 @@ openssl kdf -keylen 32 \
     additive group. Over $G = \mathbb{Z}_{10}$ and with the usual decimal
     digits, take $k = 7$:
     \begin{align}
-        e_7(3419) &= 3419 + 7777 \equiv 0186 \pmod{10},
+        \enc_7(3419) &= 3419 + 7777 \equiv 0186 \pmod{10},
     \end{align}
     where the addition is digitwise modulo 10. Decrypting with
-    $d_7(y) = y - 7$ returns $3419$. The same weakness applies: there are only
+    $\dec_7(y) = y - 7$ returns $3419$. The same weakness applies: there are only
     ten keys.
 \end{example}
 
@@ -539,7 +748,7 @@ openssl kdf -keylen 32 \
 ROT13 is the shift cipher with $k = 13$ on the Latin alphabet. Since
 $13 + 13 \equiv 0 \pmod{26}$, it is its own inverse:
 \begin{align}
-    d_{13}(e_{13}(x)) = x + 13 + 13 = x,
+    \dec_{13}(\enc_{13}(x)) = x + 13 + 13 = x,
 \end{align}
 so encrypting twice restores the original text. This involution property
 makes it handy for \emph{hiding} text --- spoilers in forums, jokes,
@@ -555,11 +764,11 @@ shift, breakable by hand. Example: \texttt{URYYB JBEYQ} decodes to
 \begin{definition}
     If $\EuScript{P} = \EuScript{C}$ is a set, say $X$ and $\EuScript{K}$ $= \mathfrak{S}(X)$ that acts on $S$ via permutation, then we can define a \emph{substitution cipher}, by defining:
     \begin{align}
-        e_w(x) &= w(x) 
+        \enc_w(x) &= w(x) 
     \end{align}
     and
     \begin{align}
-        d_w(y) &= w^{-1}(y) 
+        \dec_w(y) &= w^{-1}(y) 
     \end{align}
     That is $(X, X, \mathfrak{S}(X), g \cdot, g^{-1} \cdot)$\footnote{Here the group $G$ is written multiplicatively.} is called a \emph{shift cipher}.
 
@@ -573,11 +782,11 @@ shift, breakable by hand. Example: \texttt{URYYB JBEYQ} decodes to
 \begin{example}
     (\emph{English-alphabet}) \emph{Substitution Cipher}: Let $\EuScript{P} = \EuScript{C} = \mathbb{Z}_{26}$. Let $\EuScript{K}$ $= \mathfrak{S}_{26}$ consists of all possible permutations of $\{0,1,2,\ldots, 25\}$. For each permutation $\pi \in \EuScript{K}$, define
     \begin{align}
-        e_w(x) = w(x)
+        \enc_w(x) &= w(x)
     \end{align}
     and 
     \begin{align}
-        d_w(y) &= w^{-1}(y)
+        \dec_w(y) &= w^{-1}(y)
     \end{align}
     where $w^{-1}$ is the inverse permutation to $w$. \textsf{Atbash cipher} is an example of a substitution cipher. 
 \end{example}
@@ -596,11 +805,11 @@ shift, breakable by hand. Example: \texttt{URYYB JBEYQ} decodes to
     \end{align}
     For $k = (a, b) \in \EuScript{K}$, define 
     \begin{align}
-        e_k(x) &= (ax + b) \pmod{26} 
+        \enc_k(x) &= (ax + b) \pmod{26} 
     \end{align}
     and 
     \begin{align}
-        d_k(y) &= a^{-1}(y - b) \pmod{26}
+        \dec_k(y) &= a^{-1}(y - b) \pmod{26}
     \end{align}
     \textsf{ROT13} is an instance of an affine cipher.
 \end{example}
@@ -614,11 +823,11 @@ shift, breakable by hand. Example: \texttt{URYYB JBEYQ} decodes to
     % \end{align}
     For a key $A_k \in \EuScript{K}$, we define 
     \begin{align}
-        e_k(x) &= A_k x
+        \enc_k(x) &= A_k x
     \end{align}
     and 
     \begin{align}
-        d_k(y) &= y A_k^{-1}
+        \dec_k(y) &= y A_k^{-1}
     \end{align}
     where all operations are performed over $\mathbb{Z}_{26}$.
 \end{example}
@@ -634,11 +843,11 @@ A permutation cipher is a special case of a Hill cipher.
 \begin{definition}
     Let $S$ be a set and let $\ell$ be a positive integer. Let $\EuScript{P} = \EuScript{C} = S^\ell$, and let $\EuScript{K}$ $= \mathfrak{S}_\ell$. For a key $\pi \in \mathfrak{S}_\ell$, we set
     \begin{align}
-        e_{\pi}(x_1, x_2, \ldots, x_m) &\setn (x_{\pi_1}, x_{\pi_2}, \ldots, x_{\pi_m})
+        \enc_{\pi}(x_1, x_2, \ldots, x_m) &\setn (x_{\pi_1}, x_{\pi_2}, \ldots, x_{\pi_m})
     \end{align}
     and
     \begin{align}
-        d_{\pi}(y_1, y_2, \ldots, y_m) &\setn (y_{\pi^{-1}_1}, y_{\pi^{-1}_2}, \ldots, y_{\pi^{-1}_m})   
+        \dec_{\pi}(y_1, y_2, \ldots, y_m) &\setn (y_{\pi^{-1}_1}, y_{\pi^{-1}_2}, \ldots, y_{\pi^{-1}_m})   
     \end{align}
 \end{definition}
 
@@ -742,7 +951,7 @@ encrypts with key $k$ and the receiver decrypts with the same key $k$. It is the
     $d_k \colon \EuScript{C} \to \EuScript{P}$ for each $k \in \EuScript{K}$,
     such that 
     \begin{align}
-        d_k(e_k(m)) = m    
+        \dec_k(\enc_k(m)) = m    
     \end{align}
     for every $m \in \EuScript{P}$.
 \end{definition}
@@ -751,7 +960,8 @@ encrypts with key $k$ and the receiver decrypts with the same key $k$. It is the
     Take $\EuScript{P} = \EuScript{C} = \EuScript{K} = \{0,1\}^\ell$, choose
     $k \in \EuScript{K}$ uniformly at random, and set
     \begin{align}
-        e_k(m) = m \oplus k, \qquad d_k(c) = c \oplus k,
+        \enc_k(m) &= m \oplus k,\\
+        \dec_k(c) &= c \oplus k,
     \end{align}
     where $\oplus$ is bitwise XOR. Because $k$ is uniform and used only once, the ciphertext is uniformly distributed and independent of $m$. An
     adversary learns \emph{nothing} about the plaintext. Shannon called this
@@ -984,7 +1194,7 @@ Let $p$ be a prime and $g$ a generator of the multiplicative group
 $\mathbb{Z}_p^\times = \{1, 2, \ldots, p-1\}$ (in practice one uses a
 subgroup of prime order). Both parameters are public.
 
-As message exchange:
+As message exchange:\newline
 \begin{algorithm}[H]
     \caption{Diffie--Hellman message exchange}
     \KwIn{A prime $p$ and a generator $g$ of $\mathbb{Z}_p^\times$}
@@ -998,15 +1208,36 @@ As message exchange:
     \Return{$K_A = K_B = g^{ab} \bmod p$}
 \end{algorithm}
 
-Equivalently, step by step:
-\begin{enumerate}
-    \item Alice picks a secret exponent $a \in \{2, \ldots, p-2\}$ and sends
-          $A = g^a \bmod p$.
-    \item Bob picks a secret exponent $b \in \{2, \ldots, p-2\}$ and sends
-          $B = g^b \bmod p$.
-    \item Alice computes $K_A = B^a \bmod p$.
-    \item Bob computes $K_B = A^b \bmod p$.
-\end{enumerate}
+
+\begin{example}[Small numbers]
+    Take $p = 17$, $g = 3$, and secrets $a = 5$ (Alice), $b = 7$ (Bob):
+    \begin{align}
+        A &= 3^5 \equiv 5 \pmod{17}, &
+        B &= 3^7 \equiv 11 \pmod{17}, \\
+        K_A &= 11^5 \equiv 10 \pmod{17}, &
+        K_B &= 5^7 \equiv 10 \pmod{17}.
+    \end{align}
+    Both share $K = 10$; an eavesdropper sees only $(17, 3, 5, 11)$.
+\end{example}
+
+\begin{example}[Breaking a tiny instance]
+    With $p = 11$ and $g = 2$, Alice sends $A = 3$. An attacker just computes
+    $2^x \bmod 11$ for $x = 1, 2, \ldots$: $2, 4, 8, 5, 10, 9, 7, 3$ --- so
+    $a = 8$ after eight steps. Real parameters make this search
+    $2^{128}$-ish instead of $8$; the example shows exactly what the DLP
+    hardness buys.
+\end{example}
+
+\begin{example}[The generator matters]
+    With $p = 23$ and $g = 4$, the powers of $4$ are
+    $4, 16, 18, 3, 12, 2, 8, 9, 13, 6, 1$ --- only $11$ values, because $4$
+    is a square and generates just the subgroup of quadratic residues. Shared
+    keys are then confined to half the group (and the Legendre symbol of any
+    key is predictable), which is why implementations use a safe prime or a
+    prime-order subgroup and validate the peer's public value.
+\end{example}
+
+
 
 \section{Correctness}
 
@@ -1072,6 +1303,23 @@ lives in \texttt{Mathematical-Preliminaries/Lean-Files} for the number theory
 and in the \texttt{Cryptosystems/Labs} notebooks for the cipher modes.
 
 
+\section{Applications}
+
+\begin{application}
+    TLS 1.3 handshakes: ephemeral (EC)DHE, today often the hybrid
+    X25519+ML-KEM group. It provides forward secrecy --- a stolen long-term
+    key cannot decrypt old sessions.
+\end{application}
+
+\begin{application}
+    SSH transport: the client and server agree on a session key with
+    curve25519-sha256 (or another DH group) before authenticating the user.
+\end{application}
+
+\begin{application}
+    Messaging and VPNs: Signal's X3DH and double ratchet, WireGuard's static
+    DH per peer, and IPsec IKE all derive symmetric keys from DH exchanges.
+\end{application}
 
 
 \chapter{RSA protocol}
@@ -1134,6 +1382,34 @@ Factoring is also easy for a quantum computer (Shor's algorithm), so
 post-quantum migration (e.g.\ ML-KEM) is planned for RSA-based systems.
 
 
+
+\section{Pseudocode}
+
+\begin{algorithm}[H]
+    \caption{RSA}
+    \KwIn{A message $m \in \{0, \ldots, n-1\}$}
+    \KwOut{A ciphertext, signature, or the recovered message}
+    \textbf{KeyGen:} choose distinct primes $p, q$; $n \gets p q$; $\varphi \gets (p-1)(q-1)$; choose $e$ with $\gcd(e, \varphi) = 1$; $d \gets e^{-1} \bmod \varphi$; return $pk = (n, e)$ and $sk = (n, d)$\;
+    \textbf{Encrypt$(pk, m)$:} $c \gets m^{e} \bmod n$\;
+    \textbf{Decrypt$(sk, c)$:} $m \gets c^{d} \bmod n$\;
+    \textbf{Sign$(sk, m)$:} $\sigma \gets m^{d} \bmod n$\;
+    \textbf{Verify$(pk, m, \sigma)$:} accept iff $\sigma^{e} \equiv m \pmod n$\;
+\end{algorithm}
+Encryption and signing are the same operation with different keys --- this is why textbook RSA must be padded: the padding is what distinguishes an encryption from a signature.
+
+\section{Applications}
+
+\begin{application}
+    TLS certificates and handshake signatures: RSA keys sign the server certificate and (in RSA key-exchange suites) transport the session key.
+\end{application}
+
+\begin{application}
+    Email signing and encryption (S/MIME, PGP) and document signatures, where the key pair is long-lived.
+\end{application}
+
+\begin{application}
+    Code signing (Windows Authenticode, Java JAR signing) and tokens (JWT with \texttt{RS256}), where the verifier only needs the public key.
+\end{application}
 
 \chapter{Models of encryption}
 
