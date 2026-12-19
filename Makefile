@@ -1,22 +1,22 @@
 PYTHON ?= python3
-LAKE    ?= lake
 BUILD  := ./scripts/build-latex.sh
 
 BOOKS := \
+	1-Mathematical-Preliminaries/Mathematical-Preliminaries.tex \
 	Cryptosystems/Cryptosystems.tex \
 	Interview/Interview.tex \
-	Mathematical-Preliminaries/Mathematical-Preliminaries.tex \
 	Network-Layers/Network-Layers.tex \
 	Post-Quantum-Cryptography/Post-Quantum-Cryptography.tex \
 	Public-Key-Infrastructure/PKI.tex \
-	Transport-Layer-Security/TLS.tex \
-	Tools/Tools.tex
+	Resources/Resources.tex \
+	Tools/Tools.tex \
+	Transport-Layer-Security/TLS.tex
 
 LABS := $(wildcard */Labs/*.tex)
 
-.PHONY: all pdf labs lean notebooks clean help
+.PHONY: all pdf labs notebooks clean help
 
-all: pdf labs lean
+all: pdf labs
 
 pdf:
 	@set -e; for book in $(BOOKS); do \
@@ -28,12 +28,9 @@ labs:
 		$(BUILD) "$$lab"; \
 	done
 
-lean:
-	cd Mathematical-Preliminaries/Lean-Files && $(LAKE) build && $(LAKE) exe lean-files
-
 notebooks:
 	mkdir -p .notebook-check
-	cd Mathematical-Preliminaries/Labs && \
+	cd 1-Mathematical-Preliminaries/Labs && \
 		$(PYTHON) -m jupyter nbconvert --to notebook --execute Notebooks/*.ipynb --output-dir ../../.notebook-check
 	@set -e; for nb in */Labs/*.ipynb; do \
 		d="$$(dirname "$$nb")"; \
@@ -55,4 +52,4 @@ clean:
 	rm -rf -- .notebook-check
 
 help:
-	@echo "Targets: all, pdf, labs, lean, notebooks, clean"
+	@echo "Targets: all, pdf, labs, notebooks, clean"

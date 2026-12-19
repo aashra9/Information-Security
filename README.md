@@ -4,35 +4,36 @@ This is my journey from theoretical to practical aspects of information security
 
 ## Repository layout
 
-- `Mathematical-Preliminaries/` — number theory, algebra, probability, information theory, coding theory, complexity (LaTeX + Jupyter notebooks + Lean 4 proofs).
+- `1-Mathematical-Preliminaries/` — number theory, algebra, probability, information theory, coding theory, complexity (LaTeX + Jupyter notebooks).
 - `Cryptosystems/` — symmetric/asymmetric cryptosystems (LaTeX).
 - `Public-Key-Infrastructure/` — PKI (LaTeX).
 - `Transport-Layer-Security/` — TLS (LaTeX).
 - `Network-Layers/` — network layer notes (LaTeX).
+- `Post-Quantum-Cryptography/` — PQC threats (HNDL, zero trust), NIST algorithms (ML-KEM, ML-DSA, SLH-DSA), MTCs, VPNs, QRNGs (LaTeX).
+- `Interview/` — notes on systems thinking, risk, maturity, and communication (LaTeX).
 - `Tools/` — practical tooling: OpenSSH, OpenSSL, Terraform, Vault, CFSSL, Smallstep, Wireshark, Docker, Kubernetes, liboqs, oqs-provider, SoftHSM, Trivy, Semgrep, Z3, and Lean 4 (LaTeX).
+- `Resources/` — online resources and the abbreviation glossary (LaTeX).
 - `Files/Style/` — shared LaTeX style (`InfoSec.sty`).
 - `Files/Figures/` — images shared by the LaTeX documents.
 - `Bibliography/references.bib` — single canonical bibliography for every document.
 - `Online-Resources/` — useful links.
 - `*/Labs/` — hands-on labs in every content directory (handout + notebook + shell script).
-- `.github/workflows/` — CI for Lean proofs, LaTeX books, notebooks, and secret scanning.
+- `.github/workflows/` — CI for LaTeX books, labs, notebooks, and secret scanning.
 
 ## Building
 
 | Target | Requires |
 | --- | --- |
 | `make pdf` | TeX distribution with `pdflatex`, `bibtex`, `makeindex`, and `minted` (needs `-shell-escape`) |
-| `make lean` | `elan`/`lake` (toolchain pinned in `Lean-Files/lean-toolchain`) |
 | `make labs` | the same TeX setup as `make pdf` |
-| `make notebooks` | Python 3 with `Mathematical-Preliminaries/Labs/requirements.txt` and `requirements-labs.txt` (pinned versions) |
+| `make notebooks` | Python 3 with `1-Mathematical-Preliminaries/Labs/requirements.txt` and `requirements-labs.txt` (pinned versions) |
 
 From the repository root:
 
 ```sh
-make            # build all LaTeX books, the labs, and the Lean proofs
+make            # build all LaTeX books and the labs
 make pdf        # LaTeX books only
 make labs       # build every lab handout in */Labs/
-make lean       # build Lean library and run its smoke tests
 make notebooks  # execute all notebooks (output in .notebook-check/)
 make clean      # remove generated LaTeX artifacts
 ```
@@ -64,7 +65,7 @@ Install the dependencies once:
 
 ```sh
 python3 -m pip install -r requirements-labs.txt
-python3 -m pip install -r Mathematical-Preliminaries/Labs/requirements.txt
+python3 -m pip install -r 1-Mathematical-Preliminaries/Labs/requirements.txt
 ```
 
 ## VS Code
@@ -84,23 +85,13 @@ docker compose run --rm kilo       # Kilo CLI
 
 ## Python notebooks
 
-The mathematical notebooks live in `Mathematical-Preliminaries/Labs/Notebooks/` and are numbered in the order they appear in the notes. Dependencies are pinned in `Mathematical-Preliminaries/Labs/requirements.txt`; notebook 08 reads the adjacent `hash_input.txt`.
+The mathematical notebooks live in `1-Mathematical-Preliminaries/Labs/Notebooks/` and are numbered in the order they appear in the notes. Dependencies are pinned in `1-Mathematical-Preliminaries/Labs/requirements.txt`; notebook 08 reads the adjacent `hash_input.txt`.
 
 ```sh
-cd Mathematical-Preliminaries/Labs
+cd 1-Mathematical-Preliminaries/Labs
 pip install -r requirements.txt
 jupyter lab
 ```
-
-## Lean 4 proofs
-
-```sh
-cd Mathematical-Preliminaries/Lean-Files
-lake build
-lake exe lean-files   # checks prime witnesses; equivalent to `make lean`
-```
-
-The toolchain in `lean-toolchain` is pinned to match the mathlib revision in `lake-manifest.json`; update both together.
 
 ## License
 

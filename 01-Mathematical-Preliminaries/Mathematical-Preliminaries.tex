@@ -12,9 +12,9 @@
 \date{\today }
 % \subtitle{Version~\version}
 
-% Convenience macro to reference an accompanying Jupyter notebook in Python-Files/Notebooks/.
+% Convenience macro to reference an accompanying Jupyter notebook in Labs/Notebooks/.
 \newcommand{\notebook}[1]{\begingroup\small\itshape
-    See the accompanying notebook~\href{run:./Python-Files/Notebooks/#1}{#1} in \texttt{Python-Files/Notebooks/} for executable examples.%
+    See the accompanying notebook~\href{run:./Labs/Notebooks/#1}{#1} in \texttt{Labs/Notebooks/}.%
 \endgroup}
 
 \begin{document}
@@ -90,15 +90,33 @@ The number 1 is (by definition) not considered prime. The number 2 is the only e
     with $0 \leq r < a$. In this case, we also say that $q$ and $r$ are, respectively, the quotient and the remainder of $b$ when it is divided by $a$. It is often said that $q$ and $r$ are the quotient and remainder of dividing $a$ into $b$. The notation $r \equiv b \pmod a$ is often used.
 \end{theorem}
 \begin{proof}
-    \todo{insert proof here}
+    \emph{Existence}: consider the set
+    $S = \{b - qa : q \in \mathbb{Z},\ b - qa \geq 0\}$. It is nonempty
+    (since $a > 0$, choosing $q$ very negative makes $b - qa > 0$) and has a
+    smallest element $r = b - qa$ by well-ordering. If $r \geq a$, then
+    $r - a = b - (q+1)a$ is a smaller element of $S$ still, a contradiction.
+    Hence $0 \leq r < a$.
+
+    \emph{Uniqueness}: if $b = qa + r = q'a + r'$ with $0 \leq r, r' < a$,
+    then $(q - q')a = r' - r$ with $|r' - r| < a$. So $a$ divides $r' - r$
+    with $|r' - r|$ smaller than $a$, forcing $r' = r$ and hence $q' = q$.
 \end{proof}
 
 \begin{example}
-    \todo{insert an example here}
+    Dividing $42$ by $17$: $\;42 = 2 \cdot 17 + 8$, so the quotient is $2$
+    and the remainder is $8$. The remainder is always the number in
+    $\{0, 1, \ldots, a - 1\}$ congruent to $b$ modulo $a$.
 \end{example}
 
 \begin{example}
-    \todo{insert another example here}
+    With a negative dividend, $b = -17$ and $a = 5$:
+    \begin{align}
+        -17 = (-4) \cdot 5 + 3,
+    \end{align}
+    so the remainder is $3$, not $-2$. The remainder is defined to be
+    nonnegative, which is why the quotient rounds \emph{down}
+    ($-4$, not $-3$). In Python this is exactly \texttt{divmod(-17, 5)},
+    while C's \texttt{\%} would return $-2$.
 \end{example}
 
 
@@ -112,16 +130,16 @@ The number 1 is (by definition) not considered prime. The number 2 is the only e
 \end{definition}
 
 \begin{example}
-    \todo{insert an example here}
+    $\gcd(12, 18) = 6$: the common divisors are $1, 2, 3, 6$, and every one of them divides $6$.
 \end{example}
 
 \begin{example}
-    \todo{insert another example here}
+    $\gcd(17, 5) = 1$: $17$ is prime and does not divide $5$, so $17$ and $5$ are relatively prime. Note $\gcd(17, 34) = 17$.
 \end{example}
 
 
 \begin{example}
-    \todo{insert another example here}
+    Signs do not matter: $\gcd(-8, 12) = \gcd(8, 12) = 4$. By convention $\gcd(0, b) = |b|$, since every integer divides $0$ and the divisors of $b$ are those of $|b|$.
 \end{example}
 
 
@@ -137,14 +155,27 @@ The number 1 is (by definition) not considered prime. The number 2 is the only e
 
 
 \begin{proof}
-    \todo{insert proof here}
+    Let $S = \{xa + yb : x, y \in \mathbb{Z},\ xa + yb > 0\}$. The set $S$ is nonempty (it contains $|a|$ or $|b|$ as long as $a, b$ are not both zero), so it has a smallest element $d = sa + tb$ by well-ordering.
+
+    We claim $d = \gcd(a, b)$. Write $a = qd + r$ with $0 \leq r < d$. Then
+    \begin{align}
+        r = a - qd = a - q(sa + tb) = (1 - qs)a + (-qt)b,
+    \end{align}
+    so if $r > 0$ then $r \in S$ and $r < d$, contradicting minimality. Hence $r = 0$ and $d \mid a$; the same argument gives $d \mid b$.
+
+    Finally let $c$ be any common divisor of $a$ and $b$: then $c \mid (sa + tb) = d$, so $d$ is a multiple of every common divisor, and in particular $d$ is the greatest one.
 \end{proof}
 
 \begin{example}
-    \todo{insert an example here}
+    $\gcd(1071, 462)$: $\;1071 = 2 \cdot 462 + 147$, $\;462 = 3 \cdot 147 + 21$, $\;147 = 7 \cdot 21$, so the gcd is $21$. Running the computation backwards,
+    \begin{align}
+        21 &= 462 - 3 \cdot 147 = 462 - 3(1071 - 2 \cdot 462) \\
+           &= 7 \cdot 462 - 3 \cdot 1071,
+    \end{align}
+    so $21 = s \cdot 1071 + t \cdot 462$ with $(s, t) = (-3, 7)$.
 \end{example}
 
-\todo{insert a paragraph about applications of the above in practical cryptography.}
+Applications in practical cryptography: the Euclidean algorithm computes $\gcd$ in logarithmic time, and its extended version produces modular inverses ($d = e^{-1} \bmod \varphi(n)$ in RSA key generation), checks coprimality of the multiplier in affine ciphers, and implements the Chinese remainder theorem. The fact that $\mathbb{Z}_n$ is a field if and only if $n$ is prime is exactly the statement that every nonzero element has a gcd of $1$ with $n$.
 
 
 
@@ -160,15 +191,23 @@ The number 1 is (by definition) not considered prime. The number 2 is the only e
     then $p$ divides at least one of the individual $a_i$.
 \end{lemma}
 \begin{proof}
-    \todo{insert proof here}
+    Suppose $p \mid ab$. If $p \mid a$ we are done, so assume $p \nmid a$. Since $p$ is prime, its only positive divisors are $1$ and $p$, and $p \nmid a$ forces $\gcd(p, a) = 1$. By Bézout's identity there are integers $s, t$ with
+    \begin{align}
+        1 = sp + ta.
+    \end{align}
+    Multiplying by $b$,
+    \begin{align}
+        b = spb + tab.
+    \end{align}
+    Both terms on the right are divisible by $p$: $p \mid spb$ trivially, and $p \mid tab$ since $p \mid ab$. Hence $p \mid b$. The general product case follows by induction on $\ell$.
 \end{proof}
 
 \begin{example}
-    \todo{insert a concrete example here}
+    $7 \mid 14 \cdot 15 = 210$ and indeed $7 \mid 14$. Here the prime factor of the product is visible in the first factor.
 \end{example}
 
 \begin{example}
-    \todo{insert another concrete example here}
+    Primality is essential: $6 \mid 3 \cdot 4 = 12$, yet $6 \nmid 3$ and $6 \nmid 4$. The lemma fails because $6$ is composite --- its prime factors $2$ and $3$ are split between the two factors.
 \end{example}
 
 \begin{theorem}
@@ -179,7 +218,13 @@ The number 1 is (by definition) not considered prime. The number 2 is the only e
     where $p_1, p_2, \ldots, p_\ell$ are distinct primes and $k_1, k_2, \ldots, k_\ell$ are positive integers. This factorisation is unique apart from the order of the prime factors.
 \end{theorem}
 \begin{proof}
-    \todo{insert proof here}
+    \emph{Existence} by strong induction on $n$. For $n = 2$ it is prime. For $n > 2$: either $n$ is prime (done), or $n = ab$ with $1 < a, b < n$; by induction both $a$ and $b$ are products of primes, hence so is $n$.
+
+    \emph{Uniqueness}. Suppose
+    \begin{align}
+        n = p_1 p_2 \cdots p_r = q_1 q_2 \cdots q_s
+    \end{align}
+    with all factors prime. The prime $p_1$ divides the left side, hence the right side, so by Euclid's lemma $p_1 \mid q_j$ for some $j$. Both are prime, so $p_1 = q_j$; cancel it from both sides and repeat. This matches every factor, so $r = s$ and the multisets of primes coincide.
 \end{proof}
 
 \begin{example}
@@ -468,7 +513,7 @@ years later by Alford, Granville, and Pomerance.
 
 
 \begin{application}
-\todo{insert application of Carmichael numbers in practical cryptography.}
+    Carmichael numbers are why Fermat's test alone is not a primality test. A composite $n$ satisfies $a^{n-1} \equiv 1 \pmod n$ for \emph{every} $a$ coprime to $n$, so no witness choice can expose it (Korselt's criterion: $n$ is squarefree and $p - 1 \mid n - 1$ for every prime $p \mid n$; the smallest is $561 = 3 \cdot 11 \cdot 17$). Cryptographic libraries therefore use Miller--Rabin (whose strong-liar sets are smaller) or Baillie--PSW, and RSA key generation must never accept a composite on the strength of one Fermat test.
 \end{application}
 
 
@@ -601,17 +646,28 @@ desired properties of:
 \end{theorem}
 
 \begin{example}
-    \todo{insert an example here}
+    For $F_1 = 5$: $3^{(5-1)/2} = 3^2 = 9 \equiv 4 \equiv -1 \pmod 5$, so $F_1$
+    is prime. For $F_2 = 17$: $3^2 = 9$, $3^4 \equiv 13$, $3^8 \equiv 13^2 = 169
+    \equiv 16 \equiv -1 \pmod{17}$, so $F_2$ is prime too.
 \end{example}
 
 
 \begin{example}
-    \todo{insert an example here}
+    For $F_5 = 2^{32} + 1 = 4294967297$ the test computes a residue different
+    from $-1$ modulo $F_5$, hence $F_5$ is composite. Indeed Euler found the
+    factor $641 = 5 \cdot 2^7 + 1$, and $F_5 = 641 \cdot 6700417$. Since the
+    residue is huge, this is a job for a computer, not for hand calculation
+    --- but one modular exponentiation decides it.
 \end{example}
 
 
 \begin{example}
-    \todo{insert an applicationof Pepin's primality test in practical cryptography}
+    P\'epin's test is the standard way to certify Fermat numbers in
+    computational number theory: it is deterministic for this family and
+    needs a single exponentiation. It decides, for instance, that $F_4 =
+    65537$ is prime and $F_5$ is not, and it underpins searches for the next
+    Fermat primes. It is \emph{not} used to generate RSA primes --- those are
+    arbitrary large primes, for which Miller--Rabin is the practical tool.
 \end{example}
 
 
@@ -1412,19 +1468,54 @@ print(f"2 * 0x57 over GF(2^8) = {gf_mul(2, 0x57):#04x}")
 Here we explicitly include some examples of Finite Fields and their multiplcation tables:
 
 \begin{example}
-    \todo{insert an example of $\mathbb{F}_{4}$ with its multiplication table}
+    $\mathbb{F}_{4} = \mathbb{F}_2[\alpha]/(\alpha^2 + \alpha + 1)$, so
+    $\alpha^2 = \alpha + 1$ and $\alpha^3 = 1$. Addition is bitwise XOR; the
+    multiplication table is
+    \begin{align}
+        \begin{array}{c|cccc}
+            \cdot & 0 & 1 & \alpha & \alpha^2 \\ \hline
+            0 & 0 & 0 & 0 & 0 \\
+            1 & 0 & 1 & \alpha & \alpha^2 \\
+            \alpha & 0 & \alpha & \alpha^2 & 1 \\
+            \alpha^2 & 0 & \alpha^2 & 1 & \alpha
+        \end{array}
+    \end{align}
+    e.g.\ $\alpha \cdot \alpha^2 = \alpha^3 = 1$.
 \end{example}
 
 \begin{example}
-    \todo{insert an example of $\mathbb{F}_{8}$ with its multiplication table}
+    $\mathbb{F}_{8} = \mathbb{F}_2[t]/(t^3 + t + 1)$: the powers of $t$ run
+    through all nonzero elements,
+    \begin{align}
+        t^0 &= 1, & t^1 &= t, & t^2 &= t^2, & t^3 &= t + 1, \\
+        t^4 &= t^2 + t, & t^5 &= t^2 + t + 1, & t^6 &= t^2 + 1,
+    \end{align}
+    and $t^7 = 1$. This power (``log'') table \emph{is} the multiplication
+    table in compressed form: $ab = t^{i+j \bmod 7}$ when $a = t^i$ and
+    $b = t^j$. For instance $(t + 1)(t^2 + 1) = t^3 \cdot t^6 = t^9 = t^2$.
 \end{example}
 
 \begin{example}
-    \todo{insert an example of $\mathbb{F}_{9}$ with its multiplication table}
+    $\mathbb{F}_{9} = \mathbb{F}_3[t]/(t^2 + 1)$ (since $t^2 + 1$ has no root in
+    $\mathbb{F}_3$), with $t^2 = 2 = -1$. The element $g = 1 + t$ generates
+    the group of order $8$:
+    \begin{align}
+        g^0 &= 1, & g^1 &= 1 + t, & g^2 &= 2t, & g^3 &= 1 + 2t, \\
+        g^4 &= 2, & g^5 &= 2 + 2t, & g^6 &= t, & g^7 &= 2 + t.
+    \end{align}
+    So e.g.\ $t \cdot (1 + t) = g^6 g^1 = g^7 = 2 + t$.
 \end{example}
 
 \begin{example}
-    \todo{insert an example of $\mathbb{F}_{25}$ with its multiplication table}
+    $\mathbb{F}_{25} = \mathbb{F}_5[t]/(t^2 + 2)$ ($t^2 = 3$, and $3$ is not a
+    square in $\mathbb{F}_5$), with $g = 1 + t$ a generator of the group of
+    order $24$:
+    \begin{align}
+        g^0 &= 1, & g^1 &= 1 + t, & g^2 &= 4 + 2t, \\
+        g^3 &= t, & g^4 &= 3 + t, & g^5 &= 1 + 4t.
+    \end{align}
+    Products reduce to exponent addition modulo $24$, exactly as in
+    $\mathbb{F}_{8}$ above.
 \end{example}
 
 \notebook{04-finite-fields.ipynb}
@@ -1438,7 +1529,7 @@ Elliptic curve cryptography (ECC) is a modern public-key cryptographic framework
     \item faster computation,
     \item lower bandwidth requirements
 \end{enumerate}
-For example, a 256-bit elliptic curve key offers comparable security to a 3072-bit RSA key. \todo{how do you measure that} The security of ECC relies on the hardness of the \emph{Elliptic Curve Discrete Logarithm Problem} (ECDLP). In this chapter, we develop the mathematical framework of elliptic curves, focusing on the group law and the cryptographic applications.
+For example, a 256-bit elliptic curve key offers comparable security to a 3072-bit RSA key. How is that measured? By the estimated cost of the best known attack: for a prime-order curve of order $n \approx 2^{256}$ the best generic attack on the ECDLP is Pollard's rho, with expected $O(\sqrt n) \approx 2^{128}$ group operations; for RSA the best attack is factoring with the general number field sieve, whose heuristic complexity $L_N[\tfrac{1}{3}, 1.923]$ reaches about $2^{128}$ near $N \approx 3072$ bits. Both figures are estimates of the same quantity --- ``$\kappa$-bit security'' means $2^{\kappa}$ operations --- and are checked against records (factored RSA moduli are far larger than the largest ECDLP instances solved). The security of ECC relies on the hardness of the \emph{Elliptic Curve Discrete Logarithm Problem} (ECDLP). In this chapter, we develop the mathematical framework of elliptic curves, focusing on the group law and the cryptographic applications.
 
 % ref: An Introduction to Mathematical Cryptography by Hoffstein, Pipher, and Silverman
 
@@ -1461,7 +1552,7 @@ For example, a 256-bit elliptic curve key offers comparable security to a 3072-b
     \begin{align}
         y^2 + xy = x^3 + ax^2 + b
     \end{align}
-    These are called \emph{binary} or \emph{Koblitz} curves, and are used in some standards (e.g., NIST binary curves) \todo{be explicit about what standards}.
+    These are called \emph{binary} or \emph{Koblitz} curves. They are specified in several standards: NIST FIPS 186-4 and SP 800-56A (the curves K-163, B-163, K-233, \ldots, K-571), SECG's SEC 2 (\texttt{sect163k1}, \texttt{sect233k1}, \ldots), ANSI X9.62, and ISO/IEC 15946. They are efficient in hardware, but have fallen out of favour because of subtle implementation pitfalls (see the SafeCurves criteria) --- TLS 1.3 does not permit them at all.
 \end{remark}
 
 \begin{example}
@@ -1572,12 +1663,12 @@ deep result:
 \end{theorem}
 
 \begin{example}
-    \todo{insert a concrete example here}
+    Count the points of $E: y^2 = x^3 + x + 6$ over $\mathbb{F}_{11}$: a direct count gives twelve affine points plus the point at infinity, so $\#E(\mathbb{F}_{11}) = 13$. Hasse's bound requires $|12 - 13| = 1 \leq 2\sqrt{11} \approx 6.63$, so the count is consistent, with trace of Frobenius $t = 11 + 1 - 13 = -1$.
 \end{example}
 
 
 \begin{example}
-    \todo{insert an application of Hasse's theorem in practical cryptography}
+    Hasse's theorem is the basis of elliptic-curve parameter selection. It guarantees $\#E(\mathbb{F}_q) \in [q + 1 - 2\sqrt q,\ q + 1 + 2\sqrt q]$, i.e.\ the group order has essentially the size of the field: for $q \approx 2^{256}$ the order is about $2^{256}$, and since generic attacks need $O(\sqrt n)$ steps, the security level is about $128$ bits. This is exactly the ``measure'' behind statements like ``a 256-bit EC key matches a 3072-bit RSA key'': both are estimated at $\approx 2^{128}$ operations for the best known attack (Pollard's rho on the ECDLP versus the general number field sieve on factoring). When generating a curve, one searches inside Hasse's interval for an order with a large prime factor.
 \end{example}
 
 \begin{theorem}
@@ -1590,12 +1681,12 @@ deep result:
 
 
 \begin{example}
-    \todo{insert a concrete example here}
+    For $E: y^2 = x^3 + 2x + 2$ over $\mathbb{F}_{17}$ we counted $\#E(\mathbb{F}_{17}) = 19$. Since $19$ is prime, the only subgroups have orders $1$ and $19$, so $E(\mathbb{F}_{17}) \cong \mathbb{Z}_{19}$: cyclic. In general the theorem says a product $\mathbb{Z}_{n_1} \times \mathbb{Z}_{n_2}$ is possible --- the extra factor $n_2$ (with $n_2 \mid n_1$) is exactly what a cyclic group lacks.
 \end{example}
 
 
 \begin{example}
-    \todo{insert an application of the above theorem in practical cryptography}
+    ECDH and ECDSA need a point of large prime order. The structure theorem tells you how to find one: compute $n = \#E(\mathbb{F}_q)$, factor it, and for a candidate point $P$ check that $(n/r) P \neq \mathcal{O}$ for every prime $r \mid n$; then $P$ has order $n$ (or work in the prime-order subgroup, dividing by the cofactor $h = n/r$). Knowing that $n_2 \mid \gcd(n_1, q - 1)$ also matters for pairing-based protocols, where one needs the embedding degree $k$ with $n \mid q^k - 1$.
 \end{example}
 
 \begin{example}
@@ -1603,10 +1694,10 @@ deep result:
     \begin{align}
         \begin{array}{c|ccccccccccccccccc}
         x & 0&1&2&3&4&5&6&7&8&9&10&11&12&13&14&15&16 \\ \hline
-        x^3+2x+2 & 2&5&14&1&6&15&13&4&8&9&1&4&14&13&9&2&12
+        x^3+2x+2 & 2&5&14&1&6&1&9&2&3&1&2&12&3&15&3&7&16
         \end{array}
     \end{align}
-    Summing the number of $y$ with $y^2$ equal to each value ($0$ contributes $1$ point, a nonzero quadratic residue contributes $2$) gives $\#E(\mathbb{F}_{17}) = 19$ affine points, plus the point at infinity, so $\#E(\mathbb{F}_{17}) = 20$. Here $q+1 = 18$, and $|18 - 20| = 2 \leq 2\sqrt{17} \approx 8.25$, consistent with Hasse's bound. The trace of Frobenius is $t = q + 1 - 20 = -2$.
+    Summing the number of $y$ with $y^2$ equal to each value ($0$ contributes $1$ point, a nonzero quadratic residue contributes $2$, a non-residue none) gives $18$ affine points, plus the point at infinity, so $\#E(\mathbb{F}_{17}) = 19$. Here $q+1 = 18$, and $|18 - 19| = 1 \leq 2\sqrt{17} \approx 8.25$, consistent with Hasse's bound. The trace of Frobenius is $t = q + 1 - 19 = -1$.
 \end{example}
 
 \begin{definition}
@@ -2415,24 +2506,40 @@ PRNGs can be categorized based on their internal mechanisms:
 \section{LCGs}
 
 \begin{definition}
-    \todo{insert definition of LCGs}
+    A \emph{linear congruential generator}\index{Linear Congruential Generator (LCG)} (LCG) has state $x_n \in \{0, 1, \ldots, m-1\}$ and recurrence
+    \begin{align}
+        x_{n+1} = (a x_n + c) \bmod m,
+    \end{align}
+    where $m > 0$ is the modulus, $a$ the multiplier, $c$ the increment, and $x_0$ the seed. The output is $x_n$ itself or some of its bits. The generator has full period $m$ (Hull--Dobell) exactly when $\gcd(c, m) = 1$, $a - 1$ is divisible by every prime factor of $m$, and $a - 1$ is divisible by $4$ if $4 \mid m$.
 \end{definition}
 
 \begin{example}
-    \todo{insert a concrete example of an LCG}
+    With $(a, c, m) = (5, 1, 16)$ and $x_0 = 0$ the sequence is
+    \begin{align}
+        0, 1, 6, 15, 12, 13, 2, 11, 8, \ldots
+    \end{align}
+    Hull--Dobell holds ($c$ odd, $a - 1 = 4$), so the period is the full $16$.
 \end{example}
 
 \begin{example}
-    \todo{insert a concrete example of an LCG}
+    The \emph{minimal standard} LCG has $(a, c, m) = (16807, 0, 2^{31}-1)$. From $x_0 = 1$:
+    \begin{align}
+        1,\ 16807,\ 282475249,\ 1622650073,\ 984943658, \ldots
+    \end{align}
+    Here $c = 0$, so $0$ is a fixed point and the period can be at most $m - 1$.
 \end{example}
 
 
 \begin{example}
-    \todo{insert a concrete example of an LCG}
+    The LCG used by old C libraries, $(a, c, m) = (1103515245, 12345, 2^{31})$, from $x_0 = 1$:
+    \begin{align}
+        1,\ 1103527590,\ 377401575,\ 662824084, \ldots
+    \end{align}
+    When $m$ is a power of two, the low bits are notoriously bad: the lowest bit of $x_n$ strictly alternates. This is why programs take the \emph{high} bits, and why none of this is usable for keys.
 \end{example}
 
 \begin{application}
-    \todo{insert application of LCG in practical cryptography}
+    In cryptography an LCG is mostly a cautionary example: \texttt{rand()} and Java's \texttt{Random} are LCGs, and their state can be recovered from a handful of outputs (lattice attacks work even on truncated output). A key, IV, or token drawn from an LCG is predictable, regardless of how the value is used afterwards. Outside cryptography LCGs remain useful in simulations, games, and hashing, where speed matters and predictability does not.
 \end{application}
 
 
@@ -2442,48 +2549,52 @@ PRNGs can be categorized based on their internal mechanisms:
 
 
 \begin{definition}
-    \todo{insert definition of Mersenne Twister}
+    The \emph{Mersenne Twister}\index{Mersenne Twister} (MT19937) is a PRNG by Matsumoto and Nishimura (1998) with a state of $624$ 32-bit words and period $2^{19937}-1$ --- a Mersenne prime, hence the name. Its state transition is linear over $\mathbb{F}_2$ (a ``twist'' plus a tempering map), which gives excellent equidistribution up to $32$ dimensions. It is \emph{not} cryptographically secure: the state is linear, so $624$ consecutive outputs determine it completely.
 \end{definition}
 
 \begin{example}
-    \todo{insert a concrete example of the Mersenne Twister}
+    Python's \texttt{random} module is MT19937. With \texttt{random.seed(42)}, the first 32-bit outputs are
+    \begin{align}
+        2746317213,\ 478163327,\ 107420369,\ 3184935163, \ldots
+    \end{align}
+    The same seed always reproduces the sequence --- convenient for tests, fatal for secrets.
 \end{example}
 
 \begin{example}
-    \todo{insert a concrete example of a Mersenne Twister}
+    The period is $2^{19937} - 1 \approx 10^{6001}$, and the state is $19968$ bits. That dwarfs an LCG, and yet it does not help against a linear-algebra attack.
 \end{example}
 
 
 \begin{example}
-    \todo{insert a concrete example of the Mersenne Twister}
+    Predictability: collect $624$ consecutive outputs, undo the tempering (it is an invertible linear map), and you hold the entire state. Every future output is then computable --- the classic attack on ``random'' session IDs generated with MT.
 \end{example}
 
 \begin{application}
-    \todo{insert application of Mersenne Twister in practical cryptography}
+    MT is used in Monte Carlo simulations, \texttt{numpy} for non-security work, and games. In cryptographic software its legitimate role is only non-secret work (test vectors, shuffling with no adversary, tooling). Never use it for keys, tokens, salts, or passwords: use a CSPRNG instead.
 \end{application}
 
 
 \section{CSPRNGs}
 
 \begin{definition}
-    \todo{insert definition of CSPRNGs}
+    A \emph{cryptographically secure PRNG}\index{Cryptographically Secure PRNG (CSPRNG)} is a PRNG whose output is computationally indistinguishable from uniform to a polynomial-time adversary who has seen earlier outputs (next-bit unpredictability), and which ideally resists state compromise (backtracking resistance and forward secrecy). It requires a secret, high-entropy seed.
 \end{definition}
 
 \begin{example}
-    \todo{insert a concrete example of a CSPRNG}
+    The operating system: \texttt{getrandom(2)} or \texttt{/dev/urandom} on Linux; \texttt{SecRandomCopyBytes} or \texttt{arc4random} on macOS. The kernel gathers entropy from timings, devices, and hardware RNGs, then runs a CSPRNG (e.g.\ ChaCha20-based) to produce output.
 \end{example}
 
 \begin{example}
-    \todo{insert a concrete example of a CSPRNG}
+    In Python: \texttt{secrets.token\_hex(32)} for keys and tokens, \texttt{secrets.choice} for passwords, and \texttt{os.urandom(n)} --- all backed by the OS. \texttt{random.SystemRandom()} exposes the same source with the \texttt{random} API.
 \end{example}
 
 
 \begin{example}
-    \todo{insert a concrete example of a CSPRNG}
+    Standardized constructions: NIST SP 800-90A's CTR-DRBG and Hash-DRBG, and Fortuna/Yarrow, which combine an entropy pool with a block-cipher or hash-based generator (that's what the kernel and OpenSSL do internally).
 \end{example}
 
 \begin{application}
-    \todo{insert application of CSPRNG in practical cryptography}
+    Every secret value in practical cryptography comes from a CSPRNG: RSA primes, DH/EC private keys, IVs and nonces, salts, session IDs, password-reset tokens, and padding. If any of these is predictable, the strongest cipher is worthless --- the generator is part of the security boundary.
 \end{application}
 
 \chapter{Hash Function}
@@ -2796,9 +2907,10 @@ that is, the Hamming distance between $\mathbf{x}$ and $0$. The following proper
 \begin{example}
     (A Reed--Solomon codeword) Consider $\mathrm{RS}(7, 3)$ over $\mathbb{F}_7$ with evaluation points $\alpha_1,\ldots,\alpha_7 = 0,1,2,3,4,5,6$ and message polynomial $m(x) = 1 + 2x + 3x^2$ (so $k = 3$). The codeword is the vector of evaluations:
     \begin{align}
-        m(0) &= 1, & m(1) &= 1 + 2 + 3 = 6, & m(2) &= 1 + 4 + 12 = 17 \equiv 3, \\
-        m(3) &= 1 + 6 + 27 = 34 \equiv 6, & m(4) &= 1 + 8 + 48 = 57 \equiv 1, \\
-        m(5) &= 1 + 10 + 75 = 86 \equiv 2, & m(6) &= 1 + 12 + 108 = 121 \equiv 2 \pmod 7,
+        m(0) &= 1, & m(1) &= 1 + 2 + 3 = 6, \\
+        m(2) &= 1 + 4 + 12 = 17 \equiv 3, & m(3) &= 1 + 6 + 27 = 34 \equiv 6, \\
+        m(4) &= 1 + 8 + 48 = 57 \equiv 1, & m(5) &= 1 + 10 + 75 = 86 \equiv 2, \\
+        m(6) &= 1 + 12 + 108 = 121 \equiv 2 \pmod 7,
     \end{align}
     so $\mathbf{c} = (1, 6, 3, 6, 1, 2, 2)$. This code is $[7, 3, 5]$ and hence MDS, correcting up to $\lfloor(7-3)/2\rfloor = 2$ symbol errors---even though three different message polynomials give three points, any two corrupted symbols can be recovered because a degree-$2$ polynomial is determined by any three evaluations.
 \end{example}
@@ -2990,7 +3102,24 @@ $n$-bit symmetric key.
 
 \section{Analysis}
 
-\todo{Provide analysis of various security protocols used in practical cryptography}.
+The security level of a primitive is the complexity of the best known attack, measured in operations:
+
+\begin{longtable}{|l|l|l|}
+\hline
+\textbf{Primitive} & \textbf{Best known attack} & \textbf{Cost} \\ \hline
+AES-128 key search & exhaustive search & $2^{128}$ \\ \hline
+AES-256 key search & exhaustive search & $2^{256}$ \\ \hline
+SHA-256 collision & birthday & $2^{128}$ \\ \hline
+SHA-256 preimage & exhaustive search & $2^{256}$ \\ \hline
+RSA-3072 inversion & factoring (number field sieve) & $\approx 2^{128}$ \\ \hline
+ECDLP, 256-bit curve & Pollard's rho & $\approx 2^{128}$ \\ \hline
+DLP in $\mathbb{F}_p$, 3072-bit & index calculus & $\approx 2^{128}$ \\ \hline
+ML-KEM-768 / ML-DSA-65 & best known lattice attacks & NIST category 3 \\ \hline
+\end{longtable}
+
+Two asymmetries are worth remembering. First, symmetric primitives degrade gracefully: an $n$-bit key needs $2^n$ work, and doubling the key doubles the security. Second, the number-theoretic schemes rest on problems with much more structure --- the sieve and index-calculus methods are subexponential --- which is why RSA needs 3072 bits where a curve needs 256.
+
+Quantum computers change the picture asymmetrically again: Grover's algorithm turns $2^n$ key search into $2^{n/2}$ (so AES-256 keeps 128 bits), and the birthday bound becomes worse for collisions, while Shor's algorithm solves factoring and discrete logarithms in polynomial time --- breaking RSA, DH, and ECC outright. That is exactly the motivation for the post-quantum standards (ML-KEM, ML-DSA, SLH-DSA).
 
 
 
