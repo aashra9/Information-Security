@@ -130,7 +130,32 @@ If the encryption key $k$ always equal to the decryption key $k'$ or if $k'$ is 
 
 \section{History}
 
-Checkout Babington Plot, 1586.
+\begin{longtable}{|l|p{5cm}|p{8.5cm}|}
+\hline
+\textbf{Date} & \textbf{Event} & \textbf{Significance} \\ \hline
+ca.\ 1900 BCE & Tomb inscriptions at Khnumhotep & Earliest known deliberate transformation of text \\ \hline
+ca.\ 500 BCE & Scytale (Sparta) & Transposition with a physical key (a rod) \\ \hline
+58 BCE & Caesar's shift cipher & Substitution by a fixed shift \\ \hline
+850 CE & al-Kindi, \emph{Risalah fi Istikhraj al-Mu'amma} & First description of frequency analysis \\ \hline
+1466 & Alberti's cipher disk & Polyalphabetic encryption \\ \hline
+1553--1586 & Bellaso, then Vigen\`ere & Repeating-key polyalphabetic cipher \\ \hline
+1586 & Babington Plot & Intercepted and broken letters used as evidence; Mary Stuart was executed in 1587 \\ \hline
+1854 & Playfair cipher & Digraph substitution, still used in World War I \\ \hline
+1863 & Kasiski examination & Systematic attack on repeating-key ciphers \\ \hline
+1883 & Kerckhoffs' principle & Security must rest on the key, not on the algorithm \\ \hline
+1919 & Vernam one-time pad & Information-theoretically secure encryption \\ \hline
+1930s--1945 & Enigma and Bletchley Park & Mechanical ciphers; codebreaking drives early computing \\ \hline
+1949 & Shannon, \emph{Communication Theory of Secrecy Systems} & Formal definition of perfect secrecy \\ \hline
+1976 & Diffie--Hellman & Public-key key exchange \\ \hline
+1977 & RSA; DES & First public-key encryption; first open standard cipher \\ \hline
+2001 & AES & Modern symmetric standard \\ \hline
+2024 & NIST post-quantum standards (ML-KEM, ML-DSA, SLH-DSA) & Preparing against quantum computers \\ \hline
+\end{longtable}
+
+
+
+
+
 
 
 
@@ -192,26 +217,75 @@ Checkout Babington Plot, 1586.
 \section{Electronic CodeBook (ECB)}
 
 \begin{definition}
-    The \emph{Electronic CodeBook}\index{Electronic CodeBook (ECB)} (ECB) mode
-    is the simplest way to use a block cipher $E_k$ on a message longer than
+    The \emph{Electronic CodeBook}\index{Electronic CodeBook (ECB)} (ECB) mode is the simplest way to use a block cipher $e_k$ on a message longer than
     one block. Write the message as a sequence of blocks
     $m_1, m_2, \ldots, m_t$, padding the last one if necessary. Then
     \begin{align}
-        c_i &\setn E_k(m_i), & m_i &\setn D_k(c_i)
+        c_i &\setn e_k(m_i),\\
+        m_i &\setn d_k(c_i)
     \end{align}
     for $i = 1, \ldots, t$: each block is encrypted independently, exactly as
     if it were a message on its own.
 \end{definition}
 
+\begin{example}
+    (\emph{Toy ECB}) Take the block cipher $e_k(x) = (x + k) \bmod 100$ on
+    two-digit blocks with $k = 17$, and encrypt the message
+    \begin{align}
+        42\;07\;42\;91.
+    \end{align}
+    Each block is encrypted independently:
+    \begin{align}
+        42 \mapsto 59, \quad 07 \mapsto 24, \quad 42 \mapsto 59, \quad 91 \mapsto 08,
+    \end{align}
+    so the ciphertext is $59\;24\;59\;08$. The repeated plaintext block
+    $42$ produced the repeated ciphertext block $59$: the ciphertext is a
+    ``codebook'' of plaintext blocks, exactly as the name says.
+\end{example}
+
+\begin{example}
+    (\emph{Pattern leakage}) Because equal blocks give equal ciphertexts,
+    ECB reveals \emph{equality} of plaintext blocks. If an 8-byte password
+    block is sent twice, the two ciphertext blocks are identical, and an
+    observer learns $m_1 = m_2$ without decrypting anything. On an image the
+    effect is visual: regions of equal color stay equal after encryption and
+    the outline of the picture remains recognizable.
+\end{example}
+
+
+\begin{example}
+    (\emph{Block reordering}) In ECB an adversary can splice blocks from
+    different ciphertexts encrypted under the same key. With the toy cipher
+    above, the blocks $10\;20\;30$ encrypt to $27\;37\;47$; swapping the
+    first and last blocks gives $47\;37\;27$, which decrypts to
+    $30\;20\;10$ --- a valid message the sender never wrote. For a transfer
+    encoded one block per field, this is serious malleability.
+\end{example}
+
+
+
+\begin{application}
+    ECB is acceptable only when the message is \emph{exactly one block} or
+    when determinism is a feature: wrapping a single data key under a key
+    encryption key, or deterministic searchable encryption where equal
+    values must map to equal ciphertexts (accepting the leakage by design).
+    For anything longer, use an authenticated mode such as GCM.
+\end{application}
+
+\begin{example}
+    (\emph{Padding}) Block ciphers need full blocks. With an 8-byte block
+    and a 10-byte message, PKCS\#7 padding appends $6$ bytes of value $06$
+    (a whole extra block of $08$'s when the message is already a multiple
+    of the block size). The receiver strips the padding after decryption
+    --- and padding errors are precisely what padding-oracle attacks
+    exploit, so malformed padding must be indistinguishable from wrong-key
+    decryption.
+\end{example}
+
+
+
 Because every block uses the same key and no state, ECB is
-\emph{deterministic}: equal plaintext blocks always produce equal ciphertext
-blocks. This leaks the structure of the message --- encrypting an image
-leaves its outline visible --- and lets an adversary delete, replay, or
-reorder blocks. It is also malleable: flipping a bit in $c_i$ flips the same
-bit in $m_i$. ECB needs padding whenever the message length is not a multiple
-of the block size, and for all these reasons it should never be used for
-multi-block data; it is only suitable for single-block values, such as
-wrapping keys.
+\emph{deterministic}: equal plaintext blocks always produce equal ciphertext blocks. This leaks the structure of the message --- encrypting an image leaves its outline visible --- and lets an adversary delete, replay, or reorder blocks. It is also malleable at the block level: blocks can be reordered, replayed, or spliced in from other ciphertexts. ECB needs padding whenever the message length is not a multiple of the block size, and for all these reasons it should never be used for multi-block data; it is only suitable for single-block values, such as wrapping keys.
 
 \section{Cipher Block Chaining (CBC)}
 
@@ -221,7 +295,8 @@ wrapping keys.
     all previous ones. Fix an \emph{initialization vector} (IV) $c_0$ --- a
     block that need not be secret but must be unpredictable --- and set
     \begin{align}
-        c_i &\setn E_k(m_i \oplus c_{i-1}), & m_i &\setn D_k(c_i) \oplus c_{i-1}
+        c_i &\setn E_k(m_i \oplus c_{i-1}), \\
+        m_i &\setn D_k(c_i) \oplus c_{i-1}
     \end{align}
     where $\oplus$ is bitwise XOR. The IV plays the role of $c_0$ in both
     directions.
@@ -264,7 +339,8 @@ designs --- prefer an authenticated mode such as GCM.
     encrypt the previous ciphertext block and use the result as the
     keystream. With an IV $c_0$,
     \begin{align}
-        c_i &\setn m_i \oplus E_k(c_{i-1}), & m_i &\setn c_i \oplus E_k(c_{i-1}).
+        c_i &\setn m_i \oplus E_k(c_{i-1}), \\
+        m_i &\setn c_i \oplus E_k(c_{i-1}).
     \end{align}
 \end{definition}
 
@@ -284,7 +360,9 @@ which makes it practical for streaming protocols.
     stream cipher, but feeds back the \emph{output} of the block cipher
     instead of the ciphertext. With an IV $o_0$,
     \begin{align}
-        o_i &\setn E_k(o_{i-1}), & c_i &\setn m_i \oplus o_i, & m_i &\setn c_i \oplus o_i.
+        o_i &\setn E_k(o_{i-1}), \\
+        c_i &\setn m_i \oplus o_i, \\
+        m_i &\setn c_i \oplus o_i.
     \end{align}
 \end{definition}
 
@@ -303,7 +381,7 @@ pad used twice.
     keystream block by encrypting a counter, typically a nonce concatenated
     with a block counter:
     \begin{align}
-        c_i &\setn m_i \oplus E_k(\texttt{nonce} \,\|\, i), &
+        c_i &\setn m_i \oplus E_k(\texttt{nonce} \,\|\, i), \\
         m_i &\setn c_i \oplus E_k(\texttt{nonce} \,\|\, i).
     \end{align}
 \end{definition}
@@ -317,6 +395,25 @@ provides no integrity, since bit flips in the ciphertext translate directly
 into bit flips in the plaintext. It is therefore used together with a MAC,
 or inside an authenticated mode: GCM, for instance, is CTR combined with
 the GHASH authenticator.
+
+
+\section{Key Derivation Functions (KDFs)}
+
+\begin{definition}
+    \todo{insert the definition of a KDF}
+\end{definition}
+
+\begin{example}
+    \todo{insert an example here.}
+\end{example}
+
+\begin{example}
+    \todo{insert an example here.}
+\end{example}
+
+\begin{example}
+    \todo{insert an example here.}
+\end{example}
 
 \chapter{Shift cipher}
 \begin{definition}
@@ -370,6 +467,55 @@ the GHASH authenticator.
 
 \end{example}
 
+\begin{example}
+    (\emph{Exhaustive key search}) The shift cipher has only $26$ keys, so
+    decryption by brute force is trivial. For the ciphertext
+    \texttt{MJQQT}, the shift $k = 5$ gives \texttt{HELLO}, and no other
+    shift gives a readable English word:
+    \begin{align}
+        \begin{array}{c|l}
+            k & \texttt{MJQQT} \text{ shifted back by } k \\ \hline
+            1 & \texttt{LIPPS} \\
+            2 & \texttt{KHOOR} \\
+            3 & \texttt{JGNNQ} \\
+            4 & \texttt{IFMMP} \\
+            5 & \texttt{HELLO} \\
+            6 & \texttt{GDKKN} \\
+            \vdots & \vdots
+        \end{array}
+    \end{align}
+    A key space of 26 is a handful of microseconds for a computer --- this is
+    the definition of a broken cipher.
+\end{example}
+
+
+\begin{example}
+    (\emph{Shift over another group}) Recall that the definition allows any
+    additive group. Over $G = \mathbb{Z}_{10}$ and with the usual decimal
+    digits, take $k = 7$:
+    \begin{align}
+        e_7(3419) &= 3419 + 7777 \equiv 0186 \pmod{10},
+    \end{align}
+    where the addition is digitwise modulo 10. Decrypting with
+    $d_7(y) = y - 7$ returns $3419$. The same weakness applies: there are only
+    ten keys.
+\end{example}
+
+
+\section{ROT13}
+
+ROT13 is the shift cipher with $k = 13$ on the Latin alphabet. Since
+$13 + 13 \equiv 0 \pmod{26}$, it is its own inverse:
+\begin{align}
+    d_{13}(e_{13}(x)) = x + 13 + 13 = x,
+\end{align}
+so encrypting twice restores the original text. This involution property
+makes it handy for \emph{hiding} text --- spoilers in forums, jokes,
+answer keys in the back of a book --- because the reader can apply the same
+operation to reveal it. It offers no security whatsoever: it is a Caesar
+shift, breakable by hand. Example: \texttt{URYYB JBEYQ} decodes to
+\texttt{HELLO WORLD}.
+
 
 
 \chapter{Substitution cipher}
@@ -377,11 +523,11 @@ the GHASH authenticator.
 \begin{definition}
     If $\EuScript{P} = \EuScript{C}$ is a set, say $X$ and $\EuScript{K}$ $= \mathfrak{S}(X)$ that acts on $S$ via permutation, then we can define a \emph{substitution cipher}, by defining:
     \begin{align}
-        e_\pi(x) &= \pi(x) 
+        e_w(x) &= w(x) 
     \end{align}
     and
     \begin{align}
-        d_\pi(y) &= \pi^{-1}(x) 
+        d_w(y) &= w^{-1}(y) 
     \end{align}
     That is $(X, X, \mathfrak{S}(X), g \cdot, g^{-1} \cdot)$\footnote{Here the group $G$ is written multiplicatively.} is called a \emph{shift cipher}.
 
@@ -395,13 +541,13 @@ the GHASH authenticator.
 \begin{example}
     (\emph{English-alphabet}) \emph{Substitution Cipher}: Let $\EuScript{P} = \EuScript{C} = \mathbb{Z}_{26}$. Let $\EuScript{K}$ $= \mathfrak{S}_{26}$ consists of all possible permutations of $\{0,1,2,\ldots, 25\}$. For each permutation $\pi \in \EuScript{K}$, define
     \begin{align}
-        e_\pi(x) = \pi(x)
+        e_w(x) = w(x)
     \end{align}
     and 
     \begin{align}
-        d_\pi(y) &= \pi^{-1}(y)
+        d_w(y) &= w^{-1}(y)
     \end{align}
-    where $\pi^{-1}$ is the inverse permutation to $\pi$. \textsf{Atbash cipher} is an example of a substitution cipher. 
+    where $w^{-1}$ is the inverse permutation to $w$. \textsf{Atbash cipher} is an example of a substitution cipher. 
 \end{example}
 
 
@@ -554,10 +700,7 @@ The following modes create a stream cipher from a block cipher.
 \chapter{Symmetric key cryptography}
 
 Symmetric cryptography uses \emph{one} key for both directions: the sender
-encrypts with $k$ and the receiver decrypts with the same $k$. It is the workhorse
-of practical security --- every TLS session, disk encryption scheme, and
-messaging app ultimately runs a symmetric cipher, often after setting up the
-key with a public-key protocol.
+encrypts with key $k$ and the receiver decrypts with the same key $k$. It is the workhorse of practical security --- every TLS session, disk encryption scheme, and messaging app ultimately runs a symmetric cipher, often after setting up the key with a public-key protocol.
 
 \begin{definition}
     A \emph{symmetric cryptosystem} consists of a plaintext space
@@ -565,35 +708,81 @@ key with a public-key protocol.
     $\EuScript{K}$, together with encryption maps
     $e_k \colon \EuScript{P} \to \EuScript{C}$ and decryption maps
     $d_k \colon \EuScript{C} \to \EuScript{P}$ for each $k \in \EuScript{K}$,
-    such that $d_k(e_k(m)) = m$ for every $m \in \EuScript{P}$.
+    such that 
+    \begin{align}
+        d_k(e_k(m)) = m    
+    \end{align}
+    for every $m \in \EuScript{P}$.
 \end{definition}
 
-\section{The one-time pad}
+\begin{definition}[One-Time Pad (OTP)]
+    Take $\EuScript{P} = \EuScript{C} = \EuScript{K} = \{0,1\}^\ell$, choose
+    $k \in \EuScript{K}$ uniformly at random, and set
+    \begin{align}
+        e_k(m) = m \oplus k, \qquad d_k(c) = c \oplus k,
+    \end{align}
+    where $\oplus$ is bitwise XOR. Because $k$ is uniform and used only once, the ciphertext is uniformly distributed and independent of $m$. An
+    adversary learns \emph{nothing} about the plaintext. Shannon called this
+    \emph{perfect secrecy}. The catch is the key handling: the key must be as long as the message, uniformly random, and never reused --- reusing it gives the two-time pad, where $c_1 \oplus c_2 = m_1 \oplus m_2$.
+\end{definition}
 
-Take $\EuScript{P} = \EuScript{C} = \EuScript{K} = \{0,1\}^\ell$, choose
-$k \in \EuScript{K}$ uniformly at random, and set
-\begin{align}
-    e_k(m) = m \oplus k, \qquad d_k(c) = c \oplus k,
-\end{align}
-where $\oplus$ is bitwise XOR. Because $k$ is uniform and used only once,
-the ciphertext is uniformly distributed and independent of $m$: an
-adversary learns \emph{nothing} about the plaintext. Shannon called this
-\emph{perfect secrecy}. The catch is the key handling: the key must be as
-long as the message, uniformly random, and never reused --- reusing it
-gives the two-time pad, where $c_1 \oplus c_2 = m_1 \oplus m_2$.
+\begin{example}
+    (\emph{One-time pad on bits}) Encrypt the 8-bit message
+    $m = 01101001$ with the pad $k = 10111100$:
+    \begin{align}
+        c = m \oplus k = 11010101,
+    \end{align}
+    and decryption is the same operation:
+    \begin{align}
+        c \oplus k = 11010101 \oplus 10111100 = 01101001 = m.
+    \end{align}
+    The pad must be exchanged over a secure channel beforehand and discarded
+    afterwards.
+\end{example}
+
+\begin{example}
+    (\emph{Reusing the pad: the two-time pad}) Suppose the same pad encrypts
+    two messages, $c_1 = m_1 \oplus k$ and $c_2 = m_2 \oplus k$. XORing the
+    ciphertexts cancels the pad:
+    \begin{align}
+        c_1 \oplus c_2 = m_1 \oplus m_2.
+    \end{align}
+    For instance with $m_1 = 1001$ and $m_2 = 1100$ (pad $0110$), we get
+    $c_1 = 1111$, $c_2 = 1010$ and $c_1 \oplus c_2 = 0101 = m_1 \oplus m_2$.
+    Anyone who guesses or knows one message immediately recovers the other:
+    \begin{align}
+        m_2 = (c_1 \oplus c_2) \oplus m_1 = 0101 \oplus 1001 = 1100.
+    \end{align}
+    This is exactly how reused keystreams get broken in practice.
+\end{example}
+
+\begin{example}
+    (\emph{Perfect secrecy, concretely}) For a one-bit message $m \in
+    \{0,1\}$ and a uniform pad $k \in \{0,1\}$, the ciphertext is uniform no
+    matter what $m$ was:
+    \begin{align}
+        \pr(c = 0 \mid m = 0) &= \tfrac{1}{2}, &
+        \pr(c = 0 \mid m = 1) &= \tfrac{1}{2}.
+    \end{align}
+    Observing $c$ therefore gives no information at all about $m$ --- this is
+    what perfect secrecy means formally. The price is the pad: as long as the
+    message, truly random, and never reused.
+\end{example}
+
+
+
+
 
 \section{Stream ciphers}
 
 A \emph{stream cipher} replaces the random pad by a pseudorandom
 \emph{keystream} generated from a short key (and a nonce):
 \begin{align}
-    c_i = m_i \oplus z_i, \qquad z = \mathrm{Keystream}(k, \mathrm{nonce}).
+    c_i = m_i \oplus z_i, 
 \end{align}
-It is as fast as the generator, produces ciphertext of the same length as
-the message (no padding), and is ideal for streaming data. Its security
-reduces to the keystream being indistinguishable from random --- and to the
-nonce never repeating under the same key. Examples: ChaCha20, Salsa20, and
-the block-cipher-based modes CFB, OFB, and CTR from earlier.
+where $z = \mathrm{Keystream}(k, \mathrm{nonce})$. It is as fast as the generator, produces ciphertext of the same length as the message (no padding), and is ideal for streaming data. Its security reduces to the keystream being indistinguishable from random --- and to the nonce never repeating under the same key. Examples: ChaCha20, Salsa20, and the block-cipher-based modes CFB, OFB, and CTR from earlier.
+
+
 
 \section{Block ciphers}
 
@@ -604,32 +793,31 @@ A \emph{block cipher} is a family of invertible maps on fixed-size blocks:
 where $n$ is the block size (128 bits for AES). For each key, $E_k$ is a
 permutation, and $D_k = E_k^{-1}$. To handle messages longer than one
 block, a \emph{mode of operation} (ECB, CBC, CFB, OFB, CTR, GCM, \ldots) is
-used. Desirable properties, in Shannon's language, are \emph{confusion}
-(each ciphertext bit depends on many key bits) and \emph{diffusion}
-(each ciphertext bit depends on many plaintext bits). Examples: AES
-(the modern standard, see the AES chapter), DES, and 3DES.
+used. Desirable properties, in Shannon's language, are:
+\begin{enumerate}
+    \item \emph{confusion}: each ciphertext bit depends on many key bits, and
+    \item \emph{diffusion}: each ciphertext bit depends on many plaintext bits.
+\end{enumerate}
+Examples: AES, DES, and 3DES.
 
 \section{Security notions}
 
-Modern definitions are game-based: an adversary $\mathcal{A}$ plays a game
+Modern definitions are game-based: an adversary $A$ plays a game
 against a challenger and must guess something it should not be able to.
 The most common are:
 \begin{enumerate}
-    \item \emph{IND-CPA} (indistinguishability under chosen plaintext
-          attack): $\mathcal{A}$ may encrypt arbitrary plaintexts and must
+    \item IND-CPA (indistinguishability under chosen plaintext
+          attack): $A$ may encrypt arbitrary plaintexts and must
           distinguish $e_k(m_0)$ from $e_k(m_1)$ for a pair it chooses.
           A deterministic cipher such as ECB cannot pass this.
-    \item \emph{IND-CCA}: as above, but $\mathcal{A}$ may also decrypt
+    \item IND-CCA: as above, but $A$ may also decrypt
           everything except the challenge ciphertext.
-    \item \emph{Authenticated encryption} (AEAD): both secrecy and
+    \item Authenticated encryption (AEAD): both secrecy and
           integrity --- the recipient rejects any modified ciphertext.
           AES-GCM and ChaCha20-Poly1305 are standard examples.
 \end{enumerate}
 
-\section{Labs}
 
-Hands-on exercises for this chapter live in
-\texttt{Cryptosystems/Labs/}: classical ciphers and block cipher modes.
 
 
 
@@ -647,12 +835,9 @@ establish or transport a symmetric key (\emph{hybrid encryption}).
 
 Instead of one shared key, we have two complementary operations:
 \begin{align}
-    c = E_{pk}(m), \qquad m = D_{sk}(c),
+    c = E_{\pi}(m), \qquad m = D_{\sigma}(c),
 \end{align}
-where $pk$ is public and $sk$ is private. Anyone can encrypt to the owner of
-$sk$, but only the owner can decrypt. Swapping the roles gives signatures:
-only the owner of $sk$ can produce $s = \mathrm{Sign}_{sk}(m)$, and anyone
-can check it with $pk$.
+where $\pi$ is public and $\sigma$ is private. Anyone can encrypt to the owner of $\sigma$, but only the owner can decrypt. Swapping the roles gives signatures: only the owner of $\sigma$ can produce $s = \mathrm{Sign}_{\sigma}(m)$, and anyone can check it with $\pi$.
 
 \section{Hard problems}
 
@@ -674,8 +859,8 @@ secret) --- the latter are exactly what makes decryption possible.
 
 \begin{definition}
     A \emph{public key encryption scheme} is a triple of algorithms
-    $(\mathrm{Gen}, E, D)$: $\mathrm{Gen}$ outputs a key pair $(pk, sk)$;
-    $E_{pk}(m)$ encrypts; $D_{sk}(c)$ decrypts, with $D_{sk}(E_{pk}(m)) = m$.
+    $(\mathrm{Gen}, E, D)$: $\mathrm{Gen}$ outputs a key pair $(\pi, \sigma)$;
+    $E_{\pi}(m)$ encrypts; $D_{\sigma}(c)$ decrypts, with $D_{\sigma}(E_{\pi}(m)) = m$.
 \end{definition}
 Textbook RSA (see the RSA chapter) is deterministic and thus malleable;
 padding schemes such as OAEP make it IND-CCA secure. Other examples:
@@ -686,7 +871,7 @@ ML-KEM.
 
 \begin{definition}
     A \emph{signature scheme} is a triple $(\mathrm{Gen}, \mathrm{Sign},
-    \mathrm{Verify})$ with $\mathrm{Verify}_{pk}(m, \mathrm{Sign}_{sk}(m)) =
+    \mathrm{Verify})$ with $\mathrm{Verify}_{\pi}(m, \mathrm{Sign}_{\sigma}(m)) =
     \mathrm{accept}$ for all messages $m$.
 \end{definition}
 The standard security notion is \emph{existential unforgeability under
@@ -767,6 +952,21 @@ Let $p$ be a prime and $g$ a generator of the multiplicative group
 $\mathbb{Z}_p^\times = \{1, 2, \ldots, p-1\}$ (in practice one uses a
 subgroup of prime order). Both parameters are public.
 
+As message exchange:
+\begin{algorithm}[H]
+    \caption{Diffie--Hellman message exchange}
+    \KwIn{A prime $p$ and a generator $g$ of $\mathbb{Z}_p^\times$}
+    \KwOut{A shared secret $K$}
+    Alice draws $a \in \{2, \ldots, p-2\}$ and sends
+    $A \gets g^{a} \bmod p$ to Bob\;
+    Bob draws $b \in \{2, \ldots, p-2\}$ and sends
+    $B \gets g^{b} \bmod p$ to Alice\;
+    Alice computes $K_A \gets B^{a} \bmod p$\;
+    Bob computes $K_B \gets A^{b} \bmod p$\;
+    \Return{$K_A = K_B = g^{ab} \bmod p$}
+\end{algorithm}
+
+Equivalently, step by step:
 \begin{enumerate}
     \item Alice picks a secret exponent $a \in \{2, \ldots, p-2\}$ and sends
           $A = g^a \bmod p$.
@@ -815,6 +1015,8 @@ long-term keys (as in TLS with certificates), or using a pre-shared key or
 password to authenticate (as in PAKE protocols).
 
 \section{Pseudocode}
+
+
 
 \begin{algorithm}[H]
     \caption{Diffie--Hellman key exchange}

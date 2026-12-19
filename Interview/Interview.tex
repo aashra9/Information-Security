@@ -1,0 +1,297 @@
+\documentclass[a4paper, 12pt]{book} % changed from scrbook
+% not using \documentclass[a4paper, twoside=semi]{scrreprt} anymore
+
+\usepackage{InfoSec}
+
+
+%--- The documentation for the title can be found at: https://en.wikibooks.org/wiki/LaTeX/Title_Creation
+\title{Interview}
+\author{Ahmed U. Ashraf}
+\date{\today }
+% \subtitle{Version~\version}
+
+\begin{document}
+
+% \include{glossary}
+
+
+\maketitle
+%--- we would like to hyperlink each item in contensts page
+% \let\hypercontentsline=\contentsline
+% \renewcommand{\contentsline}[4]{\hypertarget{toc.#4}{}\hypercontentsline{#1}{#2}{#3}{#4}}
+%--- We print ToC: Table of Contents
+
+
+\tableofcontents\label{toc}
+%--- We print the list of figures, this might go at the end.
+
+
+
+
+% \listoffigures
+% %--- We print the list of tables, this might also go at the end.
+% \listoftables
+% %--- This is to add list of symbols as glossary
+% % \printunsrtglossary[type=symbols,style=long,title={List of Symbols}]
+
+
+% % List of Algorithms (- taken the idea from Discrete Algorithmic Mathematics by Stephen B.Maurer and ANthony Ralston.pdf)
+
+% \listofalgorithms
+% \addcontentsline{toc}{chapter}{List of Algorithms}
+
+% \listofflowcharts
+% %\addcontentsline{toc}{chapter}{List of Flowcharts}
+
+
+
+\chapter{Systems Thinking}
+
+\emph{Systems thinking} analyzes a system as a whole --- components,
+interactions, feedback, and emergence --- instead of optimizing one part in
+isolation.
+
+\section{Core concepts}
+\begin{enumerate}
+    \item \emph{stocks and flows}: what accumulates (queue length, backlog,
+          credentials) versus what changes it (arrivals, processing rate);
+    \item \emph{feedback loops}: reinforcing loops amplify (attackers
+          exploit a bug $\to$ more scanned surface), balancing loops
+          stabilize (rate limiting, auto-scaling);
+    \item \emph{bottlenecks}: throughput is set by the constraint (Theory
+          of Constraints) --- patching one component does not help if
+          approvals are the queue;
+    \item \emph{emergence}: properties of the whole that no component has
+          (a distributed system fails in ways no single service does);
+    \item \emph{second-order effects}: the fix that creates the next
+          incident (auto-renewal that hides an expiry until it fails at
+          scale).
+\end{enumerate}
+
+\section{In security}
+
+Defense in depth is systems thinking applied to defense: no single control
+carries the load. An example: a certificate expiry outage is rarely a
+crypto problem --- it is a missing feedback loop (monitoring) between the
+CA and the operators. Draw the loop before writing the fix.
+
+\chapter{Risk management}
+
+Risk is uncertainty about outcomes that matter. In security it is usually
+written as
+\begin{align}
+    \mathrm{risk} \approx \mathrm{likelihood} \times \mathrm{impact}.
+\end{align}
+
+\section{The cycle}
+\begin{enumerate}
+    \item \emph{identify}: assets, threats, vulnerabilities, existing
+          controls;
+    \item \emph{assess}: qualitative (high/medium/low) or quantitative
+          (e.g.\ FAIR: annualized loss expectancy $ALE = SLE \times ARO$);
+    \item \emph{treat}: mitigate, transfer (insurance), accept, or avoid;
+    \item \emph{monitor and review}: risk changes as the system does.
+\end{enumerate}
+
+\section{A risk register}
+
+Each row records: id, description, likelihood, impact, owner, treatment,
+residual risk, review date.
+
+\section{Example}
+
+An internet-facing server runs outdated software: likelihood $0.3$/year of
+compromise, impact \$50\,000 $\Rightarrow$ ALE \$15\,000. Patching costs
+\$2\,000 $\Rightarrow$ mitigate. A \$20\,000 mitigation would need a better
+impact estimate before being justified.
+
+Frameworks: NIST RMF, ISO 27005, FAIR. The management skill is to make the
+assumptions of the numbers explicit rather than to make the numbers pretty.
+
+\chapter{Engineering maturity}
+
+Maturity describes how reliably an organization repeats good outcomes.
+
+\section{Levels}
+\begin{enumerate}
+    \item \emph{ad hoc}: heroic individuals, no process;
+    \item \emph{managed}: some process exists, inconsistently applied;
+    \item \emph{defined}: documented, standardized process;
+    \item \emph{measured}: metrics drive decisions;
+    \item \emph{optimizing}: continuous improvement.
+\end{enumerate}
+Security-specific models: BSIMM and OWASP SAMM score practices (threat modeling,
+test coverage, secure SDLC); DORA metrics (deployment frequency, lead time,
+change failure rate, MTTR) measure delivery health.
+
+\section{Signals of maturity}
+\begin{enumerate}
+    \item policy that is actually enforced (and not just written);
+    \item automation over checklists: CI that blocks, not a wiki page;
+    \item metrics with owners and trends, not dashboards nobody reads;
+    \item blameless postmortems whose actions are tracked to closure.
+\end{enumerate}
+
+\section{Example}
+
+Certificate handling matures from manual renewal in a calendar reminder
+(ad hoc), to a documented runbook (defined), to ACME automation with
+expiry monitoring (measured), to short-lived certificates where expiry is
+a non-event (optimizing).
+
+\chapter{Interoperability}
+
+Interoperability is the ability of independently built systems to work
+together --- the practical test of every standard.
+
+\section{Standards}
+\begin{enumerate}
+    \item wire formats: TLS (RFC 8446), SSH (RFC 4251), X.509 (RFC 5280),
+          JOSE (RFC 7515);
+    \item APIs: PKCS\#11 for HSMs, OpenSSL providers, ACME (RFC 8555);
+    \item profiles: what one vendor requires within a standard
+          (e.g.\ which extensions a CA must include for macOS to accept a
+          certificate --- the ``Missing Authority Key Identifier'' error).
+\end{enumerate}
+
+\section{Tradeoffs}
+Standard compliance buys interop but moves slowly; vendor extensions buy
+speed but lock in. Version and algorithm negotiation is where interop is
+won or lost --- test downgrade paths and unknown-algorithm rejection, not
+just the happy path.
+
+\section{Post-quantum angle}
+
+Hybrid modes are an interoperability exercise: classic + PQ exchanged in
+one handshake, negotiated by group identifier, with fallbacks for old peers.
+The Open Quantum Safe provider ecosystem exists precisely so one stack can
+speak both worlds during the transition.
+
+
+\chapter{Architectural judgment}
+
+Architecture is deciding under uncertainty what a system should be, and judgment
+is the ability to weigh tradeoffs when no option is strictly better.
+
+\section{The tradeoff space}
+Every design trades quality attributes against each other:
+\begin{enumerate}
+    \item security vs latency vs cost vs operability;
+    \item consistency vs availability (CAP, in the presence of partitions);
+    \item coupling vs duplication --- a shared CA is convenient and a single
+          point of failure.
+\end{enumerate}
+
+\section{Habits that age well}
+\begin{enumerate}
+    \item prefer reversible decisions; make irreversible ones slowly;
+    \item record the \emph{why} in an ADR (architecture decision record)
+          with alternatives considered;
+    \item design for failure: what breaks? how loudly? how is it recovered?
+          who is paged?
+    \item minimize blast radius (one CA per environment, keys per tenant);
+    \item demand evidence: benchmarks, threat models, and a plan for
+          measuring success after launch.
+\end{enumerate}
+
+\section{Example}
+
+TLS termination or passthrough at the load balancer? Termination is simpler
+and cheaper but exposes plaintext behind the balancer and puts one key in
+front of many services; passthrough keeps end-to-end encryption but loses
+HTTP inspection and needs the backend to run TLS. The judgment call depends
+on the compliance regime, the number of backends, and who owns the
+certificates --- not on a universal best answer.
+
+\chapter{Incident response}
+
+Incident response is the discipline that turns a compromise from chaos
+into a managed process.
+
+\section{Lifecycle (NIST SP 800-61)}
+\begin{enumerate}
+    \item \emph{Preparation}: playbooks, contact rosters, tooling,
+          backups, tabletop exercises;
+    \item \emph{Detection and analysis}: alerts, triage, severity
+          classification, evidence preservation;
+    \item \emph{Containment, eradication, recovery}: isolate, remove the
+          cause, restore service from known-good state;
+    \item \emph{Post-incident activity}: blameless postmortem, tracked
+          actions, updated detection rules.
+\end{enumerate}
+
+\section{Principles}
+\begin{enumerate}
+    \item rotate first, then investigate --- a live credential burns while
+          you read logs;
+    \item preserve evidence (logs, disk images) before cleanup;
+    \item communicate on a cadence: status, impact, next update --- silence
+          is worse than bad news;
+    \item decide who may declare an incident, and make it cheap to do so.
+\end{enumerate}
+
+\section{Example: leaked API key}
+Revoke the key and rotate downstream credentials; audit the provider logs
+for its use; check the data accessed; write the timeline; add a pre-commit
+secret scan so it cannot recur. The technical part takes an hour; the
+communication and follow-up take the week.
+
+\chapter{Communication}
+
+Technical judgment only counts if it can be explained to the people who
+decide.
+
+\section{Audience and shape}
+\begin{enumerate}
+    \item \emph{executives}: bottom line first (BLUF), business impact,
+          decision requested, cost;
+    \item \emph{engineers}: precise, reproducible, with logs and commands;
+    \item \emph{customers/regulators}: what happened, what was exposed,
+          what was done, what they must do.
+\end{enumerate}
+
+\section{Patterns}
+\begin{enumerate}
+    \item lead with the conclusion, then the evidence;
+    \item quantify: ``3\,h 20\,min of failed logins, 12\% of customers,
+          no data exposure'';
+    \item separate facts, hypotheses, and decisions;
+    \item write the postmortem blamelessly: causes are systemic, not a
+          person;
+    \item rehearse: a five-minute verbal brief forces the same structure.
+\end{enumerate}
+
+\section{Example: one-paragraph executive summary}
+
+``Between 09:10 and 12:30 UTC login failed for about 12\% of customers
+after a certificate expired unnoticed. No data was exposed. Service is
+restored and certificate renewal is now automated with expiry alerts.
+Requested decision: approve the 2-day budget for the automation
+rollout.''
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+% \bibliographystyle{alpha}
+% \bibliography{references}
+% \printindex
+
+
+
+
+\end{document}

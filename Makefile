@@ -4,9 +4,10 @@ BUILD  := ./scripts/build-latex.sh
 
 BOOKS := \
 	Cryptosystems/Cryptosystems.tex \
-	Mathematical-Preliminaries/Mathematical\ Preliminaries.tex \
+	Interview/Interview.tex \
+	Mathematical-Preliminaries/Mathematical-Preliminaries.tex \
 	Network-Layers/Network-Layers.tex \
-	OpenSSL/OpenSSL.tex \
+	Post-Quantum-Cryptography/Post-Quantum-Cryptography.tex \
 	Public-Key-Infrastructure/PKI.tex \
 	Transport-Layer-Security/TLS.tex \
 	Tools/Tools.tex
@@ -32,10 +33,8 @@ lean:
 
 notebooks:
 	mkdir -p .notebook-check
-	@if [ -d Mathematical-Preliminaries/Python-Files/Notebooks ]; then \
-		cd Mathematical-Preliminaries/Python-Files && \
-		$(PYTHON) -m jupyter nbconvert --to notebook --execute Notebooks/*.ipynb --output-dir ../../.notebook-check; \
-	fi
+	cd Mathematical-Preliminaries/Labs && \
+		$(PYTHON) -m jupyter nbconvert --to notebook --execute Notebooks/*.ipynb --output-dir ../../.notebook-check
 	@set -e; for nb in */Labs/*.ipynb; do \
 		d="$$(dirname "$$nb")"; \
 		mkdir -p ".notebook-check/$$d"; \
@@ -52,7 +51,8 @@ clean:
 			"$$base.pass2.log" "$$base.pass3.log" "$$base.bibtex.log" \
 			"$$base.makeindex.log" "$$base-blx.bib"; \
 	done
-	rm -rf -- Mathematical-Preliminaries/_minted
+	find . -type d -name _minted -prune -exec rm -rf -- {} +
+	rm -rf -- .notebook-check
 
 help:
 	@echo "Targets: all, pdf, labs, lean, notebooks, clean"

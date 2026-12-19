@@ -1,0 +1,55 @@
+\documentclass[a4paper, 12pt]{book}
+\usepackage{InfoSec}
+
+\title{Tools \\ Lab 16 --- OpenSSH}
+\author{Ahmed U. Ashraf}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents\label{toc}
+
+\chapter{Lab 16: OpenSSH keys, config, and known\_hosts}
+
+\section{Objectives}
+By the end of this lab you should be able to
+\begin{enumerate}
+    \item decode the OpenSSH public key format and recompute its
+          fingerprint;
+    \item read an \texttt{ssh\_config} and dump the effective settings
+          with \texttt{ssh -G};
+    \item explain hashed \texttt{known\_hosts} entries and verify one.
+\end{enumerate}
+
+\section{Files}
+\begin{description}
+    \item[\texttt{Lab-16-openssh.ipynb}] --- the Python exercises;
+    \item[\texttt{lab-16.sh}] --- the shell walkthrough.
+\end{description}
+
+\section{Background}
+A public key line is \texttt{ssh-ed25519 AAAA... comment}: the middle field
+is base64 of a blob made of two length-prefixed strings (algorithm name and
+raw key). The fingerprint is the unpadded base64 of the SHA-256 of that
+blob. In \texttt{known\_hosts} a hashed host is stored as
+\texttt{|1|salt|hash} where the hash is HMAC-SHA1 of the hostname keyed with
+the salt.
+
+\section{Exercises}
+\begin{enumerate}
+    \item Generate a throwaway key in a temp directory and split the blob.
+    \item Recompute the fingerprint and compare it with
+          \texttt{ssh-keygen -l}.
+    \item Write a private config with two host blocks and dump the
+          effective settings for one host with \texttt{ssh -F ... -G}.
+    \item Hash a \texttt{known\_hosts} file with \texttt{ssh-keygen -H}
+          and verify the hash yourself with HMAC-SHA1.
+\end{enumerate}
+
+\section{Deliverables}
+An executed notebook. Never experiment in your real
+\texttt{\textasciitilde/.ssh}.
+
+\end{document}

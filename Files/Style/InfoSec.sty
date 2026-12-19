@@ -1,5 +1,5 @@
 \ProvidesPackage{InfoSec}[2026/12/18 v8.3 Shared style for the Information Security notes]
-%--- We create a style file for all projects related to information security.
+%--- One style file for every document in this repository.
 
 
 % Author: Ahmed Ashraf
@@ -124,8 +124,8 @@
 % stmaryrd has no bold face. Do NOT try to declare U/stmry/b/n here: the
 % bold symbol font ends up in the normal math version's font list, and any
 % declaration makes footnote-sized math fail with "Font U/stmry/b/n/5 not
-% found". Leaving it undeclared lets NFSS substitute the medium face with a
-% harmless warning.
+% found" (pointing the bold version at the medium face does not help either:
+% NFSS keeps the original bold entry). The remaining warning is harmless.
 
 
 
@@ -444,6 +444,7 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{conjecture}[theorem]{Conjecture}
 \newtheorem{nonexample}[theorem]{Nonexample}
+\newtheorem{application}[theorem]{Application}
 \newtheorem{exercise}[theorem]{Exercise}
 \newtheorem{jargon}[theorem]{Jargon}
 \newtheorem{axiom}[theorem]{Axiom}
@@ -459,6 +460,7 @@
 \newtheorem{convention}[theorem]{Convention}
 \newtheorem{myth}[theorem]{Myth}
 \newtheorem{dequivalence}[theorem]{Equivalent Definitions}
+
 
 % Scratchwork
 % idea from "Proofs by Jay Cummings"

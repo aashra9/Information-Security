@@ -43,12 +43,82 @@
 % \listofflowcharts
 % %\addcontentsline{toc}{chapter}{List of Flowcharts}
 
+\chapter{OpenSSH}
+
+OpenSSH is the reference implementation of the SSH protocol (Secure Shell): the standard way to log in to and transfer files between Unix-like machines over an untrusted network. It provides an encrypted, authenticated channel, and the same transport is reused by file transfer and port forwarding.
+
+\section{The suite}
+\begin{enumerate}
+    \item \texttt{ssh} --- the client;
+    \item \texttt{sshd} --- the server daemon;
+    \item \texttt{ssh-keygen} --- key generation and \texttt{known\_hosts}
+          management;
+    \item \texttt{ssh-agent} and \texttt{ssh-add} --- key caching;
+    \item \texttt{scp} and \texttt{sftp} --- file transfer;
+    \item \texttt{ssh-keyscan} --- collect server host keys.
+\end{enumerate}
+
+\section{Protocol layers}
+SSH is specified in RFC 4251 and its companions, in three layers:
+\begin{enumerate}
+    \item \emph{transport}: key exchange (e.g.\ Curve25519), server
+          authentication through host keys, and symmetric encryption with a
+          MAC or an AEAD such as ChaCha20-Poly1305 or AES-GCM;
+    \item \emph{user authentication}: public key, certificates, password,
+          keyboard-interactive, one-time passwords;
+    \item \emph{connection}: multiplexed channels carrying shells,
+          commands, X11 and TCP forwarding.
+\end{enumerate}
+
+\section{Files and configuration}
+\begin{enumerate}
+    \item \texttt{\textasciitilde/.ssh/id\_ed25519*} --- the user key pair;
+    \item \texttt{\textasciitilde/.ssh/authorized\_keys} --- the public keys
+          allowed to log in (server side);
+    \item \texttt{\textasciitilde/.ssh/known\_hosts} --- remembered server
+          host keys;
+    \item \texttt{\textasciitilde/.ssh/config} and
+          \texttt{/etc/ssh/sshd\_config} --- client and server settings.
+\end{enumerate}
+
+Hands-on material lives in \texttt{Tools/Labs} (Lab 16).
 
 
 
 \chapter{OpenSSL}
 
 OpenSSL is the reference toolkit for TLS and cryptography on Unix-like systems. It ships as three pieces: the \texttt{openssl} command line tool, the \texttt{libcrypto} library, and the \texttt{libssl} TLS library. 
+
+\section{ Core Architecture}
+
+OpenSSL is layered:
+\begin{enumerate}
+    \item \texttt{openssl} --- the CLI, with one subcommand per task:
+          \texttt{enc}, \texttt{dgst}, \texttt{req}, \texttt{x509},
+          \texttt{s\_client}, \texttt{ca}, \texttt{pkcs12}, \ldots;
+    \item \texttt{libssl} --- the TLS/DTLS protocol implementation built
+          on contexts (\texttt{SSL\_CTX}) and connections (\texttt{SSL}),
+          with I/O abstracted through BIOs;
+    \item \texttt{libcrypto} --- the cryptographic core: ciphers,
+          digests, the big-number library, ASN.1/DER coding, X.509
+          parsing, and the \texttt{EVP} high-level API.
+\end{enumerate}
+
+Since version 3.0 algorithms are supplied by loadable \emph{providers}
+(\texttt{default}, \texttt{legacy}, \texttt{fips}, and third-party ones such
+as oqs-provider) rather than the old engine mechanism. Defaults and policy
+come from \texttt{openssl.cnf}.
+
+
+
+
+
+\section{Primary Use Cases}
+
+OpenSSL is wherever TLS is terminated or certificates are handled: web
+servers and proxies, mail servers, VPNs, and language runtimes (Python's
+\texttt{ssl} module is built on it), plus countless applications that use
+\texttt{libcrypto} for signing, encryption, and certificate validation.
 
 \section{Digests and symmetric encryption}
 \begin{minted}{bash}
@@ -68,6 +138,16 @@ openssl x509 -in cert.pem -noout -text
 openssl verify -CAfile cert.pem cert.pem
 \end{minted}
 
+\section{Essential Command Reference}
+
+\begin{enumerate}
+    \item Generate an RSA private key: openssl genrsa -out yourdomain.key 2048
+    \item Inspect a private key: openssl rsa -text -in yourdomain.key -noout
+    \item Convert PEM certificate to DER: openssl x509 -inform PEM -in yourdomain.crt -outform DER -out yourdomain.der
+    \item Extract key from PKCS\#12 (.pfx): \verb|openssl pkcs12 -in yourdomain.pfx -nocerts -out yourdomain.key -nodes|
+\end{enumerate}
+
+
 \section{Inspecting TLS}
 \begin{minted}{bash}
 openssl s_client -connect example.com:443 -servername example.com </dev/null
@@ -75,15 +155,33 @@ openssl s_server -accept 4433 -cert cert.pem -key key.pem -www
 \end{minted}
 The first command prints the negotiated version, cipher, and the server
 certificate; the second runs a throwaway local server for experiments.
-Hands-on material lives in \texttt{OpenSSL/Labs}.
+Hands-on material lives in \texttt{Tools/Labs} (Lab 01).
 
+
+\section{Uses}
+
+Concrete examples of what the \texttt{openssl} CLI is used for:
+\begin{enumerate}
+    \item TLS testing and debugging:
+          \texttt{openssl s\_client -connect example.com:443};
+    \item file encryption: \texttt{openssl enc -aes-256-cbc -pbkdf2};
+    \item integrity checks: \texttt{openssl dgst -sha256 file};
+    \item key and CSR generation:
+          \texttt{openssl req -new -key key.pem -out req.csr};
+    \item certificate management: \texttt{openssl x509},
+          \texttt{openssl ca}, \texttt{openssl verify};
+    \item bundles and conversion:
+          \texttt{openssl pkcs12 -export -in cert.pem -inkey key.pem -out bundle.p12};
+    \item signatures:
+          \texttt{openssl dgst -sign key.pem -out sig file};
+    \item random data: \texttt{openssl rand -hex 32};
+    \item password hashing: \texttt{openssl passwd -6};
+    \item benchmarking: \texttt{openssl speed aes-256-cbc}.
+\end{enumerate}
 
 \chapter{Terraform}
 
-Terraform (HashiCorp) is an infrastructure-as-code tool: you describe the
-desired state of your infrastructure in HCL (HashiCorp Configuration
-Language), and Terraform computes the diff against the recorded state and
-applies it.
+Terraform (HashiCorp) is an infrastructure-as-code tool: you describe the desired state of your infrastructure in HCL (HashiCorp Configuration Language), and Terraform computes the diff against the recorded state and applies it.
 
 \section{A small configuration}
 \begin{minted}{hcl}
@@ -574,10 +672,7 @@ uploaded to GitHub code scanning.
 
 \chapter{Z3}
 
-Z3 is an SMT solver from Microsoft Research: it decides the satisfiability
-of formulas over integers, reals, bit-vectors, arrays, strings, and more,
-and returns a model when they are satisfiable. It is the engine behind many
-program verifiers, symbolic executors, and protocol analyzers.
+Z3 is an SMT solver from Microsoft Research: it decides the satisfiability of formulas over integers, reals, bit-vectors, arrays, strings, and more, and returns a model when they are satisfiable. It is the engine behind many program verifiers, symbolic executors, and protocol analyzers.
 
 \section{Z3Py}
 \begin{minted}{python}
@@ -617,6 +712,68 @@ without Python:
     \item bounded analysis of cryptographic protocols;
     \item puzzle and scheduling problems.
 \end{enumerate}
+
+\section{Examples}
+
+\begin{example}
+    (\emph{Graph coloring}) Can the regions $A, B, C, D$ be colored with
+    three colors so that adjacent regions differ? Let
+    $c_r \in \{0, 1, 2\}$ be the color of region $r$:
+\begin{minted}{python}
+from z3 import *
+
+colors = ["red", "green", "blue"]
+regions = ["A", "B", "C", "D"]
+c = {r: Int(r) for r in regions}
+
+s = Solver()
+for r in regions:
+    s.add(c[r] >= 0, c[r] < len(colors))
+for a, b in [("A", "B"), ("A", "C"), ("B", "C"), ("B", "D"), ("C", "D")]:
+    s.add(c[a] != c[b])
+
+print(s.check())                       # sat
+m = s.model()
+print({r: colors[m[c[r]].as_long()] for r in regions})
+\end{minted}
+\end{example}
+
+\begin{example}
+    (\emph{Program reasoning}) Is $\max(x, y) \ge x$ always true? To prove a
+    claim we negate it and expect \texttt{unsat}. For the wrong version,
+    $\max(x, y) = x$, the solver returns a counterexample instead.
+\begin{minted}{python}
+x, y = Ints("x y")
+mx = If(x >= y, x, y)
+
+s = Solver(); s.add(mx < x)
+print("max(x,y) >= x is valid:", s.check())          # unsat
+
+s = Solver(); s.add(mx != x)
+print("max(x,y) == x fails:", s.check(), s.model())  # sat [y = 1, x = 0]
+\end{minted}
+\end{example}
+
+\begin{example}
+    (\emph{Cryptarithmetic}) Solve $SEND + MORE = MONEY$, where each letter
+    is a distinct digit and the leading letters are nonzero.
+\begin{minted}{python}
+S, E, N, D, M, O, R, Y = Ints("S E N D M O R Y")
+digits = (S, E, N, D, M, O, R, Y)
+
+s = Solver()
+for d in digits:
+    s.add(d >= 0, d <= 9)
+s.add(Distinct(*digits), S != 0, M != 0)
+s.add(1000*S + 100*E + 10*N + D + 1000*M + 100*O + 10*R + E
+      == 10000*M + 1000*O + 100*N + 10*E + Y)
+
+print(s.check())                       # sat
+m = s.model()
+print({str(d): m[d].as_long() for d in digits})
+# 9567 + 1085 = 10652
+\end{minted}
+\end{example}
 
 
 \chapter{Lean 4}

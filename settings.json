@@ -1,0 +1,65 @@
+{
+  "latex-workshop.latex.tools": [
+    {
+      "name": "build-current-book",
+      "command": "./scripts/build-latex.sh",
+      "args": [
+        "%DOC_EXT%"
+      ],
+      "cwd": "%WORKSPACE_FOLDER%"
+    },
+    {
+      "name": "build-all-books",
+      "command": "make",
+      "args": [
+        "pdf"
+      ],
+      "cwd": "%WORKSPACE_FOLDER%"
+    }
+  ],
+  "latex-workshop.latex.recipes": [
+    {
+      "name": "Build current book",
+      "tools": [
+        "build-current-book"
+      ]
+    },
+    {
+      "name": "Build all books",
+      "tools": [
+        "build-all-books"
+      ]
+    }
+  ],
+  "latex-workshop.latex.recipe.default": "Build current book",
+  "latex-workshop.latex.outDir": "%DIR%",
+  "latex-workshop.latex.autoBuild.run": "never",
+  "latex-workshop.latex.autoClean.run": "onBuilt",
+  "latex-workshop.latex.clean.fileTypes": [
+    ".aux",
+    ".bbl",
+    ".blg",
+    ".out",
+    ".toc",
+    ".idx",
+    ".ilg",
+    ".ind",
+    ".log",
+    ".fls",
+    ".fdb_latexmk",
+    ".synctex.gz",
+    ".xdv",
+    ".pass1.log",
+    ".pass2.log",
+    ".pass3.log",
+    ".bibtex.log",
+    ".makeindex.log"
+  ],
+  "latex-workshop.view.pdf.viewer": "tab",
+  "latex-workshop.latex.rootFile.useSubFile": false,
+  "latex-workshop.message.error.show": true,
+  "latex-workshop.message.warning.show": true,
+  "[latex]": {
+    "editor.formatOnSave": false
+  }
+}

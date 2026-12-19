@@ -1,0 +1,365 @@
+\documentclass[a4paper, 12pt]{book} % changed from scrbook
+% not using \documentclass[a4paper, twoside=semi]{scrreprt} anymore
+
+\usepackage{InfoSec}
+
+
+%--- The documentation for the title can be found at: https://en.wikibooks.org/wiki/LaTeX/Title_Creation
+\title{Post-Quantum Cryptography}
+\author{Ahmed U. Ashraf}
+\date{\today }
+% \subtitle{Version~\version}
+
+\begin{document}
+
+% \include{glossary}
+
+
+\maketitle
+%--- we would like to hyperlink each item in contensts page
+% \let\hypercontentsline=\contentsline
+% \renewcommand{\contentsline}[4]{\hypertarget{toc.#4}{}\hypercontentsline{#1}{#2}{#3}{#4}}
+%--- We print ToC: Table of Contents
+
+
+\tableofcontents\label{toc}
+%--- We print the list of figures, this might go at the end.
+
+
+
+
+% \listoffigures
+% %--- We print the list of tables, this might also go at the end.
+% \listoftables
+% %--- This is to add list of symbols as glossary
+% % \printunsrtglossary[type=symbols,style=long,title={List of Symbols}]
+
+
+% % List of Algorithms (- taken the idea from Discrete Algorithmic Mathematics by Stephen B.Maurer and ANthony Ralston.pdf)
+
+% \listofalgorithms
+% \addcontentsline{toc}{chapter}{List of Algorithms}
+
+% \listofflowcharts
+% %\addcontentsline{toc}{chapter}{List of Flowcharts}
+
+
+
+\chapter{Understanding threat}
+
+\section{HNDL}
+
+\emph{Harvest now, decrypt later} (HNDL) is the most concrete reason to
+migrate before large quantum computers exist: an adversary records
+encrypted traffic \emph{today} and stores it, planning to decrypt it once a
+\emph{cryptographically relevant quantum computer} (CRQC) can break the key
+exchange with Shor's algorithm.
+
+Two observations shape the response:
+\begin{enumerate}
+    \item the data is already at risk when it is captured --- the deadline
+          is ``sometime between storage and the arrival of the CRQC'', not
+          the CRQC date itself;
+    \item only the \emph{key exchange} needs to be broken retroactively;
+          signatures are checked at the time they are used.
+\end{enumerate}
+Records with long confidentiality lifetimes are the priority: health
+records, state secrets, legal documents, intellectual property. The
+standard mitigation is a \emph{hybrid} key exchange --- run X25519 and
+ML-KEM together and combine the shared secrets with a KDF\footnote{Key Derivation Function (Cryptography): An algorithm that derives one or more secret keys from a secret value (like a master key or password) using pseudorandom functions. It's used for key stretching, formatting, diversification, and password hashing—common examples include PBKDF2, scrypt, and Argon2/Argon2id} --- so that the
+session is secure as long as \emph{either} algorithm holds. TLS 1.3 already
+supports this (e.g.\ the \texttt{X25519MLKEM768} group used by Chrome,
+Firefox, and OpenSSL 3.5+). Also plan \emph{crypto agility}: the ability to
+swap algorithms without re-architecting the system.
+
+\section{AI-driven}
+
+AI changes the economics of attack rather than the mathematics of the
+ciphers:
+\begin{enumerate}
+    \item \emph{social engineering at scale}: fluent phishing mails,
+          voice cloning, and deepfake video lower the cost of targeting
+          specific individuals;
+    \item \emph{discovery and exploitation}: models assist in finding
+          bugs, triaging crash dumps, and drafting exploits, compressing
+          the time from patch release to exploitation;
+    \item \emph{code assistance in both directions}: the same models that
+          write vulnerable code can review it --- an attacker can run the
+          review too;
+    \item \emph{password guessing}: models improve candidate generation
+          against human-chosen secrets.
+\end{enumerate}
+What AI does \emph{not} (currently) do is break AES or RSA by itself ---
+that remains the province of quantum algorithms (Shor) and mathematics.
+Defenses are the familiar ones, but faster: phishing-resistant
+authentication (passkeys, FIDO2), least privilege, signed releases, and
+human verification out of band for high-value actions.
+
+\section{Zero trust}
+
+\emph{Zero trust} is the security model that grants no implicit trust based
+on network location: ``never trust, always verify''. A request is authorized
+by what it can prove --- identity, device posture, context --- not by coming
+from inside a VPN or a corporate subnet.
+\begin{enumerate}
+    \item \emph{identity} is the new perimeter: every user and workload has
+          an authenticated identity;
+    \item \emph{least privilege}: short-lived, narrowly scoped access;
+    \item \emph{microsegmentation}: services see only what they must;
+    \item \emph{assume breach}: design as if some component is compromised
+          and contain the blast radius;
+    \item \emph{continuous verification}: authorization is re-evaluated,
+          not granted once at login.
+\end{enumerate}
+Its connection to cryptography is direct: zero trust replaces network
+trust with cryptographic authentication (mTLS, signed tokens, hardware
+keys). That also makes post-quantum migration a zero-trust concern ---
+every authenticating certificate and token is a place where algorithms
+must eventually change, and agility (not a single algorithm swap) is the
+property to design for.
+
+
+
+\chapter{NIST}
+
+
+\section{ML-KEM}
+
+ML-KEM (Module-Lattice-Based Key Encapsulation Mechanism, FIPS 203)
+is the NIST standard for key encapsulation, derived from the CRYSTALS-Kyber
+submission. Its hardness rests on the Module-Learning With Errors
+(MLWE) problem over module lattices.
+
+\begin{enumerate}
+    \item \emph{Interface}: \texttt{KeyGen} $\to (pk, sk)$;
+          \texttt{Encaps}$(pk) \to (ct, ss)$;
+          \texttt{Decaps}$(sk, ct) \to ss$. The shared secret $ss$ is then
+          fed into a KDF together with the classical secret.
+    \item \emph{Parameters}: ML-KEM-512, -768, -1024, corresponding to the
+          former Kyber-512/768/1024, with increasing lattice dimension and
+          security (roughly 128/192/256-bit classical levels).
+    \item \emph{Sizes} (ML-KEM-768): public key 1184 bytes, ciphertext
+          1088 bytes, shared secret 32 bytes --- compact enough for TLS.
+    \item \emph{Internals}: an encryption in the CPA-secure scheme plus a
+          Fujisaki--Okamoto style transform (hash of the ciphertext and
+          secret) that turns it into a CCA-secure KEM. Decapsulation
+          validates the ciphertext and falls back to a pseudorandom secret
+          on failure, avoiding a decryption oracle.
+\end{enumerate}
+ML-KEM is already deployed in browsers as part of hybrid TLS key exchange,
+which is exactly the HNDL mitigation from the first chapter.
+
+\todo{write down the algorithm in pseudocode}
+
+\section{ML-DSA}
+
+\emph{ML-DSA} (Module-Lattice-Based Digital Signature Algorithm, FIPS 204)
+is the NIST standard for lattice-based signatures, derived from
+CRYSTALS-Dilithium. Its security rests on the hardness of MLWE together
+with Module-SIS (Short Integer Solution).
+
+\begin{enumerate}
+    \item \emph{Interface}: \texttt{KeyGen}, \texttt{Sign}$(sk, m)$,
+          \texttt{Verify}$(pk, m, \sigma)$.
+    \item \emph{Variants}: ML-DSA-44, -65, -87 (increasing security).
+    \item \emph{Sizes} (ML-DSA-65): public key 1952 bytes, signature 3309
+          bytes --- large compared to RSA/ECDSA signatures (64--512 bytes),
+          which matters for certificates and packet budgets.
+    \item \emph{Deterministic or hedged}: signatures can be produced
+          deterministically or with randomness (hedging protects against
+          some fault attacks).
+\end{enumerate}
+Because signatures are verified at use-time (not retroactively), ML-DSA
+migration is less urgent than KEM migration --- but certificates have long
+validity periods, so root and intermediate CAs are typically migrated
+first, with hybrid certificates in the transition.
+\todo{write down the algorithm in pseudocode}
+
+
+
+\section{SLH-DSA}
+
+SLH-DSA (Stateless Hash-Based Digital Signature Algorithm, FIPS
+205) is the NIST standard derived from SPHINCS+. Unlike ML-KEM and ML-DSA
+it relies on \emph{no algebraic hardness assumption}: its security rests
+only on the properties of the underlying hash function, which makes it the
+conservative choice should lattice cryptanalysis advance.
+
+\begin{enumerate}
+    \item \emph{One-time signatures as leaves}: a few-time signature scheme
+          (WOTS+ style) is placed at the leaves of a Merkle tree; the
+          hypertree structure keeps the state stateless.
+    \item \emph{Fast verification, slow signing}: a signature is small
+          relative to the tree but expensive to produce --- tens of
+          milliseconds to seconds, depending on parameters.
+    \item \emph{Sizes}: public key 32--64 bytes, signatures 7--50 KB
+          (parameter-set dependent) --- the largest of the three standards.
+    \item \emph{Variants}: ``s'' (small, slower) and ``f'' (fast, larger)
+          in each security level, with SHA2 or SHAKE as the hash.
+\end{enumerate}
+Typical role: root certificates and firmware signing, where signatures are
+rare and longevity matters more than size or speed. The contrast with
+ML-KEM/ML-DSA is a good illustration of the tradeoff between efficiency
+and conservative assumptions.
+\todo{write down the algorithm in pseudocode}
+
+
+
+
+
+
+
+\chapter{Open APIs}
+
+An API is ``PQ-ready'' when every cryptographic step in its path can use
+post-quantum algorithms --- and can change them --- without redesign.
+
+\begin{example}
+    \todo{insert an example here.}
+\end{example}
+
+
+\begin{example}
+    \todo{insert an example here.}
+\end{example}
+
+
+\begin{example}
+    \todo{insert an example here.}
+\end{example}
+
+\section{Where PQC appears in an API}
+\begin{enumerate}
+    \item \emph{transport}: TLS in front of the endpoint, with hybrid key
+          exchange (X25519 + ML-KEM);
+    \item \emph{tokens}: JWT/JOSE signatures (EdDSA today, ML-DSA or hybrid
+          tomorrow);
+    \item \emph{service-to-service auth}: mutual TLS with PQ or hybrid
+          certificates;
+    \item \emph{payload integrity}: signed webhooks and packages.
+\end{enumerate}
+
+\section{Crypto agility}
+
+Agility means the algorithm is a configuration value, not an assumption
+compiled into the code:
+\begin{enumerate}
+    \item negotiate algorithms (TLS cipher suites, JOSE \texttt{alg});
+    \item keep key material and certificates external to the binary;
+    \item test downgrade paths and unknown-algorithm rejection.
+\end{enumerate}
+
+\section{Example: inspecting an endpoint}
+
+\begin{minted}{bash}
+openssl s_client -connect api.example.com:443 \
+    -servername api.example.com </dev/null 2>/dev/null | head -20
+curl --cacert ca.pem https://api.example.com/health
+\end{minted}
+The \texttt{New, TLSv1.3, Cipher is ...} line names the negotiated suite;
+once the server offers a hybrid group, the \texttt{Server Temp Key} line
+shows it (e.g.\ \texttt{X25519MLKEM768}).
+
+\chapter{PQ VPN Tunnels}
+
+VPNs are a prime HNDL target: long-lived tunnels carry bulk traffic whose
+confidentiality must outlast a quantum transition.
+
+\section{WireGuard}
+
+WireGuard's Noise IK handshake uses X25519 only, so a tunnel is PQ-vulnerable
+by itself. The common add-on is \emph{Rosenpass}: it runs a separate
+post-quantum key exchange (ML-KEM combined with a code-based KEM) on the
+same endpoints and feeds a rotating pre-shared key into WireGuard's
+\texttt{PresharedKey} slot. \todo{pros and cons of Rosenpass}
+
+\section{IPsec / IKEv2}
+
+IPsec has had PQ provisions for years:
+\begin{enumerate}
+    \item \emph{Post-quantum Preshared Key} (RFC 8784): a PSK is mixed into
+          the IKEv2 key schedule, so an attacker needs both the classical
+          DH result and the PSK;
+    \item \emph{Additional Key Exchange} (RFC 9370): add ML-KEM as an extra
+          exchange in \texttt{IKE\_INTERMEDIATE} --- exactly the hybrid
+          pattern of TLS.
+\end{enumerate}
+
+\section{OpenVPN}
+
+OpenVPN's control channel is TLS, so it inherits hybrid key exchange from
+the TLS library (OpenSSL with oqs-provider, see the Tools book), and its
+authentication certificates can be PQ or hybrid as well.
+
+\section{The hybrid principle}
+
+Everywhere the pattern is the same as in TLS: run classical and PQ key
+exchanges, concatenate the secrets, and derive the session key with a KDF.
+The tunnel stays secure as long as \emph{either} exchange holds, and HNDL
+captures are useless once the PQ part is present.
+
+\chapter{QRNGs}
+
+\section{Why randomness matters}
+
+Keys, nonces, IVs, and salts are only as good as the randomness behind
+them. A weak generator silently weakens every algorithm that uses it (the
+Debian OpenSSL bug of 2008 produced guessable SSH and TLS keys for two
+years). Three kinds of generators are usually distinguished:
+\begin{enumerate}
+    \item \emph{PRNG}: deterministic algorithm, same seed $\to$ same output;
+    \item \emph{CSPRNG}: PRNG with a cryptographic seed and resistance to
+          state compromise (e.g.\ the OS kernel's \texttt{getrandom});
+    \item \emph{true RNG}: entropy from a physical source.
+\end{enumerate}
+
+\section{What a QRNG is}
+
+A \emph{quantum random number generator} takes its entropy from a quantum
+measurement, whose outcome is fundamentally probabilistic (the Born rule):
+photon detection times, vacuum fluctuations, or the phase of a quantum
+state. A device has a physical source, a detector, on-line health tests,
+and a cryptographic extractor to turn raw bits into uniform output.
+
+\section{How they are used}
+
+A QRNG is an \emph{entropy source}, not a finished RNG: its output is
+conditioned and mixed into a system entropy pool (or delivered through an
+API or HSM). Certification follows NIST SP 800-90B for entropy sources.
+Commercial examples: ID Quantique Quantis, Quintessence chips, and QRNG
+modules in HSMs.
+
+\section{Caveats}
+
+\begin{enumerate}
+    \item trust is still required in the classical electronics around the
+          quantum part --- a backdoored detector is not detected by physics;
+    \item raw quantum bits are biased; extraction is not optional;
+    \item cost and integration effort rarely pay off compared to a well
+          seeded OS CSPRNG for ordinary applications; QRNGs shine where a
+          physical root of trust is required (key ceremonies, HSMs).
+\end{enumerate}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+% \bibliographystyle{alpha}
+% \bibliography{references}
+% \printindex
+
+
+
+
+\end{document}

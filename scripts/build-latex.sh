@@ -38,8 +38,16 @@ rm -f -- \
 
 run_pdflatex() {
   local pass=$1
+  local draft=""
+  # Only the final pass needs to write the PDF; earlier passes still
+  # produce .aux/.toc/.idx, which is all bibtex, makeindex, and the
+  # cross-reference resolution need.
+  if [ "$pass" -lt 3 ]; then
+    draft="-draftmode"
+  fi
   echo "==> $BASE.tex: pdflatex pass $pass"
   pdflatex \
+    $draft \
     -shell-escape \
     -synctex=1 \
     -interaction=nonstopmode \

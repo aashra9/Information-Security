@@ -9,8 +9,7 @@ This is my journey from theoretical to practical aspects of information security
 - `Public-Key-Infrastructure/` — PKI (LaTeX).
 - `Transport-Layer-Security/` — TLS (LaTeX).
 - `Network-Layers/` — network layer notes (LaTeX).
-- `OpenSSL/` — OpenSSL notes (LaTeX).
-- `OpenSSH/` — placeholder for future OpenSSH notes (no material yet).
+- `Tools/` — practical tooling: OpenSSH, OpenSSL, Terraform, Vault, CFSSL, Smallstep, Wireshark, Docker, Kubernetes, liboqs, oqs-provider, SoftHSM, Trivy, Semgrep, Z3, and Lean 4 (LaTeX).
 - `Files/Style/` — shared LaTeX style (`InfoSec.sty`).
 - `Files/Figures/` — images shared by the LaTeX documents.
 - `Bibliography/references.bib` — single canonical bibliography for every document.
@@ -25,12 +24,12 @@ This is my journey from theoretical to practical aspects of information security
 | `make pdf` | TeX distribution with `pdflatex`, `bibtex`, `makeindex`, and `minted` (needs `-shell-escape`) |
 | `make lean` | `elan`/`lake` (toolchain pinned in `Lean-Files/lean-toolchain`) |
 | `make labs` | the same TeX setup as `make pdf` |
-| `make notebooks` | Python 3 with `requirements.txt` and `requirements-labs.txt` (pinned versions) |
+| `make notebooks` | Python 3 with `Mathematical-Preliminaries/Labs/requirements.txt` and `requirements-labs.txt` (pinned versions) |
 
 From the repository root:
 
 ```sh
-make            # build all LaTeX books and the Lean proofs
+make            # build all LaTeX books, the labs, and the Lean proofs
 make pdf        # LaTeX books only
 make labs       # build every lab handout in */Labs/
 make lean       # build Lean library and run its smoke tests
@@ -61,10 +60,11 @@ lab consists of a LaTeX handout, a Python notebook, and a shell script:
   `openssl` honour `OPENSSL=/path/to/openssl` if the binary on your `PATH` is
   broken.
 
-Install the lab dependencies once:
+Install the dependencies once:
 
 ```sh
 python3 -m pip install -r requirements-labs.txt
+python3 -m pip install -r Mathematical-Preliminaries/Labs/requirements.txt
 ```
 
 ## VS Code
@@ -84,10 +84,10 @@ docker compose run --rm kilo       # Kilo CLI
 
 ## Python notebooks
 
-Notebooks live in `Mathematical-Preliminaries/Python-Files/Notebooks/` and are numbered in the order they appear in the notes. Dependencies are pinned in `requirements.txt`; notebook 08 reads the adjacent `hash_input.txt`, so run Jupyter from the `Python-Files` directory.
+The mathematical notebooks live in `Mathematical-Preliminaries/Labs/Notebooks/` and are numbered in the order they appear in the notes. Dependencies are pinned in `Mathematical-Preliminaries/Labs/requirements.txt`; notebook 08 reads the adjacent `hash_input.txt`.
 
 ```sh
-cd Mathematical-Preliminaries/Python-Files
+cd Mathematical-Preliminaries/Labs
 pip install -r requirements.txt
 jupyter lab
 ```
