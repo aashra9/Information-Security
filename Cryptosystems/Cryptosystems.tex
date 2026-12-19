@@ -400,19 +400,51 @@ the GHASH authenticator.
 \section{Key Derivation Functions (KDFs)}
 
 \begin{definition}
-    \todo{insert the definition of a KDF}
+    A \emph{key derivation function}\index{Key Derivation Function (KDF)}
+    (KDF) stretches a secret into one or more keys:
+    \begin{align}
+        \mathrm{KDF}\colon (k, \mathrm{context}) \longmapsto k_1, k_2, \ldots
+    \end{align}
+    where $k$ is a shared secret, a master key, or a password, and the
+    context (labels, nonces, counters) separates the outputs. A KDF should
+    behave like a pseudorandom function: its outputs look uniform and reveal
+    nothing about $k$. Two families are distinguished: \emph{key expansion}
+    KDFs (HKDF, the TLS PRF) assume $k$ already has high entropy, while
+    \emph{password-based} KDFs (PBKDF2, bcrypt, scrypt, Argon2) must
+    withstand guessing attacks against low-entropy human passwords --- hence
+    they are deliberately slow and memory-hard.
 \end{definition}
 
 \begin{example}
-    \todo{insert an example here.}
+    (\emph{HKDF}) HKDF works in two phases over a hash $H$:
+    \begin{align}
+        \mathrm{PRK} &= \mathrm{HMAC}(salt, \mathrm{IKM}) && \text{(extract)}\\
+        T_1 &= \mathrm{HMAC}(\mathrm{PRK}, \mathrm{info} \,\|\, \texttt{0x01}) && \text{(expand)}
+    \end{align}
+    with further output blocks
+    $T_i = \mathrm{HMAC}(\mathrm{PRK}, T_{i-1} \,\|\, \mathrm{info} \,\|\, i)$.
+    For SHA-256, $\mathrm{IKM} = \texttt{"shared secret"}$ and
+    $salt = \texttt{"tls salt"}$:
+    \begin{align}
+        \mathrm{PRK} &= \texttt{61e4e404a830b853322a409fa180cc3820fde24f5a3efb1c52fce6823bd897d4}\\
+        T_1 &= \texttt{77fb279207e8cfb9c17dc1ba0b4d8f12503f2725f15910ec95c76a43ccc73044}
+    \end{align}
+    The same input always yields the same keys, and different \texttt{info}
+    labels yield independent keys from the same PRK.
 \end{example}
 
 \begin{example}
-    \todo{insert an example here.}
+    (\emph{TLS key schedule}) From the ECDH shared secret and the handshake transcript, TLS 1.3 derives the early, handshake, and master secrets with HKDF-Extract, and expands client and server traffic keys from each with HKDF-Expand-Label (labels such as \texttt{"c hs traffic"}). Every key gets its own label, so one leaked key does not reveal the others.
 \end{example}
 
 \begin{example}
-    \todo{insert an example here.}
+    (\emph{Password-based KDF}) A password has little entropy, so PBKDF2 iterates HMAC many times (OWASP suggests 600\,000 iterations of PBKDF2-HMAC-SHA256, or Argon2id where available):
+    \begin{minted}{bash}
+openssl kdf -keylen 32 \
+    -kdfopt digest:SHA256 -kdfopt pass:'correct horse' \
+    -kdfopt salt:0123456789abcdef -kdfopt iter:600000 PBKDF2
+    \end{minted}
+    The salt prevents precomputed tables, and the iteration count makes each guess expensive.
 \end{example}
 
 \chapter{Shift cipher}
