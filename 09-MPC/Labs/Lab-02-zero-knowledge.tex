@@ -1,0 +1,51 @@
+\documentclass[a4paper, 12pt]{book}
+\usepackage{InfoSec}
+
+\title{MPC \\ Lab 2 --- Zero-Knowledge Proofs}
+\author{Ahmed U. Ashraf}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents\label{toc}
+
+\chapter{Schnorr identification}
+
+\section{Objectives}
+By the end of this lab you should be able to
+\begin{enumerate}
+    \item run the Schnorr identification protocol;
+    \item explain completeness, soundness (the extractor), and
+          zero-knowledge (the simulator);
+    \item turn it into a signature with the Fiat--Shamir transform.
+\end{enumerate}
+
+\section{Files}
+\begin{description}
+    \item[\texttt{Lab-02-zero-knowledge.ipynb}] --- the Python exercises;
+    \item[\texttt{lab-02.sh}] --- the shell walkthrough.
+\end{description}
+
+\section{Background}
+The prover knows $x$ with $h = g^x \bmod p$ and wants to convince the verifier without revealing $x$:
+\begin{enumerate}
+    \item prover sends $t = g^r$;
+    \item verifier sends a random challenge $c$;
+    \item prover sends $s = r + cx \bmod q$;
+    \item verifier accepts iff $g^s = t \cdot h^c$.
+\end{enumerate}
+
+\section{Exercises}
+\begin{enumerate}
+    \item Implement the protocol and check that honest runs always pass.
+    \item Implement the \emph{extractor}: two accepted responses for the same $t$ with different challenges reveal $x$.
+    \item Implement the \emph{simulator}: fake a transcript for any challenge; compare it with a real one.
+    \item Make it non-interactive with $c = H(t \,\|\, h)$ (Fiat--Shamir) and sign a message.
+\end{enumerate}
+
+\section{Deliverables}
+An executed notebook.
+
+\end{document}

@@ -1,0 +1,40 @@
+\documentclass[a4paper, 12pt]{book}
+\usepackage{InfoSec}
+
+\title{Network Layers \\ Lab 1 --- Packet Anatomy}
+\author{Ahmed U. Ashraf}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents\label{toc}
+
+\chapter{Building and parsing packets by hand}
+
+\section{Objectives}
+By the end of this lab you should be able to
+\begin{enumerate}
+    \item lay out an IPv4 header field by field;
+    \item compute and verify the IPv4 header checksum;
+    \item write and read a minimal pcap file.
+\end{enumerate}
+
+\section{Files}
+\begin{description}
+    \item[\texttt{Lab-01-packet-anatomy.ipynb}] --- the Python exercises;
+    \item[\texttt{lab-01.sh}] --- the shell walkthrough.
+\end{description}
+
+\section{Exercises}
+\begin{enumerate}
+    \item Pack an IPv4 header with \texttt{struct}, fill in the checksum, and check that checksumming the finished header gives zero.
+    \item Add a UDP header and a payload, and parse everything back.
+    \item Wrap the packet in an Ethernet frame, write a pcap file, read it back, and (if available) display it with \texttt{tcpdump -r}.
+\end{enumerate}
+
+\section{Deliverables}
+An executed notebook.
+
+\end{document}

@@ -1,0 +1,44 @@
+\documentclass[a4paper, 12pt]{book}
+\usepackage{InfoSec}
+
+\title{Post-Quantum Cryptography \\ Lab 2 --- Merkle Trees}
+\author{Ahmed U. Ashraf}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents\label{toc}
+
+\chapter{Merkle trees and inclusion proofs}
+
+\section{Objectives}
+By the end of this lab you should be able to
+\begin{enumerate}
+    \item build a Merkle tree from a list of leaves;
+    \item produce and verify an inclusion proof for one leaf;
+    \item explain why Merkle Tree Certificates shrink PQ TLS handshakes.
+\end{enumerate}
+
+\section{Files}
+\begin{description}
+    \item[\texttt{Lab-02-merkle-tree.ipynb}] --- the Python exercises;
+    \item[\texttt{lab-02.sh}] --- the shell walkthrough.
+\end{description}
+
+\section{Background}
+A Merkle tree hashes leaves pairwise up to a single root. Proving that one leaf is part of the tree needs only the sibling hashes on its path --- $\log_2 n$ hashes for $n$ leaves --- instead of the whole tree. MTCs (see the MTC chapter) put millions of certificates in one tree whose signed root replaces per-certificate signatures.
+
+\section{Exercises}
+\begin{enumerate}
+    \item Hash 4 ``certificates'' and combine them pairwise into a root.
+    \item Build the inclusion proof for leaf 2 (siblings along the path) and verify it by recomputation.
+    \item Tamper with one leaf and check that verification fails.
+    \item Compute the proof size for $n = 2^{20}$ leaves and compare with sending all $n$ certificates.
+\end{enumerate}
+
+\section{Deliverables}
+An executed notebook.
+
+\end{document}

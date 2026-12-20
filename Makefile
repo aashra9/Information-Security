@@ -2,15 +2,17 @@ PYTHON ?= python3
 BUILD  := ./scripts/build-latex.sh
 
 BOOKS := \
-	1-Mathematical-Preliminaries/Mathematical-Preliminaries.tex \
-	Cryptosystems/Cryptosystems.tex \
-	Interview/Interview.tex \
-	Network-Layers/Network-Layers.tex \
-	Post-Quantum-Cryptography/Post-Quantum-Cryptography.tex \
-	Public-Key-Infrastructure/PKI.tex \
-	Resources/Resources.tex \
-	Tools/Tools.tex \
-	Transport-Layer-Security/TLS.tex
+	00-General/General.tex \
+	01-Mathematical-Preliminaries/Mathematical-Preliminaries.tex \
+	02-Cryptosystems/Cryptosystems.tex \
+	03-Network-Layers/Network-Layers.tex \
+	04-Transport-Layer-Security/TLS.tex \
+	05-Public-Key-Infrastructure/PKI.tex \
+	06-Post-Quantum-Cryptography/Post-Quantum-Cryptography.tex \
+	07-Interview/Interview.tex \
+	08-Tools/Tools.tex \
+	09-MPC/MPC.tex \
+	10-Resources/Resources.tex
 
 LABS := $(wildcard */Labs/*.tex)
 
@@ -30,7 +32,7 @@ labs:
 
 notebooks:
 	mkdir -p .notebook-check
-	cd 1-Mathematical-Preliminaries/Labs && \
+	cd 01-Mathematical-Preliminaries/Labs && \
 		$(PYTHON) -m jupyter nbconvert --to notebook --execute Notebooks/*.ipynb --output-dir ../../.notebook-check
 	@set -e; for nb in */Labs/*.ipynb; do \
 		d="$$(dirname "$$nb")"; \

@@ -1,0 +1,51 @@
+\documentclass[a4paper, 12pt]{book}
+\usepackage{InfoSec}
+
+\title{Post-Quantum Cryptography \\ Lab 1 --- Hybrid Key Exchange}
+\author{Ahmed U. Ashraf}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents\label{toc}
+
+\chapter{Hybrid key exchange}
+
+\section{Objectives}
+By the end of this lab you should be able to
+\begin{enumerate}
+    \item explain why hybrids are ``secure if \emph{either} component is
+          secure'';
+    \item combine two shared secrets with a KDF and bind the transcript;
+    \item inspect which groups a real TLS stack offers.
+\end{enumerate}
+
+\section{Files}
+\begin{description}
+    \item[\texttt{Lab-01-hybrid-kem.ipynb}] --- the Python exercises;
+    \item[\texttt{lab-01.sh}] --- the shell walkthrough.
+\end{description}
+
+\section{Background}
+A hybrid exchange runs a classical KEX (e.g.\ X25519) and a PQ KEM
+(e.g.\ ML-KEM) and derives the session key from both:
+\begin{align}
+    K = \mathrm{HKDF}(\, ss_{\text{classical}} \,\|\, ss_{\text{PQ}} \,\|\, \text{transcript} \,).
+\end{align}
+An attacker must break both to learn $K$. This protects against a bug in the new PQ code (the classical part still holds) and against a quantum computer (the PQ part holds).
+
+\section{Exercises}
+\begin{enumerate}
+    \item Do a real X25519 exchange with \texttt{cryptography}.
+    \item Simulate two component secrets and derive a combined key with HKDF; check that changing \emph{one} component changes the output completely.
+    \item Add the two public keys to the HKDF \texttt{info} field and show that swapping them changes the key (transcript binding).
+    \item If \texttt{openssl} supports it, list the offered KEM groups
+          (\texttt{openssl list -groups}).
+\end{enumerate}
+
+\section{Deliverables}
+An executed notebook.
+
+\end{document}

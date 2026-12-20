@@ -1,11 +1,8 @@
-\documentclass[a4paper, 12pt]{book} % changed from scrbook
-% not using \documentclass[a4paper, twoside=semi]{scrreprt} anymore
-
-\usepackage{InfoSec}
+\documentclass[a4paper, 12pt]{InfoSecBook}
 
 
 %--- The documentation for the title can be found at: https://en.wikibooks.org/wiki/LaTeX/Title_Creation
-\title{Information Security \\ Public Key Infrastructure}
+\title{Public Key Infrastructure}
 \author{Ahmed U. Ashraf}
 \date{\today }
 % \subtitle{Version~\version}
@@ -15,14 +12,7 @@
 % \include{glossary}
 
 
-\maketitle
-%--- we would like to hyperlink each item in contensts page
-% \let\hypercontentsline=\contentsline
-% \renewcommand{\contentsline}[4]{\hypertarget{toc.#4}{}\hypercontentsline{#1}{#2}{#3}{#4}}
-%--- We print ToC: Table of Contents
-
-
-\tableofcontents\label{toc}
+\bookfrontmatter
 %--- We print the list of figures, this might go at the end.
 
 
@@ -94,11 +84,14 @@ and the signature itself. The interesting fields are all in
     \item \emph{validity}: \texttt{notBefore} and \texttt{notAfter};
     \item \emph{subject}: whose certificate it is;
     \item \emph{subject public key info}: algorithm plus the key bits;
-    \item \emph{extensions} (v3 only): \texttt{basicConstraints}
-          (CA:TRUE for a CA), \texttt{keyUsage},
-          \texttt{extendedKeyUsage}, \texttt{subjectAltName}, authority
-          and subject key identifiers, CRL distribution points, OCSP
-          responder, and so on.
+    \item \emph{extensions} (v3 only):
+    \begin{itemize}
+        \item \texttt{basicConstraints} (CA:TRUE for a CA),
+        \item \texttt{keyUsage} and \texttt{extendedKeyUsage},
+        \item \texttt{subjectAltName},
+        \item authority/subject key identifiers, CRL distribution points,
+              OCSP responder, and more.
+    \end{itemize}
 \end{enumerate}
 The CA signs \texttt{tbsCertificate} with its private key, and every
 verifier checks that signature, the validity window, and the hostname
@@ -176,9 +169,20 @@ Security engineers and sysadmins use command-line utilities to parse .crl files 
 \begin{enumerate}
     \item OpenSSL (\texttt{openssl crl} \& \texttt{openssl verify}) The standard toolkit for inspecting, converting, and validating CRLs.
     \begin{enumerate}
-        \item Inspect a CRL: \verb|openssl crl -in issuing-ca.crl -inform DER -text -noout| displays the issuer, lastUpdate, nextUpdate, and revoked serial numbers.
-        \item Verify a CRL signature: \verb|openssl crl -in ca.crl -verify -CAfile ca.crt -noout| confirms the list was signed by the trusted CA (exits with status 1 on failure in OpenSSL 3.3+).
-        \item Check a certificate against a CRL: \verb|openssl verify -CAfile ca-chain.pem -CRLfile issuing-ca.crl -crl_check server.crt| validates whether a target certificate appears on the list.
+        \item Inspect a CRL (issuer, lastUpdate, nextUpdate, revoked serials):
+\begin{minted}{bash}
+openssl crl -in issuing-ca.crl -inform DER -text -noout
+\end{minted}
+        \item Verify a CRL signature:
+\begin{minted}{bash}
+openssl crl -in ca.crl -verify -CAfile ca.crt -noout
+\end{minted}
+        confirms the list was signed by the trusted CA (exits with status 1 on failure in OpenSSL 3.3+).
+        \item Check a certificate against a CRL:
+\begin{minted}{bash}
+openssl verify -CAfile ca-chain.pem -CRLfile issuing-ca.crl -crl_check server.crt
+\end{minted}
+        validates whether a target certificate appears on the list.
     \end{enumerate}
     \item Windows certutil Built into Windows environments for managing Microsoft Active Directory Certificate Services (AD CS).
     \begin{enumerate}
@@ -351,7 +355,7 @@ server {
     }
 }
 \end{minted}
-HAProxy (\texttt{bind :443 ssl crt /etc/haproxy/shop.pem}) and cloud
+HAProxy (\texttt{bind :443 ssl crt shop.pem}) and cloud
 balancers (ALB/NLB with certificate ARNs) follow the same pattern: upload
 the certificate + chain, attach it to the listener, and point a health
 check at the backend. Remember to renew the certificate in \emph{every}

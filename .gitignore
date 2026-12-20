@@ -48,3 +48,8 @@ version.dat
 
 # Misc artifacts
 passwd_hash_v1.txt
+
+
+
+# resource folders
+website-resources/

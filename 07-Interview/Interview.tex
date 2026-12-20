@@ -1,7 +1,4 @@
-\documentclass[a4paper, 12pt]{book} % changed from scrbook
-% not using \documentclass[a4paper, twoside=semi]{scrreprt} anymore
-
-\usepackage{InfoSec}
+\documentclass[a4paper, 12pt]{InfoSecBook}
 
 
 %--- The documentation for the title can be found at: https://en.wikibooks.org/wiki/LaTeX/Title_Creation
@@ -15,14 +12,7 @@
 % \include{glossary}
 
 
-\maketitle
-%--- we would like to hyperlink each item in contensts page
-% \let\hypercontentsline=\contentsline
-% \renewcommand{\contentsline}[4]{\hypertarget{toc.#4}{}\hypercontentsline{#1}{#2}{#3}{#4}}
-%--- We print ToC: Table of Contents
-
-
-\tableofcontents\label{toc}
+\bookfrontmatter
 %--- We print the list of figures, this might go at the end.
 
 
@@ -276,7 +266,18 @@ rollout.''
 \begin{question}
 Explain how TLS establishes a secure communication channel. What are the roles of certificates, key exchange, and symmetric encryption?
 \end{question}
-TLS handshake, authentication, ephemeral key exchange, key derivation, authenticated encryption and TLS 1.3.
+TLS establishes an \emph{authenticated, forward-secret key exchange} and then protects the data with \emph{symmetric authenticated encryption}.
+
+\begin{enumerate}
+    \item \emph{Handshake}: the client sends a \texttt{ClientHello} (random nonce, supported cipher suites, and a key share); the server answers with a \texttt{ServerHello} (chosen suite, its own nonce and key share).
+    \item \emph{Authentication via certificates}: the server presents its certificate chain. The client validates it against its trust store (chain, validity, hostname) and thereby learns the server's long-term public key. The server signs the handshake transcript (including the ephemeral key share) with the matching private key, proving it owns the key --- this is the \texttt{CertificateVerify} message.
+    \item \emph{Ephemeral key exchange}: both sides derive a shared secret from the ephemeral (EC)DHE shares (or a hybrid X25519 + ML-KEM group). Because the keys are ephemeral, a later compromise of the long-term key does not decrypt past sessions (\emph{forward secrecy}).
+    \item \emph{Key derivation}: the shared secret and the transcript hash are fed into a HKDF-based key schedule, which derives separate client/server traffic keys and IVs --- separation means one leaked key does not compromise the others.
+    \item \emph{Authenticated encryption}: records are protected by AEAD (AES-GCM or ChaCha20-Poly1305) with sequence numbers as associated data, giving confidentiality, integrity, and resistance to reordering/replay.
+    \item \emph{TLS 1.3} does all of this in \emph{one round trip} (0-RTT with resumption), encrypts the certificate, removes RSA key transport and CBC, and negotiates key exchange and signatures independently of the cipher suite.
+\end{enumerate}
+The \texttt{Finished} MACs over the transcript tie everything together: any modification of the handshake makes them fail.
+
 
 
 
@@ -285,31 +286,83 @@ TLS handshake, authentication, ephemeral key exchange, key derivation, authentic
 Your organization has 20,000 servers using RSA and ECDSA. How would you design and execute a post-quantum migration?
 \end{question}
 
-Cryptographic discovery, CBOM, risk prioritization, standardized algorithms, hybrid migration, testing and governance.
+The migration is a program, not a patch: discover, prioritize, migrate in hybrids, test, and govern.
+
+\begin{enumerate}
+    \item \emph{Discovery}: inventory every cryptographic dependency --- TLS endpoints, VPNs, code signing, SSH, databases, HSMs, libraries (\texttt{OpenSSL}, Java JCE, Go), firmware. Produce a {CBOM} (Cryptography Bill of Materials, CycloneDX): asset, algorithm, key size, protocol, owner, location, expiry. Automated scanning (network probes, SBOM analysis, agent-based) plus interviews for the embedded systems nobody remembers.
+    \item \emph{Risk prioritization}: rank by \emph{data lifetime} $\times$ \emph{exposure}. Harvest-now-decrypt-later applies to key exchange on externally reachable links carrying long-lived secrets (backups, health/financial records, intellectual property); signatures only need migration before the certificates expire after a CRQC exists, but root CAs are first because they live for decades.
+    \item \emph{Standardized algorithms}: ML-KEM (FIPS 203) for key establishment, ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) for signatures. During transition use \emph{hybrids} (X25519+ML-KEM, ECDSA+ML-DSA): secure if either component holds, which protects against both classical bugs and quantum advances.
+    \item \emph{Execution}: start with hybrid key exchange on externally facing TLS and VPNs (the HNDL-relevant part), then certificate and signature migration (larger certificates affect chain size, MTU, and hardware). Crypto agility --- algorithms as configuration --- is the architectural prerequisite.
+    \item \emph{Testing}: interop matrix (old peers, middleboxes, load balancers), performance benchmarks, downgrade behavior, PQ labs, and rollback plans.
+    \item \emph{Governance}: named owners per asset, a policy, KPI dashboards (\% of external traffic using hybrid), budget, and a timeline aligned with NIST guidance (deprecate RSA/ECDSA by 2030, disallow by 2035). Report to the risk committee with measurable milestones.
+\end{enumerate}
 
 
 \begin{question}
 Design a quantum-safe VPN architecture for a multinational enterprise. What components would you change?
 \end{question}
 
-Network architecture, IPsec or TLS, ML-KEM, identity, key management, compatibility and performance.
+A quantum-safe VPN replaces every cryptographic step of the tunnel --- key establishment, authentication, and session protection --- while keeping the network topology unchanged.
+
+\begin{enumerate}
+    \item \emph{Network architecture}: hubs (HQ, data centres), branches, and remote access; site-to-site IPsec and client VPNs (TLS/DTLS or WireGuard). Map where crypto terminates (routers, concentrators, clients) and where traffic is decrypted.
+    \item \emph{IPsec or TLS}: for IPsec/IKEv2, ML-KEM can be added as an additional key exchange (RFC 9370) or a post-quantum pre-shared key mixed into the key schedule (RFC 8784). For TLS-based VPNs, use hybrid TLS groups (X25519MLKEM768). WireGuard needs an add-on (Rosenpass) or a PQ pre-shared key.
+    \item \emph{ML-KEM}: 1184-byte public keys and 1088-byte ciphertexts (768) make handshake packets larger --- check MTU/fragmentation and middlebox tolerance.
+    \item \emph{Identity}: certificates and device identities must migrate too (ML-DSA or hybrid certificates), issued by a CA whose root is PQ-ready; hardware tokens and HSMs must support the new algorithms.
+    \item \emph{Key management}: HSM firmware, CA hierarchy, key rotation, and the expiry plan for classical roots.
+    \item \emph{Compatibility and performance}: old branches and clients cannot verify PQ signatures; hybrids preserve security during the transition, and fallback policy must avoid silent downgrade. Measure handshake CPU and latency, and prefer session resumption where the handshake cost dominates.
+\end{enumerate}
+Priorities follow data lifetime: encrypt the tunnels carrying long-lived data first, and treat the rest before the arrival of a CRQC.
+
+
 
 \begin{question}
 A PQC-enabled TLS connection has significantly worse performance than its classical counterpart. How would you investigate? 
 \end{question}
-Benchmarking, profiling, message sizes, CPU and memory consumption, network overhead and bottleneck isolation.
+Treat it as a measurement problem: reproduce, measure, isolate, decide.
+
+\begin{enumerate}
+    \item \emph{Benchmark}: a controlled pair of setups (classical vs PQ group, everything else equal --- same server, certs, client, network). Measure \emph{handshake latency} (full and resumed), \emph{throughput}, \emph{connections/second}, and \emph{CPU per handshake}; run enough repetitions and report distributions, not single numbers.
+    \item \emph{Message sizes}: ML-KEM-768 adds 1184 bytes (public key) and 1088 bytes (ciphertext) to the hello flight; with ML-DSA certificates (3+ KB each) a chain can add 10+ KB. Larger messages mean more packets and, on high-RTT links, extra round trips from TCP slow start --- often the dominant cost, not the arithmetic.
+    \item \emph{CPU and memory}: profile where the time goes (perf, dtrace, py-spy, runtime counters): key generation, encapsulation, signature verification, or AEAD. ML-KEM itself is fast (tens of microseconds); signature verification and certificate parsing are heavier. Watch memory for per-connection buffers.
+    \item \emph{Network overhead}: capture with tcpdump, count packets and bytes per handshake, check MTU/fragmentation, test on a link with realistic latency and loss (\texttt{tc netem}).
+    \item \emph{Bottleneck isolation}: change one variable at a time (algorithm group, certificate size, chain length, TLS version). If handshake-bound and CPU-idle, it is latency/round trips; if CPU-high, it is crypto or parsing; if memory-bound, it is connection state.
+    \item \emph{Decide}: keep the hybrid if the cost is acceptable (often yes with resumption), tune parameters, enable session tickets/0-RTT where safe, or add hardware acceleration.
+\end{enumerate}
 
 \begin{question}
 How would you formally verify the security properties of a hybrid classical/PQC key-exchange protocol?
 \end{question}
-Threat models, adversary capabilities, protocol specification, security invariants, symbolic verification and implementation assurance.
+Formal verification of a hybrid key exchange (e.g. X25519 + ML-KEM) combines a symbolic analysis of the protocol logic with a computational argument for the hybrid combiner, plus implementation assurance.
+
+\begin{enumerate}
+    \item \emph{Threat model}: what can the adversary do? Network control (inject, drop, reorder, replay), compromise of long-term keys or ephemeral randomness, and --- crucially for PQ --- future decryption. Goals: key secrecy (\emph{forward secrecy}, resistance to HNDL if \emph{either} component is secure), peer authentication, and downgrade resistance.
+    \item \emph{Adversary capabilities}: classical polynomial time, quantum polynomial time (for the quantum part), or a key-compromise adversary. Write them down explicitly; different proofs hold for different sets.
+    \item \emph{Protocol specification}: model the exact message flow, transcript hashing, and the hybrid KDF combiner --- e.g. $K = \mathrm{HKDF}(ss_{\text{classical}} \,\|\, ss_{\text{PQ}} \,\|\, \text{transcript})$. Ambiguity between components (missing length prefixes) is a classic bug.
+    \item \emph{Security invariants}: the combined key is indistinguishable from random if at least one component is; the transcript binds both shares (no splicing); nonces/keys are never reused.
+    \item \emph{Symbolic verification}: in ProVerif/Tamarin/DeepSec, model the primitives abstractly and ask whether the attacker can learn the key or impersonate a party. Do it twice --- once assuming the PQ component is broken, once assuming the classical one is --- to capture the hybrid guarantee.
+    \item \emph{Computational argument}: a game-based proof (often in the ROM/QROM) showing the hybrid KDF is secure under the \emph{weaker} of the two hardness assumptions.
+    \item \emph{Implementation assurance}: test vectors (NIST ACVP), side-channel review, memory-safety analysis, and --- ideally --- linking the verified spec to code (F*, hax, or a verified implementation). Proofs about the model are worthless if the code deviates from the model, so differential testing against the specification closes the gap.
+\end{enumerate}
+
 
 
 \begin{question}
 You discover that a critical production application cannot support PQC. How do you manage the technical and business risks? Show evaluation criteria
 \end{question}
 
-Risk assessment, compensating controls, stakeholder communication, remediation roadmap, ownership and measurable milestones.
+A critical application that cannot support PQC is a \emph{risk to accept and contain}, not a reason to freeze the rest of the program.
+
+\begin{enumerate}
+    \item \emph{Risk assessment}: what data does it protect, how long must it stay secret (HNDL relevance), who can reach it, and what happens if it is decrypted later? Score likelihood $\times$ impact like any risk register entry, with the CRQC timeline as a stated assumption.
+    \item \emph{Evaluation criteria} (a small matrix): data lifetime, exposure (internet-facing?), volume, migration cost, vendor readiness/ETA, replaceability, and regulatory requirements. The outcome is one of: migrate now, compensate, replace, or formally accept.
+    \item \emph{Compensating controls}: put a PQ-capable TLS fronting proxy or VPN gateway in front (terminate PQ externally, re-encrypt classically on the trusted segment), shorten certificate lifetimes, segment the network, add monitoring for anomalous access, and reduce the amount or lifetime of sensitive data it holds.
+    \item \emph{Stakeholder communication}: present options with costs and business impact --- ``accept the risk of X until 2027'', ``replace the app by Q3'', ``front it with a proxy now'' --- and get an explicit decision from the business owner, not a silent default.
+    \item \emph{Remediation roadmap}: vendor escalation or replacement plan with dates; interim controls; re-assessment triggers (vendor release, new data flows).
+    \item \emph{Ownership and measurable milestones}: a named owner, a review cadence, and metrics such as ``\% of external traffic PQ-hybrid'', ``proxy coverage of legacy apps'', ``days until vendor PQ support''. The risk is tracked in the register until closed.
+\end{enumerate}
+
+
 
 
 

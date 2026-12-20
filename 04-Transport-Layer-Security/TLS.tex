@@ -1,11 +1,8 @@
-\documentclass[a4paper, 12pt]{book} % changed from scrbook
-% not using \documentclass[a4paper, twoside=semi]{scrreprt} anymore
-
-
-\usepackage{InfoSec}
+\documentclass[a4paper, 12pt]{InfoSecBook}
 
 \usepackage{tikz}
 \usetikzlibrary{decorations.pathreplacing,arrows.meta}
+\usetikzlibrary{arrows.meta, positioning, calc, backgrounds}
 
 \usepackage{xcolor}
 
@@ -24,14 +21,7 @@
 % \include{glossary}
 
 
-\maketitle
-%--- we would like to hyperlink each item in contensts page
-% \let\hypercontentsline=\contentsline
-% \renewcommand{\contentsline}[4]{\hypertarget{toc.#4}{}\hypercontentsline{#1}{#2}{#3}{#4}}
-%--- We print ToC: Table of Contents
-
-
-\tableofcontents\label{toc}
+\bookfrontmatter
 %--- We print the list of figures, this might go at the end.
 
 
@@ -87,7 +77,7 @@ between client and server. TLS runs on top of a reliable transport, usually TCP.
     \caption{History of TLS}
 \end{longtable}
 
-It is maintained by the Internet Engineering Task Force (IETF). The current standard is RFC 8446 (\emph{TLS 1.3}, August 2018), which obsoletes RFC 5246 (TLS 1.2, 2008) and RFC 5077 (session tickets). Extensions are specified separately: server name indication (SNI) and OCSP stapling in RFC 6066, ALPN in RFC 7301, certificate transparency in RFC 6962, and many more.
+It is maintained by the Internet Engineering Task Force (IETF). The current standard is RFC 8446 (TLS 1.3, August 2018), which obsoletes RFC 5246 (TLS 1.2, 2008) and RFC 5077 (session tickets). Extensions are specified separately: server name indication (SNI) and OCSP stapling in RFC 6066, ALPN in RFC 7301, certificate transparency in RFC 6962, and many more.
 
 
 
@@ -96,10 +86,10 @@ It is maintained by the Internet Engineering Task Force (IETF). The current stan
 
 TLS protects any application protocol that needs a secure channel over a reliable transport. Typical deployments:
 \begin{enumerate}
-    \item HTTPS --- web traffic (HTTP/2 over TLS; HTTP/3 runs inside QUIC\footnote{Quick UDP Internet Connections}, which embeds TLS 1.3);
-    \item mail and messaging: SMTP with STARTTLS, IMAP, POP3, XMPP;
-    \item directory and file services: LDAPS, FTPS, MQTT over TLS;
-    \item VPNs and tunnels: OpenVPN, and DTLS for the UDP-based variants;
+    \item HTTPS\footnote{HTTP over TLS} --- web traffic (HTTP/2 over TLS; HTTP/3 runs inside QUIC\footnote{Quick UDP Internet Connections}, which embeds TLS 1.3);
+    \item mail and messaging: SMTP\footnote{Simple Mail Transfer Protocol} with STARTTLS, IMAP\footnote{Internet Message Access Protocol}, POP3\footnote{Post Office Protocol version 3}, XMPP\footnote{Extensible Messaging and Presence Protocol};
+    \item directory and file services: LDAPS\footnote{Lightweight Directory Access Protocol over TLS}, FTPS\footnote{File Transfer Protocol Secure}, MQTT\footnote{Message Queuing Telemetry Transport} over TLS;
+    \item VPN\footnote{Virtual Private Network}s and tunnels: OpenVPN, and DTLS\footnote{Datagram Transport Layer Security} for the UDP-based variants;
     \item service-to-service traffic: mutual TLS between microservices, API gateways, and databases.
 \end{enumerate}
 
@@ -152,10 +142,119 @@ TLS runs between TCP and HTTP, in two layers.
 \end{enumerate}
 This is a common design (SSH, IPsec, etc.) 
 
+\section{Demos}
 
+Here are some websites with demos:
+\begin{enumerate}
+    \item \url{https://fixmycert.com/demos/tls-handshake/}.
+    \item \url{https://8gwifi.org/ssl-tls-handshake-demo.jsp}.
+    \item \url{https://tls12.xargs.org/}.
+\end{enumerate}
 
 
 \chapter{TLS 1.2}
+
+\usetikzlibrary{arrows.meta, positioning, calc, backgrounds}
+
+\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+    font=\sffamily\small,
+    actor/.style={
+        draw=black!80,
+        thick,
+        rounded corners=3pt,
+        fill=blue!8,
+        minimum width=2.6cm,
+        minimum height=0.85cm,
+        font=\sffamily\bfseries
+    },
+    msg/.style={
+        -{Stealth[length=2.5mm, width=1.8mm]},
+        thick,
+        draw=black!85
+    },
+    enc/.style={
+        -{Stealth[length=2.5mm, width=1.8mm]},
+        thick,
+        draw=teal!75!black
+    },
+    note/.style={
+        draw=gray!60,
+        fill=gray!8,
+        rounded corners=2pt,
+        font=\sffamily\scriptsize,
+        align=left,
+        inner sep=4pt
+    },
+    lbl/.style={
+        font=\sffamily\scriptsize,
+        align=center,
+        fill=white,
+        inner sep=2pt
+    }
+]
+
+% Actors
+\node[actor] (client) at (0, 0) {Client};
+\node[actor] (server) at (8.5, 0) {Server};
+
+% Lifelines
+\draw[thick, gray!60] (client.south) -- (0, -11.6);
+\draw[thick, gray!60] (server.south) -- (8.5, -11.6);
+
+% 1. ClientHello
+\draw[msg] (0, -1.1) -- (8.5, -1.5)
+    node[midway, above, sloped, lbl] {\textbf{ClientHello} (TLS 1.2, ClientRandom, Cipher Suites)};
+
+% 2. ServerHello Flight
+\draw[msg] (8.5, -2.3) -- (0, -2.7)
+    node[midway, above, sloped, lbl] {\textbf{ServerHello} (ServerRandom, Chosen Cipher Suite)};
+
+\draw[msg] (8.5, -3.1) -- (0, -3.5)
+    node[midway, above, sloped, lbl] {\textbf{Certificate} (X.509 chain)};
+
+\draw[msg] (8.5, -3.9) -- (0, -4.3)
+    node[midway, above, sloped, lbl] {\textbf{ServerKeyExchange} (ECDHE Params + Signature)};
+
+\draw[msg] (8.5, -4.7) -- (0, -5.1)
+    node[midway, above, sloped, lbl] {\textbf{ServerHelloDone}};
+
+% Client Verification & Key Derivation Note
+\node[note, anchor=east] at (-0.3, -5.8) {
+    1. Verify server certificate\\
+    2. Generate ECDHE keypair\\
+    3. Compute PreMasterSecret
+};
+
+% 3. ClientKeyExchange Flight
+\draw[msg] (0, -6.5) -- (8.5, -6.9)
+    node[midway, above, sloped, lbl] {\textbf{ClientKeyExchange} (Client ECDHE Public Key)};
+
+\draw[msg] (0, -7.4) -- (8.5, -7.8)
+    node[midway, above, sloped, lbl] {\textbf{ChangeCipherSpec}};
+
+\draw[enc] (0, -8.2) -- (8.5, -8.6)
+    node[midway, above, sloped, lbl, text=teal!75!black] {\textbf{Finished} (Encrypted Verify Data)};
+
+% Server Key Derivation Note
+\node[note, anchor=west] at (8.8, -7.6) {
+    1. Compute PreMasterSecret\\
+    2. Derive MasterSecret \&\\
+    \quad Session Keys (PRF)
+};
+
+% 4. Server ChangeCipherSpec & Finished
+\draw[msg] (8.5, -9.3) -- (0, -9.7)
+    node[midway, above, sloped, lbl] {\textbf{ChangeCipherSpec}};
+
+\draw[enc] (8.5, -10.1) -- (0, -10.5)
+    node[midway, above, sloped, lbl, text=teal!75!black] {\textbf{Finished} (Encrypted Verify Data)};
+
+% 5. Application Data
+\draw[enc, <->] (0, -11.2) -- (8.5, -11.2)
+    node[midway, above, lbl, text=teal!75!black] {\textbf{Application Data} (Encrypted with Session Keys)};
+
+\end{tikzpicture}}
 
 \section{Details}
 Here are the steps of the handshake (for an ECDHE suite):
@@ -177,6 +276,7 @@ From this point onwards, application data flows under the negotiated session key
 The TLS 1.2 handshake (ECDHE suite) as a message sequence:
 
 \begin{center}
+\resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[
     font=\sffamily,
     >=Stealth,
@@ -305,7 +405,7 @@ node[msglabel, text=tlsblue] {
         \textcolor{graytext}{\quad HTTP request and response, encrypted}
     };
 
-\end{tikzpicture}
+\end{tikzpicture}}
 \end{center}
 
 
@@ -314,31 +414,213 @@ node[msglabel, text=tlsblue] {
 \chapter{TLS 1.3}
 
 
+The main components of TLS are:
+\begin{enumerate}
+    \item Handshake protocol: Allows the server to authenticate itself to the client and negotiate cryptographic keys.
+    \item Record layer protocol: Used to encrypt and authenticate all data transmitted for the remainder of the session.
+\end{enumerate}
+
+
+
+
+\noindent\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+    font=\sffamily\small,
+    actor/.style={
+        draw=black!80,
+        thick,
+        rounded corners=3pt,
+        fill=blue!8,
+        minimum width=2.6cm,
+        minimum height=0.85cm,
+        font=\sffamily\bfseries
+    },
+    msg/.style={
+        -{Stealth[length=2.5mm, width=1.8mm]},
+        thick,
+        draw=black!85
+    },
+    enc/.style={
+        -{Stealth[length=2.5mm, width=1.8mm]},
+        thick,
+        draw=teal!75!black
+    },
+    note/.style={
+        draw=gray!60,
+        fill=gray!8,
+        rounded corners=2pt,
+        font=\sffamily\scriptsize,
+        align=left,
+        inner sep=4pt
+    },
+    lbl/.style={
+        font=\sffamily\scriptsize,
+        align=center,
+        fill=white,
+        inner sep=2pt
+    }
+]
+
+% Actors
+\node[actor] (client) at (0, 0) {Client};
+\node[actor] (server) at (8.5, 0) {Server};
+
+% Lifelines
+\draw[thick, gray!60] (client.south) -- (0, -10.5);
+\draw[thick, gray!60] (server.south) -- (8.5, -10.5);
+
+% Client Key Share Generation Note
+\node[note, anchor=east] at (-0.3, -1.1) {
+    1. Generate ephemeral\\
+    \quad keypair (e.g., X25519)
+};
+
+% 1. ClientHello (1-RTT Flight 1)
+\draw[msg] (0, -1.2) -- (8.5, -1.6)
+    node[midway, above, sloped, lbl] {\textbf{ClientHello} + \texttt{key\_share} + \texttt{supported\_versions}};
+
+% Server Key Derivation Note
+\node[note, anchor=west] at (8.8, -2.3) {
+    1. Generate server keypair\\
+    2. Compute shared secret\\
+    3. Derive Handshake Keys (HKDF)
+};
+
+% 2. ServerHello + Encrypted Handshake Flight
+\draw[msg] (8.5, -2.5) -- (0, -2.9)
+    node[midway, above, sloped, lbl] {\textbf{ServerHello} + \texttt{key\_share}};
+
+\draw[enc] (8.5, -3.4) -- (0, -3.8)
+    node[midway, above, sloped, lbl, text=teal!75!black] {\textbf{EncryptedExtensions}};
+
+\draw[enc] (8.5, -4.2) -- (0, -4.6)
+    node[midway, above, sloped, lbl, text=teal!75!black] {\textbf{Certificate} (X.509 chain)};
+
+\draw[enc] (8.5, -5.0) -- (0, -5.4)
+    node[midway, above, sloped, lbl, text=teal!75!black] {\textbf{CertificateVerify} (Transcript Signature)};
+
+\draw[enc] (8.5, -5.8) -- (0, -6.2)
+    node[midway, above, sloped, lbl, text=teal!75!black] {\textbf{Finished} (Handshake MAC)};
+
+% Client Verification & Application Key Derivation Note
+\node[note, anchor=east] at (-0.3, -7.1) {
+    1. Derive Handshake Keys\\
+    2. Verify Certificate \& MAC\\
+    3. Derive Application Keys
+};
+
+% 3. Client Finished + Application Data
+\draw[enc] (0, -7.4) -- (8.5, -7.8)
+    node[midway, above, sloped, lbl, text=teal!75!black] {\textbf{Finished} (Handshake MAC)};
+
+\draw[enc] (0, -8.3) -- (8.5, -8.7)
+    node[midway, above, sloped, lbl, text=teal!75!black] {\textbf{Application Data} (e.g., HTTP Request)};
+
+% 4. Server Application Data + Session Ticket
+\draw[enc] (8.5, -9.2) -- (0, -9.6)
+    node[midway, above, sloped, lbl, text=teal!75!black] {\textbf{Application Data} + \textbf{Ticket}};
+
+% Legend / Key
+\draw[msg] (0.5, -10.2) -- (1.8, -10.2) node[right, font=\sffamily\scriptsize] {Plaintext};
+\draw[enc] (4.3, -10.2) -- (5.6, -10.2) node[right, font=\sffamily\scriptsize, text=teal!75!black] {Encrypted (AEAD)};
+
+\end{tikzpicture}}
+
+
+\section{Overview}
 Following are the steps of a TLS 1.3 connection. For illustrations also see \url{https://tls13.xargs.org/}:
 \begin{enumerate}
     \item \emph{Client Key Exchange Generation}: The client begins by generating a private/public keypair for key exchange.
-    \item \emph{Client Hello}: The client sends a \verb|ClientHello| message containing its supported protocol versions, cipher suites, and other parameters.
-    \item \emph{Server Key Exchange Generation}: The client begins by generating a private/public keypair for key exchange
-    \item \emph{Server Hello}: The server says "Hello" back.
+    \item \emph{Client Hello}: The client sends a \emph{Client Hello} message containing its supported protocol versions, cipher suites, and other parameters.
+    \item \emph{Server Key Exchange Generation}: The server begins by generating a private/public keypair for key exchange.
+    \item \emph{Server Hello}: The server says ``Hello'' back.
     \item \emph{Server Handshake Keys Calculation}: The server calculates the handshake keys.
     \item \emph{Client Handshake Keys Calculation}: The client calculates the handshake keys.
 \end{enumerate}
 
 \section{Details}
 
+Here are the details steps:
+
 \begin{enumerate}
-    \item The \verb|ClientHello| consists of:
+    \item \emph{Client Key generation}: The client begins by generating a one time ECDH (private, public) keypair for key exchange. The private key is chosen by selecting an integer between 0 and $2^{256}-1$. The client does this by generating 32 bytes (256 bits) of random data. The private key selected is:
+    \begin{align}
+        \texttt{202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f}
+    \end{align}
+    The public key is created from the private key using ECDH over Curve25519\footnote{That is why it is called X25519 Key Exchange.}. The public key calculated is:
+    \begin{align}
+        \texttt{358072d6365880d1aeea329adf9121383851ed21a28e3b75e965d0d2cd166254}
+    \end{align}
+    In OpenSSL, run 
+    \begin{verbatim}
+    openssl pkey -noout -text < client-ephemeral-private.key
+    \end{verbatim}
+    \item \emph{Client Hello}: The session begins with the client saying "Hello". The client provides information including the following:
     \begin{enumerate}
-        \item Protocol version.
-        \item Pre-computed public key material.
-        \item Signatures.
+        \item Client random data (used later in the handshake).
+        \item A list of cipher suites that the client supports
+        \item A list of public keys that the server might find suitable for key exchange
+        \item Protocol versions that the client can support
     \end{enumerate}
-    \item The \verb|ServerHello| consists of:
+    With OpenSSL, the handshake messages can be printed with \texttt{-msg}:
+    \begin{verbatim}
+openssl s_client -connect example.com:443 \
+    -servername example.com -tls1_3 -msg \
+    </dev/null 2>&1 | sed -n '/ClientHello/,/ServerHello/p'
+    \end{verbatim}
+    The ClientHello line shows the random value, the offered cipher suites, the supported groups (key shares), and the supported versions; \texttt{-trace} prints the same as a full hex dump.
+    \item \emph{Server Key generation}: The server generates a private/public keypair for key exchange. Key exchange is a technique where two parties can agree on the same number without an eavesdropper being able to tell what it is.
+    The private key is chosen by selecting an integer between 0 and $2^{256}-1$. The server does this by generating 32 bytes (256 bits) of random data. The private key selected is:
+    \begin{align}
+        \texttt{909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeaf}
+    \end{align}
+    The public key calculated is:
+    \begin{align}
+        \texttt{9fd7ad6dcff4298dd3f96d5b1b2af910a0535b1488d7f8fabb349a982880b615}
+    \end{align}
+    In OpenSSL run
+    \begin{verbatim}
+        openssl pkey -noout -text < server-ephemeral-private.key
+    \end{verbatim}
+    \item \emph{Server Hello}: The server says ``Hello'' back. The server provides information including the following: 
     \begin{enumerate}
-        \item The accepted cipher suite.
-        \item The accepted key exchange.
+        \item server random data (used later in the handshake),
+        \item a selected cipher suite,
+        \item a public key for key exchange,
+        \item the negotiated protocol version
     \end{enumerate}
+    \begin{verbatim}
+openssl s_client -connect example.com:443 \
+    -servername example.com -tls1_3 -msg \
+    </dev/null 2>&1 | sed -n '/ServerHello/,/EncryptedExtensions/p'
+    \end{verbatim}
+    Everything after \texttt{ServerHello} is already encrypted in TLS 1.3 (shown as \texttt{Application Data} records), which is why only its header and the selected group and cipher are readable.
+    \item \emph{Server handshake calculation}: The server now has the information to calculate the keys used to encrypt the rest of the handshake. It uses the following information in this calculation:
+    \begin{enumerate}
+        \item client public key (from Client Hello),
+        \item server private key (from Server Key Exchange Generation),
+        \item SHA384 hash of ClientHello and ServerHello
+    \end{enumerate}
+    First, the server finds the shared secret, which is the result of the key exchange that allows the client and server to agree on a number. The server multiplies the client's public key by the server's private key using the \texttt{curve25519()} algorithm. The 32-byte result is found to be:
+    \begin{align}
+        \texttt{df4a291baa1eb7cfa6934b29b474baad2697e29f1f920dcc77c8a0a088447624}
+    \end{align}
+
+
+
+
+    
 \end{enumerate}
+
+
+
+
+
+
+
+
+
+\section{Cipher Suites}
 
 TLS 1.3 defines five cipher suites (each is an AEAD plus a hash):
 \begin{enumerate}
@@ -348,17 +630,6 @@ TLS 1.3 defines five cipher suites (each is an AEAD plus a hash):
     \item \verb|TLS_AES_128_CCM_SHA256|: AES-128 in CCM mode and SHA-256.
     \item \verb|TLS_AES_128_CCM_8_SHA256|: CCM with the authentication tag truncated to 8 bytes (for constrained environments).
 \end{enumerate}
-
-
-
-% \begin{figure}[H]
-%     \includegraphics[scale=0.7]{../Files/Figures/tlsdiagram.png}
-% \end{figure}
-
-
-
-
-\section{Cipher Suites}
 
 A cipher suite (for TLS1.2) looks like
 \begin{center}
@@ -388,27 +659,16 @@ It contains only:
 \end{enumerate}
 Note what it does \emph{not} contain: key exchange (negotiated via \texttt{supported\_groups}, e.g.\ \verb|x25519| or hybrid \verb|X25519MLKEM768|) and authentication (via \texttt{signature\_algorithms}, e.g.\ ECDSA P-256 or RSA-PSS). TLS 1.3 keeps these choices independent.
 
-
-
-
-\chapter{Attacks}
-
-\section{Renegotiation Attack}
-
-A peer used to be able to renegotiate handshake parameters inside an existing
-connection. In 2009 Ray and Rescorla showed that an attacker can exploit this:
-data sent before the renegotiation cannot be distinguished from data sent
-after it, so the attacker can splice a prefix of their choosing in front of
-the victim's request (CVE-2009-3555).
-
-Mitigations:
+\section{Changes from TLS 1.2}
+Some of the changes made in TLS 1.3 were:
 \begin{enumerate}
-    \item disable renegotiation on the server (the default in modern stacks);
-    \item RFC 5746 \emph{secure renegotiation}: the \texttt{renegotiation\_info}
-          extension binds the new handshake to the previous one, so spliced
-          data is detected;
-    \item TLS 1.3 removed renegotiation entirely --- post-handshake
-          authentication is an explicit, separate mechanism.
+    \item Removed RC4, Triple-DES, CBC-mode
+    \item Removed MAC-then-encrypt
+    \item Removed MD5 and SHA-1
+    \item Removed RSA key transport
+    \item  Mandates AES-GCM (and optionally ChaCha20 + Poly1305)
+    \item All public-key exchanges use DH or ECDH
+    \item Elliptic curves include P-256, Curve25519, and P-384
 \end{enumerate}
 
 
@@ -452,6 +712,16 @@ TLS 1.3 is a redesign rather than an extension:
     \item \emph{Wire bytes}: 1.3 sends a bit more encrypted handshake data, but fewer flights overall.
 \end{enumerate}
 
+\begin{longtable}{|p{4.2cm}|p{5.0cm}|p{5.0cm}|}
+\hline
+& \textbf{TLS 1.2} & \textbf{TLS 1.3} \\ \hline
+Round trips (full handshake) & 2 & 1 \\ \hline
+Server CPU per handshake & RSA private-key operation \emph{or} DH + signature & one signature (none on resumption) \\ \hline
+Symmetric record work & CBC + HMAC, or AEAD & AEAD only \\ \hline
+Per-connection state & renegotiation and compression state & simplified state machine \\ \hline
+Wire bytes & smaller handshake, heavier records & larger handshake, lighter records \\ \hline
+\end{longtable}
+
 \section{Speed}
 
 The dominant gain is latency, not throughput: a full 1.3 handshake needs one round trip instead of two (halving the time to first byte on a fresh connection, which is visible on high-RTT links such as mobile networks), and resumption can cut it to zero with 0-RTT. Record encryption itself is comparable or faster, since only modern AEAD ciphers remain and they are the ones with hardware support. TLS 1.2 with ECDHE is not slow --- it is just one round trip slower and burdened with more legacy options.
@@ -463,5 +733,25 @@ The dominant gain is latency, not throughput: a full 1.3 handshake needs one rou
 
 
 
+
+\chapter{Attacks}
+
+\section{Renegotiation Attack}
+
+A peer used to be able to renegotiate handshake parameters inside an existing
+connection. In 2009 Ray and Rescorla showed that an attacker can exploit this:
+data sent before the renegotiation cannot be distinguished from data sent
+after it, so the attacker can splice a prefix of their choosing in front of
+the victim's request (CVE-2009-3555).
+
+Mitigations:
+\begin{enumerate}
+    \item disable renegotiation on the server (the default in modern stacks);
+    \item RFC 5746 \emph{secure renegotiation}: the \texttt{renegotiation\_info}
+          extension binds the new handshake to the previous one, so spliced
+          data is detected;
+    \item TLS 1.3 removed renegotiation entirely --- post-handshake
+          authentication is an explicit, separate mechanism.
+\end{enumerate}
 
 \end{document}

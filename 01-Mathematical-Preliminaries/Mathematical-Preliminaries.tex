@@ -1,7 +1,4 @@
-\documentclass[a4paper, 12pt]{book} % changed from scrbook
-% not using \documentclass[a4paper, twoside=semi]{scrreprt} anymore
-
-\usepackage{InfoSec}
+\documentclass[a4paper, 12pt]{InfoSecBook}
 \usepackage{algorithmic}
 
 
@@ -22,14 +19,7 @@
 % \include{glossary}
 
 
-\maketitle
-%--- we would like to hyperlink each item in contensts page
-% \let\hypercontentsline=\contentsline
-% \renewcommand{\contentsline}[4]{\hypertarget{toc.#4}{}\hypercontentsline{#1}{#2}{#3}{#4}}
-%--- We print ToC: Table of Contents
-
-
-\tableofcontents\label{toc}
+\bookfrontmatter
 %--- We print the list of figures, this might go at the end.
 
 
@@ -260,40 +250,22 @@ Applications in practical cryptography: the Euclidean algorithm computes $\gcd$ 
 
 
 \begin{algorithm}[H]
-\caption{Sieve of Eratosthenes}
-\label{alg:sieve}
-\begin{algorithmic}[1]
-
-\REQUIRE Integer $n \geq 0$
-\ENSURE List of all prime numbers less than or equal to $n$
-
-\IF{$n < 2$}
-    \RETURN empty list $\varnothing$
-\ENDIF
-
-\STATE Initialize an array $\texttt{isPrime}[0\ldots n]$ to \TRUE
-\STATE $\texttt{isPrime}[0] \gets \FALSE$
-\STATE $\texttt{isPrime}[1] \gets \FALSE$
-
-\FOR{$p \gets 2$ \TO $\lfloor\sqrt{n}\rfloor$}
-    \IF{$\texttt{isPrime}[p] = \TRUE$}
-        \FOR{$i \gets p^2$ \TO $n$ \textbf{step} $p$}
-            \STATE $\texttt{isPrime}[i] \gets \FALSE$
-        \ENDFOR
-    \ENDIF
-\ENDFOR
-
-\STATE $\texttt{primes} \gets$ empty list $\varnothing$
-
-\FOR{$i \gets 2$ \TO $n$}
-    \IF{$\texttt{isPrime}[i] = \TRUE$}
-        \STATE Append $i$ to $\texttt{primes}$
-    \ENDIF
-\ENDFOR
-
-\RETURN $\texttt{primes}$
-
-\end{algorithmic}
+    \caption{Sieve of Eratosthenes}
+    \label{alg:sieve}
+    \KwIn{An integer $n \geq 0$}
+    \KwOut{All primes less than or equal to $n$}
+    \If{$n < 2$}{
+        \KwRet{empty list $\varnothing$}\;
+    }
+    $\texttt{isPrime}[0\ldots n] \gets \mathrm{true}$; $\texttt{isPrime}[0] \gets \mathrm{false}$; $\texttt{isPrime}[1] \gets \mathrm{false}$\;
+    \For{$p \gets 2$ \KwTo $\lfloor\sqrt{n}\rfloor$}{
+        \If{$\texttt{isPrime}[p]$}{
+            \For{$i \gets p^2$ \KwTo $n$ \textbf{step} $p$}{
+                $\texttt{isPrime}[i] \gets \mathrm{false}$\;
+            }
+        }
+    }
+    \KwRet{$\{ i \in [2, n] : \texttt{isPrime}[i] \}$}\;
 \end{algorithm}
 
 
@@ -709,34 +681,32 @@ The Solovay-Strassen test is a probabilistic compositeness testing algorithm tha
 If the Miller-Rabin algorithm outputs that a number is composite, this result must
 be correct. However, there are bases $a$ such that a composite number $n$ is incorrectly identified as a prime in a run of the Miller-Rabin test.
 
-\begin{algorithm}
-\caption{Miller-Rabin Algorithm with $k$ runs}
-\textbf{Input:} $n \in \mathbb{N}, k \in \mathbb{N}$ \\
-\textbf{Output:} '$n$ is probably prime' or '$n$ is composite'
-\begin{algorithmic}[1]
-\STATE Write $n - 1 = 2^\ell m$ with $m$ odd
-\FOR{$i = 1$ \TO $k$}
-    \STATE $a \leftarrow^{\$} \{1, 2, \dots, n - 1\}$ \COMMENT{choose a uniform random base $a$.}
-    \IF{$\gcd(a, n) \neq 1$}
-        \STATE \textbf{return} '$n$ is composite'
-    \ENDIF
-    \STATE $y \equiv a^m \bmod n$
-    \IF{$y \equiv 1$ \textbf{or} $y \equiv -1$}
-        \STATE \textbf{do next} \COMMENT{$n$ could be a prime, test another base $a$.}
-    \ENDIF
-    \FOR{$r = 1$ \TO $\ell - 1$}
-        \STATE $y = y^2 \bmod n$
-        \IF{$y \equiv 1$}
-            \STATE \textbf{return} '$n$ is composite' \COMMENT{$n$ cannot be a prime, stop.}
-        \ENDIF
-        \IF{$y \equiv -1$}
-            \STATE \textbf{do next} \COMMENT{$n$ could be a prime, test another base $a$.}
-        \ENDIF
-    \ENDFOR
-    \STATE \textbf{return} '$n$ is composite' \COMMENT{$n$ cannot be a prime, stop.}
-\ENDFOR
-\STATE \textbf{return} '$n$ is probably prime'
-\end{algorithmic}
+\begin{algorithm}[H]
+    \caption{Miller--Rabin with $k$ runs}
+    \KwIn{$n \in \mathbb{N}$, $k \in \mathbb{N}$}
+    \KwOut{``$n$ is probably prime'' or ``$n$ is composite''}
+    write $n - 1 = 2^{\ell} m$ with $m$ odd\;
+    \For{$i \gets 1$ \KwTo $k$}{
+        $a \gets^{\$} \{1, 2, \ldots, n-1\}$ \tcp*{a uniform random base}
+        \If{$\gcd(a, n) \neq 1$}{
+            \KwRet{``$n$ is composite''}\;
+        }
+        $y \gets a^{m} \bmod n$\;
+        \If{$y \equiv 1$ \textbf{or} $y \equiv -1$}{
+            \textbf{continue} with the next base\;
+        }
+        \For{$r \gets 1$ \KwTo $\ell - 1$}{
+            $y \gets y^2 \bmod n$\;
+            \If{$y \equiv 1$}{
+                \KwRet{``$n$ is composite''}\;
+            }
+            \If{$y \equiv -1$}{
+                \textbf{continue} with the next base\;
+            }
+        }
+        \KwRet{``$n$ is composite''}\;
+    }
+    \KwRet{``$n$ is probably prime''}\;
 \end{algorithm}
 
 \begin{theorem}
@@ -1708,9 +1678,9 @@ deep result:
     The ECDLP is believed to be harder than the classical DLP in $\mathbb{F}_p$ for similarly sized parameters. This is because generic algorithms (such as Pollard's rho method) that run in $O(\sqrt{n})$ are the best known attacks on the ECDLP, whereas the index calculus method---much faster---applies to the DLP in $\mathbb{F}_p$. As a result, elliptic curve cryptography can achieve comparable security with considerably smaller key sizes: 256 bits (ECC) vs.\ 3072 bits (RSA/classical DL).
 \end{remark}
 
-\section{Cryptographic applications}
 
-\subsection{ECDH key exchange}
+
+\section{ECDH key exchange}
 
 The \emph{Elliptic Curve Diffie--Hellman} (ECDH) key exchange is the elliptic-curve analogue of the classical Diffie--Hellman protocol from Chapter~\ref{ch:groups}:
 
@@ -1737,7 +1707,7 @@ The shared secret $K = abP$ is then used to derive a symmetric key for encryptio
     and Bob computes $K = b Q_A = 7(28, 51) = (25, 27)$, so both arrive at the same shared point $(25, 27)$ whose $x$-coordinate $25$ is used to derive a key. Crucially, an eavesdropper sees only $P = (2,22)$, $Q_A = (28,51)$, and $Q_B = (3,23)$; recovering $a = 4$ thus requires solving the ECDLP.
 \end{example}
 
-\subsection{ECDSA signatures}
+\section{ECDSA signatures}
 
 The \emph{Elliptic Curve Digital Signature Algorithm} (ECDSA) is the elliptic-curve
 variant of DSA. At its core, ECDSA signing and verification work as follows:
@@ -2577,7 +2547,7 @@ PRNGs can be categorized based on their internal mechanisms:
 \section{CSPRNGs}
 
 \begin{definition}
-    A \emph{cryptographically secure PRNG}\index{Cryptographically Secure PRNG (CSPRNG)} is a PRNG whose output is computationally indistinguishable from uniform to a polynomial-time adversary who has seen earlier outputs (next-bit unpredictability), and which ideally resists state compromise (backtracking resistance and forward secrecy). It requires a secret, high-entropy seed.
+    A \emph{cryptographically secure PRNG}\index{CSPRNG} is a PRNG whose output is computationally indistinguishable from uniform to a polynomial-time adversary who has seen earlier outputs (next-bit unpredictability), and which ideally resists state compromise (backtracking resistance and forward secrecy). It requires a secret, high-entropy seed.
 \end{definition}
 
 \begin{example}
@@ -2601,6 +2571,8 @@ PRNGs can be categorized based on their internal mechanisms:
 
 Hash functions form an important cryptographic primitive. They take a message of arbitrary length as input and output a short digest, which should uniquely identify the input data. Cryptographic hash functions such as SHA-1 or MD5 are widely used in cryptography. In digital signature schemes, messages are first hashed and the hash value $h(m)$ is signed in place of the message $m$. Hash values are used to check the integrity of public keys. Pseudorandom bit strings are generated by hash functions. When used with a secret key, cryptographic hash functions become message authentication codes (MACs), the preferred tool in protocols like SSL and IPSec to check the integrity of a message and to authenticate the sender.
 
+\section{Definition}
+
 \begin{definition}
     A \emph{hash function} is a function that takes as input an arbitrarily long string of bits (called a \emph{message} $m$) and outputs a bit string of a fixed length $\ell$. Mathematically, a hash function is a function
     \begin{align}
@@ -2610,7 +2582,27 @@ Hash functions form an important cryptographic primitive. They take a message of
     The length $\ell$ of the output is typically between 128 and 512 bits. 
 \end{definition}
 
-While formally a hash function maps arbitrary long messages, practical hash functions most often have a limit on the length of the input. However, these limits are so high (usually $2^{64}$ or more) that this is never a problem in practice.
+While formally a hash function maps arbitrarily long messages, practical hash functions most often have a limit on the length of the input. However, these limits are so high (usually $2^{64}$ or more) that this is never a problem in practice.
+
+\begin{example}
+    (\emph{Toy hash}) A toy hash function is defined as 
+    \begin{align}
+        h(m) = (\text{sum of the bytes of} m) \bmod 256
+    \end{align}
+    For example, for \texttt{"hello"} the bytes\footnote{With respect to a fixed byte encoding --- UTF-8 here; for \texttt{"hello"} it coincides with ASCII, and any fixed encoding would do.} $104, 101, 108, 108, 111$ sum to $532 \equiv 20 \pmod{256}$, so $h(\texttt{"hello"}) = 20$. It maps anything to 8 bits --- and is trivially broken: swapping two bytes leaves the digest unchanged.
+\end{example}
+
+\begin{example}
+    (\emph{Another toy}) $h(x) = x \bmod 97$ on integers: $h(194) = 0 = h(97)$, a collision found by inspection.
+\end{example}
+
+\begin{example}
+    (\emph{Practical}) \texttt{shasum -a 256 file} hashes a file of any size to 64 hex digits; changing one byte changes about half the digest bits (avalanche), which is why digests detect modified downloads.
+\end{example}
+
+\begin{example}
+    (\emph{Practical}) Git addresses every object by the hash of its content: a commit id \emph{is} the digest. Tampering with history changes every subsequent id --- content addressing built on a hash function.
+\end{example}
 
 \section{Security properties}
 
@@ -2631,6 +2623,34 @@ While formally a hash function maps arbitrary long messages, practical hash func
     The converse implications do not hold in general. A collision-resistant hash function is also second-pre-image resistant (for the natural distribution on messages) and pre-image resistant.
 \end{remark}
 
+
+\begin{example}
+    (\emph{Toy, collision}) $h(x) = (x \bmod 7,\ x \bmod 11)$ on integers: $x = 5$ and $x' = 82$ both give $(5, 5)$. Systematically $x$ and $x + 77$ always collide --- by the Chinese remainder theorem the digest is equivalent to $x \bmod 77$. Without that insight, birthday search finds one in about $\sqrt{77} \approx 9$ tries.
+\end{example}
+
+\begin{example}
+    (\emph{Toy, second pre-image}) For $h(x) = x \bmod 100$ and $x = 42$, the value $x' = 142$ is an immediate second pre-image. A toy hash on a small range cannot resist: the domain is larger than the range.
+\end{example}
+
+\begin{example}
+    (\emph{Toy, pre-image}) For $h(x) = x^2 \bmod 101$ and target $y = 4$: $x = 2$ works and so does $x = 99 \equiv -2$, found by trying all 101 values instantly.
+\end{example}
+
+
+\begin{example}
+    (\emph{Practical, collision}) For SHA-256 the birthday bound is $2^{128}$ evaluations --- infeasible. For MD5 (128 bits) it is $2^{64}$, which was reached in 2004; two different files with the same MD5 are a published reality.
+\end{example}
+
+\begin{example}
+    (\emph{Practical, second pre-image}) Given a signed release with digest $h(r)$, finding another release $r' \neq r$ with the same SHA-256 needs about $2^{256}$ work --- exactly what protects signatures over documents.
+\end{example}
+
+\begin{example}
+    (\emph{Practical, pre-image}) Finding \emph{any} password matching a stolen SHA-256 digest costs $2^{256}$ per target --- so attackers search dictionaries of likely passwords instead. That is why fast unsalted hashes are bad for passwords and slow salted KDFs are used.
+\end{example}
+
+
+
 \begin{remark}
     By the \emph{pigeonhole principle}, no hash function $h: \{0,1\}^* \to \{0,1\}^\ell$ can be injective: collisions must exist for $\ell < \infty$. However, collision resistance requires that it is computationally infeasible to \emph{find} a collision, not that collisions do not exist. For a $\ell$-bit hash, the best generic attack requires $O(2^{\ell/2})$ evaluations (see the birthday attack below).
 \end{remark}
@@ -2650,7 +2670,7 @@ While formally a hash function maps arbitrary long messages, practical hash func
     \begin{align}
         p(k) = \prod_{i=1}^{k-1} \left(1 - \frac{i}{N}\right) \approx \exp\left(-\frac{k^2}{2N}\right)
     \end{align}
-    This falls below $\frac{1}{2}$ when $k \approx \sqrt{2\ln 2 \cdot N} \approx 1.177\sqrt{N}$, confirming that $O(2^{\ell/2})$ evaluations suffice.
+    This falls below $\dfrac{1}{2}$ when $k \approx \sqrt{2\ln 2 \cdot N} \approx 1.177\sqrt{N}$, confirming that $O(2^{\ell/2})$ evaluations suffice.
 \end{proof}
 
 \begin{remark}
@@ -2673,25 +2693,50 @@ While formally a hash function maps arbitrary long messages, practical hash func
     (\emph{Second pre-image vs.\ pre-image costs}) Given a target digest $y$ of an $\ell$-bit hash, a brute-force pre-image search needs about $2^\ell$ evaluations, while a second-pre-image attack on a specific message $x$ also needs about $2^\ell$. But collision finding only needs $2^{\ell/2}$. For $\ell = 128$, these are roughly $2^{128}$ vs.\ $2^{64}$ operations---a difference of $2^{64}$, explaining why collision resistance is the hardest property to maintain and the first to break (as with MD5 and SHA-1).
 \end{example}
 
-\section{Construction of hash functions}
 
-\subsection{Merkle--Damg\aa rd construction}
+\section{Merkle--Damg\aa rd construction}
+
+The construction is the standard way to build an arbitrary-length hash from a fixed-length compression function (\emph{domain extension}): MD5, SHA-1, and SHA-2 all use it. Its structural weakness is the \emph{length-extension attack}: from $h(m)$ and the length of $m$, anyone can compute $h(m \,\|\, \mathrm{pad} \,\|\, m')$ without knowing $m$, because the final state is the entire output and the padding is deterministic. That is why HMAC wraps the hash twice, why $\mathrm{SHA256}(\mathrm{secret} \,\|\, \mathrm{msg})$ is a broken MAC, and why SHA-3's sponge was attractive.
 
 \begin{definition}
     The \emph{Merkle--Damg\aa rd construction}\index{Merkle--Damg\aa rd construction} transforms a fixed-length compression function
     \begin{align}
         f: \{0,1\}^\ell \times \{0,1\}^b \longrightarrow \{0,1\}^\ell
     \end{align}
-    into a hash function $h$ that processes messages of arbitrary length. A message $m$ is padded to a multiple of $b$ bits, then split into blocks $m_1, m_2, \ldots, m_t$. Starting from a fixed initialization vector $IV$,
+    into a hash function $h$ that processes messages of arbitrary length. A message $m$ is padded to a multiple of $b$ bits, then split into blocks $m_1, m_2, \ldots, m_t$. Starting from a fixed initialization vector $\mathbf{v}_0$,
     \begin{align}
-        H_0 &= IV, \quad H_i = f(H_{i-1}, m_i) \quad \text{for } i = 1, \ldots, t.
+        H_0 &= \mathbf{v}_0, \\ 
+        H_i &= f(H_{i-1}, m_i) 
     \end{align}
+    for $i = 1, \ldots, t$.
     The final output is $h(m) = H_t$.
 \end{definition}
 
+\begin{example}
+    (\emph{Toy MD}) $f(h, m) = (h + m) \bmod 16$ with $\mathbf{v}_0 = 0$: message blocks $3, 5, 9$ give $H_1 = 3$, $H_2 = 8$, $H_3 = 1$, so $h(m) = 1$.
+\end{example}
+
+\begin{example}
+    (\emph{Toy MD with XOR}) $f(h, m) = h \oplus m$ from $\mathbf{v}_0 = 1010_2$: blocks $0011_2$ and $0101_2$ give $1001_2$, then $1100_2$.
+\end{example}
+
+\begin{example}
+    (\emph{Toy length extension}) With the XOR toy, $h(m) = \mathbf{v}_0 \oplus m_1 \oplus m_2$. An attacker who knows only $h(m) = 1100_2$ and the block count appends a block $m_3 = 0110_2$ and computes $1100_2 \oplus 0110_2 = 1010_2 = h(m \,\|\, \mathrm{pad} \,\|\, m_3)$ --- without ever seeing $m$.
+\end{example}
+
+\begin{example}
+    (\emph{Practical}) SHA-256 is MD with a Davies--Meyer compression function; its length-extension property is why \texttt{sha256(key || message)} must never be used as a MAC --- HMAC exists for exactly this reason.
+\end{example}
+
+
+
+\begin{example}
+    \emph{MD5}\index{MD5} (Ron Rivest, 1991) is a widely used hash function based on the Merkle--Damg\aa rd construction. It produces a 128-bit digest and operates on 512-bit message blocks. Despite its popularity, MD5 is no longer considered secure due to vulnerabilities to collision attacks.
+\end{example}
+
 MD5, SHA-1, and SHA-2 (SHA-224, SHA-256, SHA-384, SHA-512) all use the Merkle--Damg\aa rd construction with different compression functions and output lengths. The security of the Merkle--Damg\aa rd construction reduces to the security of the compression function: if $f$ is collision resistant, so is $h$.
 
-\subsection{Sponge construction}
+\section{Sponge construction}
 
 \begin{definition}
     The \emph{sponge construction}\index{sponge construction} is an alternative design paradigm used in SHA-3. A sponge function operates on a state of $b = r + c$ bits, where $r$ is the \emph{bitrate} and $c$ is the \emph{capacity}. It proceeds in two phases:
@@ -2702,17 +2747,97 @@ MD5, SHA-1, and SHA-2 (SHA-224, SHA-256, SHA-384, SHA-512) all use the Merkle--D
     The security of the sponge construction against collision attacks, pre-image attacks, and distinguishability attacks depends on the capacity $c$: generic attacks require approximately $O(2^{c/2})$ operations.
 \end{definition}
 
-\section{SHA-2 and SHA-3}
-
 \begin{example}
-    \emph{SHA-2}\index{SHA-2} (NIST, 2001) is a family of hash functions based on the Merkle--Damg\aa rd construction. The most common variant, \texttt{SHA-256}, produces a 256-bit digest. Its compression function operates on 512-bit message blocks using a 256-bit internal state, with 64 rounds of bitwise operations, modular additions, and Boolean functions. SHA-256 is widely used in TLS, Bitcoin (for proof-of-work), and digital signatures.
+    (\emph{Toy sponge}) $b = 8$, $r = 4$, $c = 4$, $f(x) = \mathrm{rotl}_2(x) \oplus \texttt{0x05}$. From state $0$, absorbing $1010_2$ gives $101101_2$; absorbing $0110_2$ next gives $10101001_2$. Squeezing the low nibble yields $1001_2$; the capacity is $1010_2$.
 \end{example}
 
 \begin{example}
-    \emph{SHA-3}\index{SHA-3} (NIST, 2015) is based on Keccak, a sponge construction. The standard specifies variants with capacities of 224, 256, 384, and 512 bits. The internal state of SHA-3 is a $5 \times 5$ array of 64-bit words (1600 bits total). Each round of the Keccak permutation applies five operations: $\theta$ (mixing of columns), $\rho$ (bitwise rotation of each lane), $\pi$ (permutation of lanes), $\chi$ (non-linear mixing of rows), and $\iota$ (addition of a round constant). SHA-3's sponge construction provides a natural defense against length-extension attacks that affect MD5 and SHA-1.
+    (\emph{Toy capacity and collisions}) With $c = 4$ the generic collision cost is $2^{c/2} = 4$ evaluations --- a collision appears almost at once, exactly as the bound predicts. The capacity buys security; the rate only buys speed.
 \end{example}
 
-\section{HMAC: Hash-based message authentication}
+\begin{example}
+    (\emph{The sponge step by step}) The state is $r \,\|\, c$: XOR the message block into $r$, apply $f$ to the whole state; repeat. To squeeze, read $r$ and apply $f$ again. Message bits never touch $c$ directly --- that is why the capacity can hide the state.
+\end{example}
+
+\begin{example}
+    (\emph{Practical: SHA3-256}) $r = 1088$ bits and $c = 512$: collision security about $2^{256}$ (birthday on the capacity), preimage about $2^{256}$ (limited by the 256-bit output).
+\end{example}
+
+\begin{example}
+    (\emph{Practical: SHAKE}) \texttt{SHAKE128} and \texttt{SHAKE256} are the extendable-output versions of the same sponge: squeeze as many bits as needed --- used in KDFs and inside ML-KEM's hashing.
+\end{example}
+
+\begin{example}
+    (\emph{Practical: Keccak-f}) The 1600-bit permutation runs 24 rounds of $\theta$ (column mixing), $\rho$ (lane rotations), $\pi$ (lane permutation), $\chi$ (nonlinear row mixing), and $\iota$ (round constant) --- all bit operations, no arithmetic S-boxes, hence easy to accelerate in hardware.
+\end{example}
+
+\section{SHA}
+
+SHA-2\index{SHA-2} (NIST, 2001) is a family of hash functions based on the Merkle--Damg\aa rd construction. The most common variant, \texttt{SHA-256}, produces a 256-bit digest. Its compression function operates on 512-bit message blocks using a 256-bit internal state, with 64 rounds of bitwise operations, modular additions, and Boolean functions. SHA-256 is widely used in TLS, Bitcoin (for proof-of-work), and digital signatures.
+
+\begin{definition}
+    \emph{SHA-256} is the Merkle--Damg\aa rd hash with a 256-bit state, 512-bit blocks, and the Davies--Meyer compression function
+    \begin{align}
+        f(H, m) = H + E_m(H) \pmod{2^{256}},
+    \end{align}
+    where $E$ is a 64-round block cipher keyed by the message block and $+$ is wordwise addition modulo $2^{32}$. The family also contains SHA-224, SHA-384, and SHA-512 (different word sizes and truncations).
+\end{definition}
+
+
+
+\begin{example}
+    (\emph{Toy padding}) MD padding appends a $1$ bit, then zeros, then the 64-bit length: the 24-bit message \texttt{abc} becomes one 512-bit block ending in $\ldots 00011000$.
+\end{example}
+
+\begin{example}
+    (\emph{Toy compression}) A 4-bit analogue $f(H, m) = (H + m + \mathrm{rotl}_1(H)) \bmod 16$ with $H = 5$, $m = 3$ gives $5 + 3 + 10 \equiv 2 \pmod{16}$, since $\mathrm{rotl}_1(0101_2) = 1010_2$.
+\end{example}
+
+\begin{example}
+    (\emph{Practical test vector}) (FIPS 180-4):
+    \begin{center}
+    $\texttt{SHA-256("abc")} =$ \\
+    \texttt{ba7816bf8f01cfea414140de5dae2223} \\
+    \texttt{b00361a396177a9cb410ff61f20015ad}
+    \end{center}
+    Every implementation must reproduce it exactly.
+\end{example}
+
+
+\emph{SHA-3}\index{SHA-3} (NIST, 2015) is based on Keccak, a sponge construction. The standard specifies variants with capacities of 224, 256, 384, and 512 bits. The internal state of SHA-3 is a $5 \times 5$ array of 64-bit words (1600 bits total). Each round of the Keccak permutation applies five operations: $\theta$ (mixing of columns), $\rho$ (bitwise rotation of each lane), $\pi$ (permutation of lanes), $\chi$ (non-linear mixing of rows), and $\iota$ (addition of a round constant). SHA-3's sponge construction provides a natural defense against length-extension attacks that affect MD5 and SHA-1.
+
+\begin{definition}
+    \emph{SHA3-256} is the sponge with the Keccak-$f[1600]$ permutation, rate $r = 1088$, capacity $c = 512$ and domain padding \texttt{0x06}: absorb the message (XOR into $r$, permute), then squeeze 256 output bits. \emph{SHAKE128} and \emph{SHAKE256} are the same sponge with unlimited output.
+\end{definition}
+
+
+
+\begin{example}
+    (\emph{Toy sponge}) With the sponge of the previous chapter ($r = 4$, $c = 4$), the message $1010\,\|\,0110$ produces the state $10101001_2$; squeezing the low nibble gives $1001_2$.
+\end{example}
+
+\begin{example}
+    (\emph{Toy collision bound}) With capacity $c = 4$, collisions appear after about $2^{2} = 4$ evaluations --- the capacity, not the rate, sets the security.
+\end{example}
+
+\begin{example}
+    (\emph{Practical})
+    \begin{center}
+    $\texttt{SHA3-256("")} =$ \\
+    \texttt{a7ffc6f8bf1ed76651c14756a061d662f580ff4de43b49fa82d80a4b80f8434a} \\[2pt]
+    $\texttt{SHA3-256("abc")} =$ \\
+    \texttt{3a985da74fe225b2045c172d6bd390bd855f086e3e9d525b46bfe24511431532}.
+    \end{center}
+\end{example}
+
+\section{HMAC}
+
+Before the definition: HMAC uses two fixed one-block constants, the
+\emph{inner pad} $\mathrm{ipad} = \texttt{0x36}$ and the \emph{outer pad}
+$\mathrm{opad} = \texttt{0x5c}$, each repeated to fill one hash block
+(64 bytes for SHA-256). XORing the key with them turns one key into two
+effectively independent keys, which is what lets the inner and outer hashes
+behave independently.
 
 \begin{definition}
     A \emph{Hash-based Message Authentication Code}\index{HMAC} (HMAC) is a keyed hash function that provides message authentication. Given a cryptographic hash function $h$ and a secret key $K$ of at least $\ell$ bits, HMAC is defined as
@@ -2722,9 +2847,47 @@ MD5, SHA-1, and SHA-2 (SHA-224, SHA-256, SHA-384, SHA-512) all use the Merkle--D
     where $\mathrm{ipad} = \texttt{0x36}$ repeated and $\mathrm{opad} = \texttt{0x5C}$ repeated, each block matching the hash function's internal block size.
 \end{definition}
 
+
+\begin{example}
+    (\emph{Toy HMAC}) Take the 4-bit toy hash 
+    \begin{align}
+        h(x_1 \ldots x_t) = \sum_{i=1}^t x_i \bmod 16,    
+    \end{align}
+    block size $4$, key $K = 1001_2$, message $0011\,0101$. The inner hash of $(K \oplus 0110)\,\|\,m = 1111\,0011\,0101$ is $7 = 0111_2$; the outer hash of $(K \oplus 1010)\,\|\,0111 = 0011\,0111$ is $1010_2$. The tag is $1010_2$.
+\end{example}
+
+\begin{example}
+    (\emph{Practical: RFC 4231 test case})
+    \begin{center}
+    $\mathrm{HMAC\text{-}SHA256}(\texttt{"Jefe"}, \texttt{"what do ya want for nothing?"}) =$ \\
+    \texttt{5bdcc146bf60754e6a042426089575c7} \\
+    \texttt{5a003f089d2739839dec58b964ec3843}.
+    \end{center}
+\end{example}
+
+\begin{example}
+    (\emph{Practical})
+    \begin{center}
+    $\mathrm{HMAC\text{-}SHA256}(\texttt{"shared secret"}, \texttt{"attack at dawn"}) =$ \\
+    \texttt{26d2f343c9229ae9baaa08a759e1f511f} \\
+    \texttt{0c59501f9f09845a8d843fc6a951346}
+    \end{center}
+    --- the same value the Cryptosystems book uses, so both books agree.
+\end{example}
+
 \begin{proposition}
     HMAC is secure (in the sense of a pseudorandom function) as long as the underlying hash function $h$ is a secure compression function with respect to domain extension. In particular, HMAC-SHA-256 provides 128-bit security against existential forgery under key recovery.
 \end{proposition}
+
+\begin{proof}
+    Sketch (Bellare--Canetti--Krawczyk, 1996). Assume the compression function of $h$ is a PRF when keyed through the initialization vector $\mathbf{v}_0$.
+    \begin{enumerate}
+        \item The inner hash, with $(K^{+} \oplus \mathrm{ipad})$ as IV, is a PRF from the message to the intermediate value: an adversary distinguishing it would either distinguish the compression function or produce a collision in $h$.
+        \item The outer hash applies the compression function with $(K^{+} \oplus \mathrm{opad})$ to that intermediate value. Since the inner value is pseudorandom and fits in one block, the result is again a PRF.
+    \end{enumerate}
+    The overall advantage is bounded by about $2 \cdot \mathrm{Adv}^{\mathrm{PRF}}$ plus a birthday term $q^2/2^{\ell}$. The proof needs the key to be hashed first when it exceeds one block --- the detail that makes HMAC robust for any hash.
+\end{proof}
+
 
 \begin{remark}
     HMAC is the basis of the \emph{keyed-Hash Message Authentication Code} standardized in FIPS 198. It is used extensively in TLS, IPSec, SSH, and other secure protocols.
@@ -2737,6 +2900,18 @@ The Message Digest (version 5) algorithm (MD5) is a widely used hash function pr
 \begin{example}
     MD5 is considered \emph{completely broken}\index{MD5!broken} for collision resistance: Wang et al.\ (2004) found collisions in seconds on a standard PC. MD5 collision exploits (e.g., the Flame malware, 2012) demonstrate that MD5 must not be used for security-critical applications. However, MD5 is still used for non-security purposes such as checksums for data integrity.
 \end{example}
+
+
+\section{Uses}
+
+A hash compresses an arbitrary message into a short fingerprint that is cheap to compute, impossible (computationally) to invert or collide, and reveals nothing about the input. That single primitive is reused everywhere in practical cryptography --- the list below collects the main cases.
+
+\begin{enumerate}
+    \item Digital signature.
+    \item File integrity verification (TripWire).
+    \item Password hashing.
+    \item Rootkit detection.
+\end{enumerate}
 
 \notebook{08-hashing.ipynb}
 \notebook{09-hash-functions.ipynb}
@@ -2832,7 +3007,7 @@ that is, the Hamming distance between $\mathbf{x}$ and $0$. The following proper
     \end{align}
     Hence the minimum distance is $d = 3$, so the code corrects $\lfloor(3-1)/2\rfloor = 1$ error and detects up to $2$. If the codeword $11100$ is transmitted and a single error flips a bit, e.g.\ the received word is $10100$, then nearest-neighbour decoding sees
     \begin{align}
-        d(10100, 11100) &= 1, \quad d(10100, 00000) = 2, \quad d(10100, 00111) = 4, \quad d(10100, 11011) = 4,
+        d(10100, 11100) &= 1, \quad d(10100, 00000) = 2, \\ d(10100, 00111) &= 4, \quad d(10100, 11011) = 4,
     \end{align}
     and correctly decodes to $11100$. Because the sphere of radius $1$ around each codeword contains only that codeword within distance $1$, the single error is uniquely recoverable.
 \end{example}
@@ -3005,18 +3180,160 @@ Asymptotic notation describes how the resource requirements (typically time or s
     Computed by repeated squaring requiring $n$ squarings and at most $n$ multiplications, for a total of $O(n)$ group operations.
 \end{proposition}
 
+
+\begin{example}
+    Compute $3^{13} \bmod 7$. Since $13 = 1101_2 = 8 + 4 + 1$:
+    \begin{align}
+        3^1 = 3, \quad 3^2 = 2, \quad 3^4 = 4, \quad 3^8 = 2,
+    \end{align}
+    all modulo $7$, so $3^{13} = 3^8 \cdot 3^4 \cdot 3^1 \equiv 2 \cdot 4 \cdot 3 = 24 \equiv 3 \pmod 7$.
+\end{example}
+
+\begin{example}
+    Why this matters: computing $g^x$ by multiplying $g$ exactly $x$ times needs $x - 1$ operations --- for a 2048-bit exponent roughly $2^{2048}$, which is impossible. Square-and-multiply needs at most $2n$ multiplications, a few thousand: the difference between infeasible and instant. This is what makes RSA and Diffie--Hellman practical at all.
+\end{example}
+
 \section{Complexity classes}
 
 \begin{definition}
-    \begin{enumerate}
-        \item $\texttt{P}$\index{P} is the class of decision problems solvable in polynomial time by a deterministic algorithm.
-        \item $\texttt{NP}$\index{NP} (Nondeterministic Polynomial) is the class of decision problems for which a solution can be \emph{verified} in polynomial time, given a certificate.
-        \item $\texttt{coNP}$ is the class of decision problems whose complements are in $\textbf{NP}$.
-        \item $\texttt{BPP}$ (Bounded-error Probabilistic Polynomial) is the class of decision problems solvable by a probabilistic polynomial-time algorithm with error probability at most $\tfrac{1}{3}$.
-        \item $\texttt{ZPP}$ (Zero-error Probabilistic Polynomial) is the class solvable by a randomized algorithm that always gives the correct answer and runs in expected polynomial time.
-        \item $\texttt{PSPACE}$ is the class of decision problems solvable using polynomial space (regardless of time).
-    \end{enumerate}
+    $\texttt{P}$\index{P} is the class of decision problems solvable in polynomial time by a deterministic algorithm.
 \end{definition}
+
+\begin{example}
+    Deciding whether an integer is prime: PRIME $\in$ P (AKS, 2002).
+\end{example}
+
+\begin{example}
+    Arithmetic: computing $\gcd(a, b)$, multiplying integers, and $a^b \bmod m$ (square-and-multiply) are all polynomial time.
+\end{example}
+
+\begin{example}
+    Graph reachability and single-source shortest paths (Dijkstra) are in P: $O((V + E) \log V)$.
+\end{example}
+
+
+\begin{application}
+    P is the notion of ``efficiently computable''. In cryptography the legitimate operations --- key generation, encryption, decryption --- must lie in P, while security requires the adversary's task (recovering the key, inverting the cipher) to lie outside it. A cryptosystem whose honest algorithms were not in P would be unusable.
+\end{application}
+
+
+\begin{definition}
+    $\texttt{NP}$\index{NP} (Nondeterministic Polynomial) is the class of decision problems for which a solution can be \emph{verified} in polynomial time, given a certificate.
+\end{definition}
+
+
+
+\begin{example}
+    SAT: is a boolean formula satisfiable? A satisfying assignment is the certificate, checked in polynomial time (Cook--Levin: SAT is NP-complete).
+\end{example}
+
+\begin{example}
+    Graph 3-coloring: the certificate is a coloring, verified in linear time.
+\end{example}
+
+\begin{example}
+    Factoring (the decision version ``does $n$ have a divisor in $\{2, \ldots, k\}$?''): a divisor is a short certificate and divisibility is checked in polynomial time. It is not known to be in P --- the assumption behind RSA.
+\end{example}
+
+
+\begin{application}
+    NP captures ``hard to find, easy to check'' --- the shape of a cryptographic attack: given a ciphertext, finding the key is a search over a certificate (the key) that is verified quickly. It also houses the combinatorial problems that SAT solvers attack in practice.
+\end{application}
+
+
+\begin{definition}
+     $\texttt{coNP}$ is the class of decision problems whose complements are in $\texttt{NP}$.
+\end{definition}
+
+\begin{example}
+    TAUT: is a boolean formula true for every assignment? A counterexample certifies ``no''; TAUT is coNP-complete.
+\end{example}
+
+\begin{example}
+    Graph non-isomorphism: an isomorphism would certify ``no'', so deciding that two graphs are \emph{not} isomorphic is in coNP.
+\end{example}
+
+\begin{example}
+    The factoring decision problem lies in NP $\cap$ coNP: a factor certifies ``yes'', and the full factorization certifies ``no''.
+\end{example}
+
+
+\begin{application}
+    coNP formalizes certificates for \emph{negative} claims. Primality gives the standard illustration: a Pratt certificate proves $p$ is prime (NP), while a factor proves it is composite --- the complement. Cryptographic arguments often need to show that \emph{no} efficient attack exists, which lives on this side of the fence.
+\end{application}
+
+
+
+\begin{definition}
+    $\texttt{BPP}$ (Bounded-error Probabilistic Polynomial) is the class of decision problems solvable by a probabilistic polynomial-time algorithm with error probability at most $\tfrac{1}{3}$.
+\end{definition}
+
+
+
+\begin{example}
+    Miller--Rabin primality testing: it can wrongly call a composite prime, with probability at most $4^{-k}$ after $k$ rounds (one-sided error, in fact in coRP).
+\end{example}
+
+\begin{example}
+    Polynomial identity testing: given two arithmetic circuits, is $p - q \equiv 0$? Evaluating at a random point (Schwartz--Zippel) detects a difference with high probability.
+\end{example}
+
+\begin{example}
+    Monte Carlo integration and simulation, where the result is estimated with bounded error.
+\end{example}
+
+
+\begin{application}
+    BPP is the practical notion of feasible: RSA key generation actually runs a randomized primality test, and cryptographic security definitions are themselves randomized games. It is known that P $\subseteq$ ZPP $\subseteq$ RP $\subseteq$ BPP $\subseteq$ PSPACE; whether BPP = P is open (derandomization would settle it).
+\end{application}
+
+
+\begin{definition}
+    $\texttt{ZPP}$ (Zero-error Probabilistic Polynomial) is the class solvable by a randomized algorithm that always gives the correct answer and runs in expected polynomial time.
+\end{definition}
+
+
+\begin{example}
+    Randomized quicksort: it always sorts correctly; the randomness only affects the \emph{expected} running time --- the definition of a Las Vegas algorithm.
+\end{example}
+
+\begin{example}
+    Las Vegas primality testing: a composite is always exposed by a Miller--Rabin witness eventually, while a prime is never mislabelled.
+\end{example}
+
+\begin{example}
+    Randomized minimum-cut (Karger) with verification, or randomized treaps.
+\end{example}
+
+
+\begin{application}
+    Las Vegas algorithms produce output you can trust unconditionally, with randomness buying only speed --- exactly what a crypto library wants when generating keys (always a correct prime, sometimes a longer wait).
+\end{application}
+
+
+
+\begin{definition}
+$\texttt{PSPACE}$ is the class of decision problems solvable using polynomial space (regardless of time).
+\end{definition}
+
+
+\begin{example}
+    TQBF: quantified boolean formulas with alternating quantifiers --- PSPACE-complete.
+\end{example}
+
+\begin{example}
+    Generalized games: deciding the winner of chess or Go on an $n \times n$ board is PSPACE-complete (for suitable generalizations of the rules).
+\end{example}
+
+\begin{example}
+    Interactive proofs: IP = PSPACE --- anything provable with polynomially many rounds to a polynomial-time verifier.
+\end{example}
+
+
+\begin{application}
+    PSPACE bounds what interactive proofs, protocol analysis, and model checking can do: general protocol verification is PSPACE-hard, zero-knowledge proofs live inside IP = PSPACE, and BPP $\subseteq$ PSPACE.
+\end{application}
+
 
 \begin{theorem}
     The following inclusions are known:
@@ -3027,16 +3344,16 @@ Asymptotic notation describes how the resource requirements (typically time or s
 \end{theorem}
 
 \begin{definition}
-    A decision problem $L$ is said to be \emph{NP-complete}\index{NP-complete} if:
+    A decision problem $L$ is said to be $\texttt{NP-complete}$\index{NP-complete} if:
     \begin{enumerate}
         \item $L \in \texttt{NP}$, and
-        \item every problem in \texttt{NP} can be reduced to $L$ in polynomial time (i.e., $L$ is \emph{NP-hard}).
+        \item every problem in \texttt{NP} can be reduced to $L$ in polynomial time (i.e., $L$ is \texttt{NP-hard}).
     \end{enumerate}
-    If any NP-complete problem were shown to be in \texttt{P}, then $\texttt{P} = \texttt{NP}$ would follow.
+    If any $\texttt{NP-complete}$ problem were shown to be in \texttt{P}, then $\texttt{P} = \texttt{NP}$ would follow.
 \end{definition}
 
 \begin{theorem}
-    (\emph{Cook--Levin theorem}) The Boolean satisfiability problem (SAT) is NP-complete. Consequently, SAT, 3-SAT, the Hamiltonian cycle problem, the traveling salesman problem, and the subset sum problem are all NP-complete.
+    (\emph{Cook--Levin theorem}) The Boolean satisfiability problem (SAT) is $\texttt{NP-complete}$. Consequently, SAT, 3-SAT, the Hamiltonian cycle problem, the traveling salesman problem, and the subset sum problem are all $\texttt{NP-complete}$.
 \end{theorem}
 
 \begin{example}
@@ -3046,19 +3363,19 @@ Asymptotic notation describes how the resource requirements (typically time or s
 \section{Relevance to cryptography}
 
 \begin{remark}
-    Cryptography is built on the assumption that certain problems are hard---but they are typically \emph{not} NP-complete. In fact, problems used in cryptography (factoring, discrete logarithm, ECDLP) are believed to lie in the intersection $\texttt{NP} \cap \texttt{coNP}$ and are generally believed \emph{not} to be NP-complete.\footnote{If a problem in $\texttt{NP} \cap \texttt{coNP}$ were NP-complete, then $\texttt{NP} = \texttt{coNP}$, which is believed false.} This means that:
-    \begin{itemize}
+    Cryptography is built on the assumption that certain problems are hard---but they are typically \emph{not} $\texttt{NP-complete}$. In fact, problems used in cryptography (factoring, discrete logarithm, ECDLP) are believed to lie in the intersection $\texttt{NP} \cap \texttt{coNP}$ and are generally believed \emph{not} to be $\texttt{NP-complete}$.\footnote{If a problem in $\texttt{NP} \cap \texttt{coNP}$ were $\texttt{NP-complete}$, then $\texttt{NP} = \texttt{coNP}$, which is believed false.} This means that:
+    \begin{enumerate}
         \item These problems have efficient (randomized) algorithms on average instances, but not on the worst-case instances that are specifically engineered to be difficult.
         \item The hardness is \emph{average-case} hardness for a specific distribution of instances, not worst-case hardness.
         \item One-way functions (see below) exist if and only if certain average-case hardness assumptions hold.
-    \end{itemize}
+    \end{enumerate}
 \end{remark}
 
 \begin{definition}
     A function $f: \{0,1\}^* \longrightarrow \{0,1\}^*$ is called a \emph{one-way function}\index{one-way function} if:
     \begin{enumerate}
         \item $f$ is computable in polynomial time, and
-        \item for every probabilistic polynomial-time adversary $\mathcal{A}$, the probability that $\mathcal{A}(f(x))$ outputs some $x'$ with $f(x') = f(x)$ (when $x$ is chosen uniformly) is \emph{negligible}\index{negligible function}, i.e., smaller than $1/n^c$ for every constant $c$ and sufficiently large $n$.
+        \item for every probabilistic polynomial-time adversary $A$, the probability that $A(f(x))$ outputs some $x'$ with $f(x') = f(x)$ (when $x$ is chosen uniformly) is \emph{negligible}\index{negligible function}, i.e., smaller than $1/n^c$ for every constant $c$ and sufficiently large $n$.
     \end{enumerate}
 \end{definition}
 
@@ -3122,6 +3439,172 @@ Two asymmetries are worth remembering. First, symmetric primitives degrade grace
 Quantum computers change the picture asymmetrically again: Grover's algorithm turns $2^n$ key search into $2^{n/2}$ (so AES-256 keeps 128 bits), and the birthday bound becomes worse for collisions, while Shor's algorithm solves factoring and discrete logarithms in polynomial time --- breaking RSA, DH, and ECC outright. That is exactly the motivation for the post-quantum standards (ML-KEM, ML-DSA, SLH-DSA).
 
 
+\chapter{Lattice}
+
+
+\section{Lattice of finite rank}
+
+Intuitively, a lattice is a regular grid of points. These are all integer combinations of a set of independent vectors. It generalizes $\mathbb{Z}^n$ and is the geometry behind post-quantum cryptography.
+
+\begin{definition}
+    Let $\mathbf{v}_1, \ldots, \mathbf{v}_d$ be linearly independent vectors in $\mathbb{R}^n$. The \emph{lattice}\index{lattice} generated by them is
+    \begin{align}
+        L(\mathbf{v}_1, \ldots, \mathbf{v}_d) &\defn \Big\{ \sum_{i=1}^{d} z_i \mathbf{v}_i : z_i \in \mathbb{Z} \Big\}.
+    \end{align}
+    The vectors $\mathbf{v}_i$ form a \emph{basis}, $d$ is the \emph{rank}, and $n$ the ambient dimension. If $d = n$ the lattice is \emph{full rank}.
+\end{definition}
+
+\begin{example}
+    Consider $\mathbb{Z}^2 = L((1,0), (0,1))$ is the integer grid. The same lattice is generated by $(1,0)$ and $(1,1)$: bases are not unique.
+    \begin{center}
+    \begin{tikzpicture}[scale=0.6]
+        \foreach \x in {0,...,5} \foreach \y in {0,...,4}
+            \fill (\x,\y) circle (1.5pt);
+        \draw[->, thick, blue] (0,0) -- (1,0) node[below right] {$(1,0)$};
+        \draw[->, thick, blue] (0,0) -- (0,1) node[above left] {$(0,1)$};
+        \draw[->, thick, red] (0,0) -- (1,1) node[above right] {$(1,1)$};
+    \end{tikzpicture} \\
+    \small \emph{The integer grid with the basis $\{(1,0),(0,1)\}$ (blue) and the basis $\{(1,0),(1,1)\}$ (red second vector).}
+    \end{center}
+\end{example}
+
+\begin{example}
+    The hexagonal lattice generated by $(1, 0)$ and $(\dfrac12, \dfrac{\sqrt{3}}{2})$. The densest disk packing in the plane.
+    \begin{center}
+    \begin{tikzpicture}[scale=1.1]
+        \foreach \x in {0,...,4} \foreach \y in {0,...,3}
+            \fill (\x + 0.5*\y, {0.8660254*\y}) circle (1.5pt);
+        \draw[->, thick, blue] (0,0) -- (1,0) node[below right] {$(1,0)$};
+        \draw[->, thick, blue] (0,0) -- (0.5,0.8660254) node[above left] {$(\tfrac12, \tfrac{\sqrt3}{2})$};
+    \end{tikzpicture} \\
+    \small \emph{The triangular (hexagonal) lattice: the densest packing of equal disks in the plane.}
+    \end{center}
+\end{example}
+
+\begin{example}
+    The cubic lattice $\mathbb{Z}^3 = L((1,0,0), (0,1,0), (0,0,1))$.
+    \begin{center}
+    \begin{tikzpicture}[scale=1.0]
+        \foreach \x in {0,1,2} \foreach \y in {0,1,2} \foreach \z in {0,1}
+            \fill (\x + 0.5*\z, \y + 0.3*\z) circle (1.5pt);
+        \draw[->, thick, blue] (0,0) -- (1,0) node[below] {$(1,0,0)$};
+        \draw[->, thick, blue] (0,0) -- (0,1) node[left] {$(0,1,0)$};
+        \draw[->, thick, blue] (0,0) -- (0.5,0.3) node[right] {$(0,0,1)$};
+    \end{tikzpicture} \\
+    \small \emph{A 3-dimensional lattice: two layers of the grid, with the third basis vector drawn between them.}
+    \end{center}
+\end{example}
+
+\begin{example}
+Let $L_1$ be the 2-dimensional lattice with basis $B_1 = \{(2,0), (0,1)\}$. Let $L_2$ be the 2-dimensional lattice with basis $B_2 = \{(-2,-2), (4,3)\}$. Then $L_1 = L_2$: each basis is an integer combination of the other,
+\begin{align}
+    (-2,-2) &= -2(2,0) - 2(0,1), &
+    (4,3) &= 2(2,0) + 3(0,1), \\
+    (2,0) &= 3(-2,-2) + 2(4,3), &
+    (0,1) &= -2(-2,-2) - 1(4,3),
+\end{align}
+so the two generate the same set of integer combinations. (Both determinants have absolute value $2$ --- necessary, but the integer combination check is what proves equality.)
+\end{example}
+The above shows that some basis are nicer than the other. In general, a good basis is one whose vectors are relatively short and nearly orthogonal to each other.
+
+
+
+\section{Structured lattices}
+
+\begin{definition}
+    \emph{Structured} (algebraic or ideal) lattices are lattices with extra algebraic structure: they correspond to ideals or modules in a ring such as $\mathbb{Z}[x]/(f(x))$, so a rank-$n$ basis is described by a single polynomial and vector operations become polynomial multiplication modulo $f$. They save memory and speed up arithmetic, at the cost of the structure being exploitable by attacks.
+\end{definition}
+
+\begin{example}
+    NTRU lattices from the ring $\mathbb{Z}[x]/(x^n - 1)$, behind the NTRU encryption scheme.
+\end{example}
+
+\begin{example}
+    Module lattices in ML-KEM and ML-DSA: over $\mathbb{Z}[x]/(x^{256} + 1)$ with module rank 2 (ML-KEM) or 4--7 (ML-DSA).
+\end{example}
+
+
+
+\section{Unstructured lattices}
+
+\begin{definition}
+    \emph{Unstructured} lattices are arbitrary lattices given by an explicit basis matrix, with no algebraic relation between the coordinates. They are the general case, and the attacks on them use generic lattice reduction (LLL, BKZ) --- which is also how attacks on structured lattices usually proceed after the structure is "forgotten".
+\end{definition}
+
+\begin{example}
+    Any lattice generated by the rows of an integer matrix $B \in \mathbb{Z}^{d \times n}$.
+\end{example}
+
+\begin{example}
+    The $q$-ary lattice $\{ x \in \mathbb{Z}^m : A x \equiv 0 \pmod q \}$ used in LWE-based constructions.
+\end{example}
+
+
+
+\section{SVP}
+\begin{problem}[Shortest vector problem (SVP)]
+    Given a lattice $L$, find the shortest non-zero vector in $L$.
+\end{problem}
+
+SVP is easier to solve if the given basis is good. A lattice has infinitely many bases. So, a fundamental problem is to determine a good basis for a lattice. SVP can be efficiently solved when the dimension of the lattice is small (e.g. $n=10$). However, no efficient algorithm, either classical or quantum, is known for solving SVP when the dimension is large. In fact, SVP is NP-hard.
+
+
+\begin{problem}[Approximate Shortest Vector Problem (ASVP)]
+    Given a lattice $L$ and a target distance $r$, determine whether there exists a vector in $L$ of length within $r$ factor of the shortest vector.
+\end{problem}
+
+$r$-SVP is NP-hard for constant $r$. 1-SVP is identical to SVP.
+
+
+Here are some possible approaches:
+\begin{enumerate}
+    \item Sieving: The fastest algorithm known for solving SVP exactly.
+    Running time is exponential $2^{0.292n}$ .
+    \item LLL algorithm: Very fast algorithm (polynomial time), but only guaranteed to solve $r$-SVP with a large approximation factor.
+    \item BKZ algorithm: Interpolates between Sieving and LLL. Not as fast as LLL, but solves $r$-SVP with smaller approximation factors
+\end{enumerate}
+
+
+
+\section{LWE}
+The Learning With Errors (LWE) problem was formulated by Oded Regev in 2005. Regev showed how LWE could be used to design a publickey encryption scheme with provable guarantees. Since 2005, LWE has formed the basis for the security of numerous cryptographic protocols including: Kyber (ML-KEM) and Dilithium (ML-DSA)
+
+
+\begin{problem}[Learning With Errors (LWE)]
+    Let $m, n, q, t$ be parameters. Randomly select an $m \times n$ matrix with entries in $\mathbb{Z}_q$. Pick a random (length-$m$) error vector $\mathbf{e}$ with entries $[-t, t]$. Let$\mathbf{s} \in \mathbb{Z}_q^n$ be the secret vector. Given
+    \begin{align}
+        \mathbf{b} = A\mathbf{s} + \mathbf{e} \pmod q
+    \end{align}
+    for given $A$ and $\mathbf{b}$, find $\mathbf{s}$ and $\mathbf{e}$.
+\end{problem}
+The decision and search versions are equivalent for many parameter ranges (Regev). ML-KEM is built from \emph{Module}-LWE, the same problem over module lattices.
+
+
+\begin{example}
+    (\emph{Toy LWE}) $q = 17$, secret $s = 5$, error in $\{-1, 0, 1\}$, and two samples $(a, b) = (3, 16)$ and $(7, 1)$: indeed $3 \cdot 5 + 1 \equiv 16$ and $7 \cdot 5 + 0 \equiv 1$. The solver's view is a table of candidate secrets with their residuals $b - a s'$ (distance to $0$):
+    \begin{align}
+        \begin{array}{c|cc}
+            s' & \text{residual for }(3,16) & \text{residual for }(7,1) \\ \hline
+            5  & 1 & 0 \\
+            10 & 3 & 1 \\
+            11 & 0 & 8 \\
+            13 & 6 & 5
+        \end{array}
+    \end{align}
+    Only $s' = 5$ explains \emph{both} samples with tiny errors --- that is the whole idea of LWE: many noisy equations, one consistent secret.
+\end{example}
+
+\begin{example}
+    (\emph{No error}) If $e = 0$, one sample already determines $s$: with $(a, b) = (3, 16)$ over $\mathbb{Z}_{17}$, $s = 16 \cdot 3^{-1} = 16 \cdot 6 \equiv 11$. The error is what makes this linear-algebra approach fail, since the true value is now hidden among many consistent-looking candidates.
+\end{example}
+
+\begin{example}
+    (\emph{Undetermined with few samples}) From a single sample $(3, 16)$, every $s'$ has some error $e' = 16 - 3 s' \bmod 17$, so the pair $(s', e')$ is a ``possible solution'' for all 17 values of $s'$. Only additional samples with small errors narrow it down --- the reason ML-KEM uses $m \approx 1200$ samples at the 192-bit level.
+\end{example}
+
+
+The fastest algorithm known for solving LWE is to use the BKZ lattice basis reduction algorithm to find a short vector in a certain lattice associated with the LWE instance. The performance of BKZ is used to select concrete
+parameters for LWE for a desired security level. For example, at the 192-bit security level, the lattice underlying of Kyber has parameters: $m \approx 1200, n = 256, q = 3329, t = 2$
 
 
 
@@ -3129,9 +3612,6 @@ Quantum computers change the picture asymmetrically again: Grover's algorithm tu
 
 
 
-
-
-\notebook{11-complexity.ipynb}
 
 % \chapter{References}
 

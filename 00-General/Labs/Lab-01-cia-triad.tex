@@ -1,0 +1,44 @@
+\documentclass[a4paper, 12pt]{book}
+\usepackage{InfoSec}
+
+\title{General \\ Lab 1 --- The CIA Triad}
+\author{Ahmed U. Ashraf}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents\label{toc}
+
+\chapter{Classifying security properties}
+
+\section{Objectives}
+By the end of this lab you should be able to
+\begin{enumerate}
+    \item classify incidents by the property they violate
+          (confidentiality, integrity, availability, authenticity,
+          accountability);
+    \item demonstrate each property locally with shell commands.
+\end{enumerate}
+
+\section{Files}
+\begin{description}
+    \item[\texttt{Lab-01-cia-triad.ipynb}] --- the Python exercises;
+    \item[\texttt{lab-01.sh}] --- the shell walkthrough.
+\end{description}
+
+\section{Exercises}
+\begin{enumerate}
+    \item Classify a list of incidents (data leak, tampered download,
+          DDoS, spoofed email, missing audit log) into the five properties.
+    \item Show file permissions restricting confidentiality
+          (\texttt{chmod 600}).
+    \item Show a digest detecting an integrity violation.
+    \item Show a local service becoming unavailable.
+\end{enumerate}
+
+\section{Deliverables}
+An executed notebook.
+
+\end{document}

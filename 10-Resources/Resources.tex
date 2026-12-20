@@ -1,7 +1,4 @@
-\documentclass[a4paper, 12pt]{book} % changed from scrbook
-% not using \documentclass[a4paper, twoside=semi]{scrreprt} anymore
-
-\usepackage{InfoSec}
+\documentclass[a4paper, 12pt]{InfoSecBook}
 
 
 %--- The documentation for the title can be found at: https://en.wikibooks.org/wiki/LaTeX/Title_Creation
@@ -15,14 +12,7 @@
 % \include{glossary}
 
 
-\maketitle
-%--- we would like to hyperlink each item in contensts page
-% \let\hypercontentsline=\contentsline
-% \renewcommand{\contentsline}[4]{\hypertarget{toc.#4}{}\hypercontentsline{#1}{#2}{#3}{#4}}
-%--- We print ToC: Table of Contents
-
-
-\tableofcontents\label{toc}
+\bookfrontmatter
 %--- We print the list of figures, this might go at the end.
 
 
@@ -254,6 +244,21 @@ SLE & Single Loss Expectancy \\ \hline
 
 
 
+\chapter{Comparisons}
+
+\section{Symmetric vs Public key cryptography}
+
+\begin{longtable}{|p{3.4cm}|p{5.1cm}|p{5.1cm}|}
+\hline
+\textbf{Property} & \textbf{Symmetric} & \textbf{Public key} \\ \hline
+Keys & one shared secret key & key pair: public $\pi$ and private $\sigma$ \\ \hline
+Key distribution & needs a secure channel or a prior shared secret & $\pi$ can be published; it must be \emph{authenticated} (PKI) \\ \hline
+Speed & fast (AES, ChaCha20) & slow (modular exponentiation, EC scalar multiplication) \\ \hline
+Typical use & bulk data encryption & key establishment, signatures \\ \hline
+Security basis & pseudo-random functions, block ciphers & one-way functions (factoring, discrete log, lattices) \\ \hline
+Quantum impact & Grover halves the key size & Shor breaks RSA, DH, and ECC \\ \hline
+Examples & AES, ChaCha20 & RSA, ECDH, Ed25519, ML-KEM, ML-DSA \\ \hline
+\end{longtable}
 
 
 

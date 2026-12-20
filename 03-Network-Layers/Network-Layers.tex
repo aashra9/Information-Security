@@ -1,7 +1,4 @@
-\documentclass[a4paper, 12pt]{book} % changed from scrbook
-% not using \documentclass[a4paper, twoside=semi]{scrreprt} anymore
-
-\usepackage{InfoSec}
+\documentclass[a4paper, 12pt]{InfoSecBook}
 
 
 %--- The documentation for the title can be found at: https://en.wikibooks.org/wiki/LaTeX/Title_Creation
@@ -15,14 +12,7 @@
 % \include{glossary}
 
 
-\maketitle
-%--- we would like to hyperlink each item in contensts page
-% \let\hypercontentsline=\contentsline
-% \renewcommand{\contentsline}[4]{\hypertarget{toc.#4}{}\hypercontentsline{#1}{#2}{#3}{#4}}
-%--- We print ToC: Table of Contents
-
-
-\tableofcontents\label{toc}
+\bookfrontmatter
 %--- We print the list of figures, this might go at the end.
 
 
@@ -59,7 +49,7 @@ Communication is \emph{packet-switched}: messages are chopped into packets forwa
 
 \begin{figure}[H]
     \centering
-    \includegraphics[scale=0.3]{../Files/Figures/hourglass.png}
+    \includegraphics[width=0.85\textwidth]{../Files/Figures/hourglass.png}
     \caption{Internet hourglass architecture}
 \end{figure}
 
@@ -230,6 +220,7 @@ iptables -P INPUT DROP
 \begin{table}[H]
 \centering
 \small
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{llll}
 \hline
 aes-128-cbc & aes-128-cfb & aes-128-cfb1 & aes-128-cfb8 \\

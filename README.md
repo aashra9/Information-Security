@@ -4,7 +4,7 @@ This is my journey from theoretical to practical aspects of information security
 
 ## Repository layout
 
-- `1-Mathematical-Preliminaries/` — number theory, algebra, probability, information theory, coding theory, complexity (LaTeX + Jupyter notebooks).
+- `01-Mathematical-Preliminaries/` — number theory, algebra, probability, information theory, coding theory, complexity (LaTeX + Jupyter notebooks).
 - `Cryptosystems/` — symmetric/asymmetric cryptosystems (LaTeX).
 - `Public-Key-Infrastructure/` — PKI (LaTeX).
 - `Transport-Layer-Security/` — TLS (LaTeX).
@@ -18,7 +18,7 @@ This is my journey from theoretical to practical aspects of information security
 - `Bibliography/references.bib` — single canonical bibliography for every document.
 - `Online-Resources/` — useful links.
 - `*/Labs/` — hands-on labs in every content directory (handout + notebook + shell script).
-- `.github/workflows/` — CI for LaTeX books, labs, notebooks, and secret scanning.
+- `.github/workflows/` — CI for LaTeX books, labs, notebooks, lint/spell, and secret scanning.
 
 ## Building
 
@@ -26,7 +26,7 @@ This is my journey from theoretical to practical aspects of information security
 | --- | --- |
 | `make pdf` | TeX distribution with `pdflatex`, `bibtex`, `makeindex`, and `minted` (needs `-shell-escape`) |
 | `make labs` | the same TeX setup as `make pdf` |
-| `make notebooks` | Python 3 with `1-Mathematical-Preliminaries/Labs/requirements.txt` and `requirements-labs.txt` (pinned versions) |
+| `make notebooks` | Python 3 with `01-Mathematical-Preliminaries/Labs/requirements.txt` and `requirements-labs.txt` (pinned versions) |
 
 From the repository root:
 
@@ -65,7 +65,7 @@ Install the dependencies once:
 
 ```sh
 python3 -m pip install -r requirements-labs.txt
-python3 -m pip install -r 1-Mathematical-Preliminaries/Labs/requirements.txt
+python3 -m pip install -r 01-Mathematical-Preliminaries/Labs/requirements.txt
 ```
 
 ## VS Code
@@ -85,10 +85,10 @@ docker compose run --rm kilo       # Kilo CLI
 
 ## Python notebooks
 
-The mathematical notebooks live in `1-Mathematical-Preliminaries/Labs/Notebooks/` and are numbered in the order they appear in the notes. Dependencies are pinned in `1-Mathematical-Preliminaries/Labs/requirements.txt`; notebook 08 reads the adjacent `hash_input.txt`.
+The mathematical notebooks live in `01-Mathematical-Preliminaries/Labs/Notebooks/` and are numbered in the order they appear in the notes. Dependencies are pinned in `01-Mathematical-Preliminaries/Labs/requirements.txt`; notebook 08 reads the adjacent `hash_input.txt`.
 
 ```sh
-cd 1-Mathematical-Preliminaries/Labs
+cd 01-Mathematical-Preliminaries/Labs
 pip install -r requirements.txt
 jupyter lab
 ```

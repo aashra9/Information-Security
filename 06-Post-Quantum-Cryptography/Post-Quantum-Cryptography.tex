@@ -1,8 +1,5 @@
-\documentclass[a4paper, 12pt]{book} % changed from scrbook
-% not using \documentclass[a4paper, twoside=semi]{scrreprt} anymore
-
-\usepackage{InfoSec}
-
+\documentclass[a4paper, 12pt]{InfoSecBook}
+\usepackage{algpseudocode}
 
 %--- The documentation for the title can be found at: https://en.wikibooks.org/wiki/LaTeX/Title_Creation
 \title{Post-Quantum Cryptography}
@@ -15,14 +12,7 @@
 % \include{glossary}
 
 
-\maketitle
-%--- we would like to hyperlink each item in contensts page
-% \let\hypercontentsline=\contentsline
-% \renewcommand{\contentsline}[4]{\hypertarget{toc.#4}{}\hypercontentsline{#1}{#2}{#3}{#4}}
-%--- We print ToC: Table of Contents
-
-
-\tableofcontents\label{toc}
+\bookfrontmatter
 %--- We print the list of figures, this might go at the end.
 
 
@@ -44,16 +34,59 @@
 % %\addcontentsline{toc}{chapter}{List of Flowcharts}
 
 
+\chapter{Introduction}
+
+Post-Quantum Cryptography is the field of study focused on developing cryptographic algorithms that remain secure even in the presence of quantum computers. RSA and elliptic curve cryptography can be easily broken
+using Shor's algorithm, which is a quantum algorithm. PQC algorithms are built on different mathematical foundations, including:
+\begin{enumerate}
+      \item lattices,
+      \item hash function,
+      \item error-correcting codes
+\end{enumerate}
+
+
+Quantum computers can decrypt much of today's encrypted communications, including email, web, VPNs. Possibility of “Harvest-Now, Decrypt-Later” (HNDL) attacks. PQC is being mandated by some governments and industries,
+with a goal of full migration by 2030-2035. Demand for quantum-safe products is growing.
+
+
+\emph{CNSA 2.0} (Commercial National Security Algorithm Suite 2.0) is the US National Security Agency's guidance for protecting National Security Systems in the quantum era (2022). It mandates AES-256, SHA-384/512, ML-KEM-1024 for key establishment, and ML-DSA-87 (with LMS/XMSS for firmware signing) for signatures, and sets aggressive target dates --- post-quantum for new acquisitions in the priority areas by 2030, full transition by 2035. It is the classified world's counterpart of NIST's public standards, and the most aggressive official deadline.
+
+PQC algorithms provide security guarantees against attacks from
+both classical and quantum computers. PQC is being standardized and prepared for real-world deployment. The most prominent standardization effort is by the U.S. government's National Institute of Standards and Technology (NIST). Leading candidates are:
+\begin{enumerate}
+      \item Lattice-based,
+      \item Hash-based,
+      \item Code-based.
+\end{enumerate}
+
+
+\section{Challenges}
+Various design trade-offs
+\begin{enumerate}
+      \item Public key size
+      \item Ciphertext/signature size
+      \item Stateful or stateless?
+      \item Speed
+      \item Suitability for hardware implementation
+      \item Suitability for constrained devices
+\end{enumerate}
+
+\section{Looking ahead}
+The state of quantum computing.
+•Lattice-based encryption and signature schemes:
+•Kyber (ML-KEM), Dilithium (ML-DSA), Falcon (FN-DSA), FrodoKEM
+•Hash-based signature schemes:
+•LMS, XMSS, SPHINCS+ (SLH-DSA)
+•Code-based encryption schemes:
+•Classic McEliece, HQC
+•Hybrid schemes
+•Challenges with migrating to quantum-safe systems.
 
 \chapter{Understanding threat}
 
 \section{HNDL}
 
-\emph{Harvest now, decrypt later} (HNDL) is the most concrete reason to
-migrate before large quantum computers exist: an adversary records
-encrypted traffic \emph{today} and stores it, planning to decrypt it once a
-\emph{cryptographically relevant quantum computer} (CRQC) can break the key
-exchange with Shor's algorithm.
+\emph{Harvest now, decrypt later} (HNDL) is the most concrete reason to migrate before large quantum computers exist. An adversary records encrypted traffic \emph{today} and stores it, planning to decrypt it once a \emph{cryptographically relevant quantum computer} (CRQC) can break the key exchange with Shor's algorithm.
 
 Two observations shape the response:
 \begin{enumerate}
@@ -131,45 +164,99 @@ submission. Its hardness rests on the Module-Learning With Errors
 (MLWE) problem over module lattices.
 
 \begin{enumerate}
-    \item \emph{Interface}: \texttt{KeyGen} $\to (pk, sk)$;
-          \texttt{Encaps}$(pk) \to (ct, ss)$;
-          \texttt{Decaps}$(sk, ct) \to ss$. The shared secret $ss$ is then
-          fed into a KDF together with the classical secret.
+    \item \emph{Interface}:
+    \begin{align}
+      \texttt{KeyGen} &\to (\mathrm{pubkey}, \mathrm{privkey}) \\
+      \texttt{Encaps}(\mathrm{pub}) &\to  (\mathrm{ciphertxt}, \mathrm{sharedsecret}) \\
+      \texttt{Decaps}(\mathrm{priv}, \mathrm{ciphertxt}) &\to \mathrm{sharedsecret}
+    \end{align}
+      The shared secret $ss$ is then fed into a KDF together with the classical secret.
     \item \emph{Parameters}: ML-KEM-512, ML-KEM-768 and ML-KEM-1024 (the
           former Kyber-512, Kyber-768 and Kyber-1024), with increasing
           lattice dimension and security (roughly 128/192/256-bit classical
           levels).
-    \item \emph{Sizes} (ML-KEM-768): public key 1184 bytes, ciphertext
-          1088 bytes, shared secret 32 bytes --- compact enough for TLS.
-    \item \emph{Internals}: an encryption in the CPA-secure scheme plus a
+    \item \emph{Sizes} (in bytes, FIPS 203):
+    \begin{center}
+    \begin{tabular}{|l|r|r|r|r|}
+    \hline
+        & public key & private key & ciphertext & shared secret \\ \hline
+        ML-KEM-512  & 800  & 1632 & 768  & 32 \\ \hline
+        ML-KEM-768  & 1184 & 2400 & 1088 & 32 \\ \hline
+        ML-KEM-1024 & 1568 & 3168 & 1568 & 32 \\ \hline
+    \end{tabular}
+    \end{center}
+           --- compact enough for TLS.
+    \item \emph{Internals}: an encryption in the CPA-secure\footnote{CPA-secure means chosen-plaintext attack secure, implying that the scheme is secure against attacks where the adversary can choose plaintexts to encrypt} scheme plus a
           Fujisaki--Okamoto style transform (hash of the ciphertext and
-          secret) that turns it into a CCA-secure KEM. Decapsulation
+          secret) that turns it into a CCA-secure\footnote{CCA-secure means chosen-ciphertext attack secure, implying that the scheme is secure against attacks where the adversary can choose ciphertexts to decrypt} KEM. Decapsulation
           validates the ciphertext and falls back to a pseudorandom secret
           on failure, avoiding a decryption oracle.
 \end{enumerate}
 ML-KEM is already deployed in browsers as part of hybrid TLS key exchange,
-which is exactly the HNDL mitigation from the first chapter.
+which is an example of the HNDL mitigation. 
+FIPS 203 builds everything from polynomials of degree $n = 256$ modulo $q = 3329$. Products are computed with the number-theoretic transform (NTT), and vectors/matrices are indexed by the module rank $k \in \{2, 3, 4\}$ (512/768/1024).
+
+
+
+
+
+
 
 \begin{algorithm}[H]
-    \caption{ML-KEM (FIPS 203), high level}
-    \KwIn{A parameter set (ML-KEM-512/768/1024)}
+    \caption{ML-KEM (FIPS 203), detailed}
+    \KwIn{Parameter set ML-KEM-512/768/1024 ($k = 2/3/4$, $q = 3329$, $n = 256$)}
     \KwOut{A key pair and an encapsulated shared secret}
-    \textbf{KeyGen:} sample the public matrix $A$ (from a seed) and the secret vectors $s, e$; set $t \gets A s + e$; return $pk \gets (t, \text{seed})$ and $sk \gets s$\;
-    \textbf{Encaps$(pk)$:} draw $m \in \{0,1\}^{256}$ uniformly; run the CPA encryption with the Fujisaki--Okamoto transform to obtain $(K, c)$ from $(pk, m)$\;
-    \textbf{Decaps$(sk, c)$:} $m' \gets$ decrypt$(sk, c)$; re-encrypt and compare with $c$; if equal return $K = H(m')$, otherwise a pseudorandom key\;
+    \textbf{KeyGen:} $d, z \gets \{0,1\}^{256}$ random; $(\rho, \sigma) \gets G(d)$; $\hat A[i,j] \gets \mathrm{SampleNTT}(\rho \,\|\, j \,\|\, i)$ (uniform by rejection sampling); $\mathbf{s}, \mathbf{e} \gets \mathrm{SamplePolyCBD}(\sigma)$ (noise);
+    \begin{align}
+        \hat{\mathbf{t}} &\gets \hat A \circ \hat{\mathbf{s}} + \hat{\mathbf{e}}, \\
+        ek &\gets (\hat{\mathbf{t}}, \rho), \\
+        dk &\gets (\hat{\mathbf{s}}, ek, H(ek), z);
+    \end{align}
+    \;
+    \textbf{Encaps$(ek)$:} $m \gets \{0,1\}^{256}$ uniformly; $(K, r) \gets G(m \,\|\, H(ek))$; encrypt $m$ under $ek$ with randomness $r$ to get the ciphertext $c$; return $(K, c)$\;
+    \textbf{Decaps$(dk, c)$:} $m' \gets \mathrm{decrypt}(dk, c)$; $(K', r') \gets G(m' \,\|\, H(ek))$; $c' \gets \mathrm{encrypt}(ek, m', r')$; if $c = c'$ return $K'$, otherwise $J(z \,\|\, c)$\;
 \end{algorithm}
+The inner encryption is the Lindner--Peikert style scheme over module lattices: it compresses ciphertexts by rounding (dropping low bits of the coefficients), which is what keeps the ciphertext at 1088 bytes for ML-KEM-768.
 The re-encryption step makes decapsulation constant-behavior: a malformed ciphertext yields a useless key instead of a decryption oracle.
+
+
+\begin{example}
+      (\emph{Handshake overhead}) In TLS 1.3, the hybrid group
+      X25519MLKEM768 puts an ML-KEM-768 key share into the hello
+      messages: the client sends 1088 bytes (ciphertext) and the server
+      1184 bytes (public key), alongside the 32-byte X25519 shares ---
+      roughly 1.2 KB each way, more than the entire classical handshake.
+\end{example}
+
+\begin{example}
+      (\emph{Where the secret goes}) The ML-KEM shared secret $K$ and the
+      X25519 secret are concatenated and fed into HKDF-Extract, whose output
+      is expanded into the handshake traffic keys --- the same key schedule
+      described in the TLS chapter. Breaking one component leaves the other's
+      entropy in place.
+\end{example}
+
+\begin{example}
+      (\emph{Implicit rejection in action}) If an attacker flips a bit of
+      the ciphertext, \texttt{Decaps} does not return an error: it returns
+      the pseudorandom $J(z \,\|\, c)$. The next \texttt{Finished} MAC fails,
+      the connection aborts, and the attacker cannot tell whether
+      decapsulation ``succeeded'' --- no decryption oracle.
+\end{example}
 
 \section{ML-DSA}
 
-\emph{ML-DSA} (Module-Lattice-Based Digital Signature Algorithm, FIPS 204)
+ML-DSA (Module-Lattice-Based Digital Signature Algorithm, FIPS 204)
 is the NIST standard for lattice-based signatures, derived from
 CRYSTALS-Dilithium. Its security rests on the hardness of MLWE together
 with Module-SIS (Short Integer Solution).
 
 \begin{enumerate}
-    \item \emph{Interface}: \texttt{KeyGen}, \texttt{Sign}$(sk, m)$,
-          \texttt{Verify}$(pk, m, \sigma)$.
+    \item \emph{Interface}: \texttt{KeyGen},
+          \texttt{Sign}$(\mathrm{privkey}, m)$,
+          \texttt{Verify}$(\mathrm{pubkey}, m, \sigma)$, where $\sigma$ is
+          the signature (parsed as $(c, z, h)$ below) --- the same
+          $\mathrm{pubkey}/\mathrm{privkey}$ naming as in the ML-KEM section.
     \item \emph{Variants}: ML-DSA-44, -65, -87 (increasing security).
     \item \emph{Sizes} (ML-DSA-65): public key 1952 bytes, signature 3309
           bytes --- large compared to RSA/ECDSA signatures (64--512 bytes),
@@ -185,13 +272,31 @@ first, with hybrid certificates in the transition.
 
 \begin{algorithm}[H]
     \caption{ML-DSA (FIPS 204), high level}
-    \KwIn{Key pair $(pk, sk)$ and a message $m$}
-    \textbf{Sign$(sk, m)$:} $\mu \gets H(\mathrm{tr} \,\|\, m)$; repeat: sample $y$, compute $w \gets A y$, $c \gets H(\mu \,\|\, w)$, $z \gets y + c s_1$; reject and retry if $z$ or $c s_2$ has a large norm\;
-    \textbf{Verify$(pk, m, \sigma)$:} parse $\sigma = (c, z, h)$; recompute $w' \gets A z - c\, t_1 2^{d}$; accept iff $c = H(\mu \,\|\, w')$ and $\|z\|$ is small\;
+    \KwIn{Key pair $(\mathrm{pubkey}, \mathrm{privkey})$ and a message $m$}
+    \textbf{Sign$(\mathrm{privkey}, m)$:} $\mu \gets H(\mathrm{tr} \,\|\, m)$; repeat: sample $y$, compute $w \gets A y$, $c \gets H(\mu \,\|\, w)$, $z \gets y + c s_1$; reject and retry if $z$ or $c s_2$ has a large norm\;
+    \textbf{Verify$(\mathrm{pubkey}, m, \sigma)$:} parse $\sigma = (c, z, h)$; recompute $w' \gets A z - c\, t_1 2^{d}$; accept iff $c = H(\mu \,\|\, w')$ and $\|z\|$ is small\;
 \end{algorithm}
 The rejection loop is what keeps the distribution of $z$ independent of the secret, and the norm checks block forgery attempts.
 
+\begin{example}
+      (\emph{Sizes}, in bytes) ML-DSA-44: public key 1312, signature
+      2420; ML-DSA-65: public key 1952, signature 3309; ML-DSA-87: public
+      key 2592, signature 4627.
+\end{example}
 
+\begin{example}
+      (\emph{Certificate chains}) Three ML-DSA-65 certificates carry about
+      $3 \times 3.3 \approx 10$ KB of signatures before any keys or
+      extensions --- one reason PQ certificate chains stress MTUs and
+      motivate Merkle Tree Certificates.
+\end{example}
+
+\begin{example}
+      (\emph{Hybrid composite certificates}) A certificate whose signature
+      field holds both an ECDSA and an ML-DSA signature stays verifiable by
+      old peers while already being PQ-protected; it grows by the ML-DSA
+      part only.
+\end{example}
 
 \section{SLH-DSA}
 
@@ -220,21 +325,95 @@ and conservative assumptions.
 
 \begin{algorithm}[H]
     \caption{SLH-DSA (FIPS 205), high level}
-    \KwIn{Key pair $(pk, sk)$ and a message $m$}
-    \textbf{Sign$(sk, m)$:} $R \gets \mathrm{PRF}(sk, m)$; digest $D = H(R \,\|\, pk \,\|\, m)$; use $D$ to pick a leaf; sign $D$ with a few-time signature (FORS), then authenticate the leaf up the hypertree\;
-    \textbf{Verify$(pk, m, \sigma)$:} recover the FORS public key from $\sigma$, recompute the root of the hypertree and accept iff it equals $pk$\;
+    \KwIn{Key pair $(\mathrm{pubkey}, \mathrm{privkey})$ and a message $m$}
+    \textbf{Sign$(\mathrm{privkey}, m)$:} $R \gets \mathrm{PRF}(\mathrm{privkey}, m)$; digest $D = H(R \,\|\, \mathrm{pubkey} \,\|\, m)$; use $D$ to pick a leaf; sign $D$ with a few-time signature (FORS), then authenticate the leaf up the hypertree\;
+    \textbf{Verify$(\mathrm{pubkey}, m, \sigma)$:} recover the FORS public key from $\sigma$, recompute the root of the hypertree and accept iff it equals $\mathrm{pubkey}$\;
 \end{algorithm}
 No number-theoretic assumption enters: only the security of $H$ (and PRF) is used, which is why the signatures are large --- they contain many sibling hashes along the tree path.
 
+\begin{example}
+      (\emph{Sizes}, FIPS 205) SLH-DSA-SHA2-128s: 32-byte public key,
+      7856-byte signature; 128f trades size for speed (17088 bytes);
+      256s reaches 29792 bytes.
+\end{example}
+
+\begin{example}
+      (\emph{Speed asymmetry}) Verification costs milliseconds, while signing
+      with the ``s'' parameters takes seconds on a laptop --- the price of
+      statelessness and hash-only assumptions.
+\end{example}
+
+\begin{example}
+      (\emph{Where it fits}) Signing firmware images or long-lived root
+      certificates: a 8--30 KB signature is negligible next to the artifact,
+      and the conservative assumption is worth the cost.
+\end{example}
+
+\section{FrodoKEM}
+
+
+FrodoKEM is a quantum-safe key encapsulation mechanism (KEM) whose security
+relies on hardness of the Learning With Errors (LWE) problem in unstructured
+lattices. This is in contrast with Kyber (ML-KEM), whose security relies on hardness of LWE in structured lattice.
+
+FrodoKEM advanced to Round 3 as an alternate candidate in NIST's PQC
+standardization project, but was not selected. This is because of High bandwidth and performance costs relative to Kyber.
+
+
+In June 2026, ISO standardized FrodoKEM (together with ML-KEM and
+ClassicMcEliece) as part of ISO/IEC 18033-2. Several government agencies have also endorsed FrodoKEM, including Germany's BSI, France's ANSSI, and the Netherlands' NLNCSA
 
 
 
+FrodoKEM is a KEM built directly on plain LWE, without module or ideal structure. Its security rests on the worst-to-average-case reduction for LWE with no algebraic structure to exploit, which makes it the conservative choice; the price is size: public keys and ciphertexts are around 9--21\,KB depending on the parameter set (FrodoKEM-640, -976, -1344), an order of magnitude larger than ML-KEM. It went through several rounds of NIST's process without being selected for standardization (2024), but remains a widely studied reference and a good illustration of the structure-versus-efficiency tradeoff.
 
+Lindner--Peikert PKE (2010) is the template behind FrodoKEM and Kyber. Key generation:
+\begin{enumerate}
+    \item fix $n$, $q$, and a small error distribution $\chi$ over $\mathbb{Z}_q$;
+    \item sample the matrix $A \in \mathbb{Z}_q^{n \times n}$ uniformly;
+    \item sample the secret $s \gets \chi^n$ and the error $e \gets \chi^n$;
+    \item set $b = A s + e \pmod q$;
+    \item return the public key $(A, b)$ and the secret key $s$.
+\end{enumerate}
+Encryption of a message $m$ draws fresh $r, e_1 \gets \chi^n$ and $e_2 \gets \chi$, computes $u = A^{T} r + e_1$ and $v = b^{T} r + e_2 + \mathrm{Encode}(m)$, and sends $(u, v)$. Decryption computes
+\begin{align}
+    v - s^{T} u = \mathrm{Encode}(m) + (e^{T} r + e_2) \pmod q,
+\end{align}
+where the noise term is small, so rounding recovers $m$. Everything rests on LWE: $(A, b)$ looks uniform even though $b = As + e$.
+
+\begin{algorithm}[H]
+    \caption{FrodoKEM, on top of the Lindner--Peikert PKE}
+    \KwIn{Parameters $(n, \bar n, q)$ and the error distribution $\chi$}
+    \KwOut{A KEM}
+    \textbf{KeyGen:} $A \gets$ uniform matrix; $S, E \gets$ noise matrices; $B \gets A S + E$; return $pk = (A, B)$ and $sk = S$ (plus $H(pk)$ and $z$ for rejection)\;
+    \textbf{Encaps$(pk)$:} $m \gets$ random bit string; $(B', V) \gets \mathrm{PKE.Encrypt}(pk, m)$; $K \gets \mathrm{SHAKE}(m \,\|\, B' \,\|\, V)$; return $(K, ct = (B', V))$\;
+    \textbf{Decaps$(sk, ct)$:} $m' \gets \mathrm{PKE.Decrypt}(sk, ct)$; recompute $(K', ct')$ from $m'$; if $ct' = ct$ return $K'$, otherwise $\mathrm{SHAKE}(z \,\|\, ct)$\;
+\end{algorithm}
+
+
+\begin{example}
+      (\emph{Sizes}, FrodoKEM-640-AES) public key 9616 bytes, ciphertext
+      9720 bytes --- compare with ML-KEM-768's 1184 and 1088. The
+      difference is the price of having no ring structure.
+\end{example}
+
+\begin{example}
+      (\emph{Speed and side channels}) Frodo's operations are plain matrix
+      multiplications over $\mathbb{Z}_q$: no NTT and no secret-dependent
+      table lookups, which makes constant-time implementation (and masking)
+      simple, but costs more CPU per byte than ML-KEM.
+\end{example}
+
+\begin{example}
+      (\emph{Role}) The conservative hedge: whatever happens to attacks on
+      lattice structure, plain LWE keeps FrodoKEM on the safest assumption
+      --- with an order of magnitude more bytes.
+\end{example}
 
 
 \chapter{Open APIs}
 
-An API is ``PQ-ready'' when every cryptographic step in its path can use
+An API\footnote{Application Programming Interface.} is ``PQ-ready'' when every cryptographic step in its path can use
 post-quantum algorithms --- and can change them --- without redesign.
 
 \begin{example}
@@ -349,10 +528,10 @@ them. A weak generator silently weakens every algorithm that uses it (the
 Debian OpenSSL bug of 2008 produced guessable SSH and TLS keys for two
 years). Three kinds of generators are usually distinguished:
 \begin{enumerate}
-    \item \emph{PRNG}: deterministic algorithm, same seed $\to$ same output;
-    \item \emph{CSPRNG}: PRNG with a cryptographic seed and resistance to
+    \item {PRNG}: deterministic algorithm, same seed $\to$ same output;
+    \item {CSPRNG}: PRNG with a cryptographic seed and resistance to
           state compromise (e.g.\ the OS kernel's \texttt{getrandom});
-    \item \emph{true RNG}: entropy from a physical source.
+    \item {true RNG}: entropy from a physical source.
 \end{enumerate}
 
 \section{What a QRNG is}
@@ -385,12 +564,9 @@ modules in HSMs.
 
 \chapter{MTC}
 
-\emph{Merkle Tree Certificates} (MTCs) are a new certificate architecture that
-replaces the per-certificate issuer signature of X.509 with a Merkle-tree
-inclusion proof, and folds public logging (in the style of Certificate
-Transparency) directly into issuance.
+\emph{Merkle Tree Certificates} (MTCs) are a new certificate architecture that replaces the per-certificate issuer signature of X.509 with a Merkle-tree inclusion proof, and folds public logging (in the style of Certificate Transparency\footnote{Certificate Transparency (RFC 6962) is an append-only, publicly auditable log of issued TLS certificates: CAs submit certificates, logs return signed timestamps and Merkle inclusion proofs, and browsers require certificates to be logged --- so anyone can detect misissuance.}) directly into issuance.
 
-\section{Why: PQ signatures are large}
+\section{PQ signatures}
 
 A TLS server certificate chain today is a few kilobytes. With PQ signatures
 it explodes: an ML-DSA-65 signature is about 3.3\,KB and an SLH-DSA one can
@@ -429,7 +605,7 @@ S/MIME, VPNs, and code signing.
 \section{Status (2026)}
 
 \begin{enumerate}
-    \item Standardization: the IETF \emph{PLANTS} working group
+    \item Standardization: the IETF PLANTS working group
           (PKI, Logs, and Transparency Standards) is developing
           \texttt{draft\-ietf\-plants\-merkle\-tree\-certs} --- still an
           Internet-Draft, not an RFC, as of late 2026.
@@ -453,6 +629,22 @@ S/MIME, VPNs, and code signing.
 
 
 
+
+\chapter{Quantum Key Distribution}
+
+\begin{definition}
+      \emph{Quantum Key Distribution}\index{Quantum Key Distribution (QKD)} (QKD) is a key-establishment protocol in which two parties exchange quantum states (typically photons, encoded in polarization or phase) to agree on a shared secret key whose secrecy rests on the laws of quantum mechanics rather than on computational assumptions: an eavesdropper's measurement disturbs the states (no-cloning), so her presence shows up as errors in the error-estimation step. Classical post-processing --- error correction and privacy amplification --- turns the correlated raw bits into the final key.
+\end{definition}
+Note that QKD \emph{distributes} keys; it does not encrypt data, and it still needs an authenticated classical channel (which could itself use post-quantum signatures). It is complementary to PQC, not a replacement.
+
+\section{Sources}
+Practical systems rarely have true single-photon sources. Weak coherent pulses from attenuated lasers are standard (with decoy states to detect photon-number-splitting attacks); entangled photon pairs from spontaneous parametric down-conversion are used in entanglement-based setups.
+
+\section{Medium}
+Optical fiber (with about $0.2$ dB loss per km at telecom wavelengths) or free space (satellite links). Since the no-cloning theorem forbids amplifiers, distance is fundamentally limited; trusted-node networks and satellite QKD extend it at the price of trusting intermediate nodes.
+
+\section{Detectors}
+Single-photon avalanche diodes (SPADs) or superconducting nanowire detectors (SNSPDs). Detector imperfections enable side-channel attacks (detector blinding), which motivates device-independent QKD --- beautiful theoretically, but currently impractical.
 
 
 

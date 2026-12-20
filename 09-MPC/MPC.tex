@@ -1,7 +1,4 @@
-\documentclass[a4paper, 12pt]{book} % changed from scrbook
-% not using \documentclass[a4paper, twoside=semi]{scrreprt} anymore
-
-\usepackage{InfoSec}
+\documentclass[a4paper, 12pt]{InfoSecBook}
 
 
 %--- The documentation for the title can be found at: https://en.wikibooks.org/wiki/LaTeX/Title_Creation
@@ -15,14 +12,7 @@
 % \include{glossary}
 
 
-\maketitle
-%--- we would like to hyperlink each item in contensts page
-% \let\hypercontentsline=\contentsline
-% \renewcommand{\contentsline}[4]{\hypertarget{toc.#4}{}\hypercontentsline{#1}{#2}{#3}{#4}}
-%--- We print ToC: Table of Contents
-
-
-\tableofcontents\label{toc}
+\bookfrontmatter
 %--- We print the list of figures, this might go at the end.
 
 
@@ -44,9 +34,215 @@
 % %\addcontentsline{toc}{chapter}{List of Flowcharts}
 
 
-Use \url{https://sites.google.com/view/mdhajiabadi/home/cs858}.
+These notes follow the course \url{https://sites.google.com/view/mdhajiabadi/home/cs858}.
+
+\chapter{Introduction}
+
+\emph{Multiparty computation} (MPC) lets parties $P_1, \ldots, P_n$, each
+holding a private input $x_i$, jointly compute
+\begin{align}
+    y = f(x_1, \ldots, x_n)
+\end{align}
+without revealing anything about their inputs beyond what $y$ itself
+reveals. The formal goal: whatever an adversary can do in the protocol it
+could also do in an \emph{ideal world} where everyone simply hands $x_i$ to
+a trusted third party that returns $f(x_1, \ldots, x_n)$.
+
+\section{Security properties}
+\begin{enumerate}
+    \item \emph{privacy}: no party learns more than its output;
+    \item \emph{correctness}: the output is really $f$ of the inputs;
+    \item \emph{independence of inputs}: a party cannot choose its input
+          based on the others';
+    \item \emph{fairness / guaranteed output}: either everyone gets the
+          output or nobody does;
+    \item \emph{security against active adversaries}: cheating is
+          detected or prevented.
+\end{enumerate}
+
+\section{Adversary models}
+\begin{enumerate}
+    \item \emph{semi-honest} (passive): parties follow the protocol but
+          try to learn more from transcripts;
+    \item \emph{malicious} (active): they may deviate arbitrarily;
+    \item \emph{covert}: deviation is caught with some probability.
+\end{enumerate}
+Feasibility depends on corruption bounds: with an honest majority
+($t < n/2$) information-theoretic MPC exists (BGW, CCD); against $t < n$
+one needs oblivious transfer or public-key assumptions (Yao, GMW), and
+broadcast needs $t < n/3$ or digital signatures.
+
+\begin{application}
+Real deployments: privacy-preserving statistics and surveys, private set
+intersection (advertising, contact discovery), threshold signatures (a key
+shared among servers), secure auctions (the Danish sugar-beet auction is the
+classic), and privacy-preserving credit scoring.
+\end{application}
+
+\chapter{Secret Sharing}
+
+Secret sharing splits a secret among parties so that only authorized
+subsets can reconstruct it. It is the main ingredient of many MPC
+protocols: each input is shared among the parties, and the computation
+operates on shares.
+
+\section{Additive sharing}
+For two parties, split $s \in \mathbb{Z}_q$ as $s_1$ uniform and
+$s_2 = s - s_1 \pmod q$. Each share alone is uniform, so it reveals
+nothing; together they recover $s$. Linear operations are local:
+$(x + y)$-shares are the sum of the shares, and multiplying by a public
+constant multiplies each share. Only \emph{multiplication of two shared
+values} needs interaction --- the subject of the Beaver-triples section.
+
+\section{Shamir's threshold scheme}
+With $n$ parties and threshold $k$, choose a random polynomial $f$ of
+degree $k - 1$ with $f(0) = s$ and give party $i$ the share $f(i)$ over a
+field $\mathbb{F}_p$ with $p > n$. Any $k$ shares interpolate $f$ and hence
+$s$; any $k - 1$ shares leave $f(0)$ uniformly distributed. It tolerates
+$t < k/2$ corrupted parties in MPC because the errors can be corrected
+with error-correcting codes.
+
+\begin{example}
+$k = 3$, $n = 5$, $p = 101$, $s = 42$, $f(x) = 42 + 17x + 8x^2$: shares
+$f(1) = 67$, $f(2) = 108 \equiv 7$, $f(3) = 165 \equiv 64$, and so on.
+Any three points determine $f$, and $f(0) = 42$.
+\end{example}
+
+\chapter{Oblivious Transfer}
+
+\emph{Oblivious transfer} (OT) is a two-party primitive: the sender has
+messages $m_0, m_1$, the receiver a choice bit $c$. At the end the
+receiver learns $m_c$ and nothing about $m_{1-c}$, while the sender learns
+nothing about $c$. Amazingly, 1-out-of-2 OT is \emph{complete} for MPC:
+Yao's protocol needs it, and OT alone (plus symmetric primitives) implies
+general secure computation.
+
+\section{Simplest OT (Diffie--Hellman based, in the random-oracle model)}
+Group $\mathbb{G} = \langle g \rangle$ of prime order $q$, hash $H$.
+\begin{enumerate}
+    \item Sender: $a \gets \mathbb{Z}_q$, sends $A = g^a$.
+    \item Receiver: $b \gets \mathbb{Z}_q$; sends $B = g^b$ if $c = 0$,
+          else $B = A \cdot g^b$.
+    \item Sender: $k_0 = H(B^a)$, $k_1 = H((B/A)^a)$; sends
+          $E_{k_0}(m_0), E_{k_1}(m_1)$.
+    \item Receiver: $k = H(A^b)$ --- which equals $k_0$ when $c = 0$ and
+          $k_1$ when $c = 1$ --- and decrypts exactly one message.
+\end{enumerate}
+The receiver cannot compute the other key without $a$, and the sender
+cannot tell which key the receiver chose (both are hashes of group
+elements).
+
+\begin{example}
+With $p = 23$, $g = 5$, sender $a = 6$ (so $A = 8$), receiver $b = 9$ and
+$c = 1$: $B = A \cdot g^b = 8 \cdot 11 \equiv 19$. The sender computes
+$k_0 = 19^6 \equiv 2$ and $(B/A)^a = 11^6 \equiv 9$ for $k_1$; the receiver
+computes $A^b = 8^9 \equiv 9$. It got $k_1$ and nothing about $k_0$.
+\end{example}
+
+\chapter{Garbled Circuits}
+
+Yao's protocol computes any function for two parties from a boolean
+circuit. The sender \emph{garbles} it:
+\begin{enumerate}
+    \item every wire $w$ gets two random labels $W^0_w, W^1_w$ (e.g.\ 128-bit);
+    \item for every gate, the output label is encrypted under the two input
+          labels --- for an AND gate with inputs $A, B$ and output $C$:
+\begin{align}
+    \mathrm{Enc}_{A^0, B^0}(C^0), \quad
+    \mathrm{Enc}_{A^0, B^1}(C^0), \quad
+    \mathrm{Enc}_{A^1, B^0}(C^0), \quad
+    \mathrm{Enc}_{A^1, B^1}(C^1),
+\end{align}
+    with the four ciphertexts \emph{shuffled} so their positions reveal
+    nothing;
+    \item the evaluator receives one label per input wire of its own
+          --- obtained by oblivious transfer, so the garbler does not
+          learn its input --- and walks the circuit gate by gate,
+          decrypting exactly one row per gate.
+\end{enumerate}
+At the end the evaluator learns the output labels and maps them back to bits.
+
+\begin{example}
+Evaluating the AND gate above with the evaluator's labels $(A^1, B^1)$:
+only the fourth row decrypts, yielding $C^1$, i.e.\ $1 \wedge 1 = 1$.
+Trying any other row fails to authenticate, so the evaluator learns exactly
+one output label.
+\end{example}
+
+\chapter{Secure Computation Protocols}
+
+\section{Yao for two parties}
+The garbled-circuit protocol is constant-round: one garbled circuit plus
+the OTs for the evaluator's inputs. Against a malicious evaluator it is
+already secure (it only sees the garbled circuit); against a malicious
+garbler one adds cut-and-choose (garbler sends many circuits, evaluator
+checks a random half) or authenticated garbling.
+
+\section{GMW for many parties}
+Goldreich--Micali--Wigderson: all parties hold secret shares of every input
+(additive or Shamir), and the parties evaluate the circuit gate by gate.
+XOR is local, AND needs one interaction:
+\begin{enumerate}
+    \item run 1-out-of-2 OT for every pair on random masks;
+    \item turn the AND of shared bits into the AND of random bits;
+    \item fix the result with the Beaver trick.
+\end{enumerate}
+
+\section{Multiplication with Beaver triples}
+Preprocessing gives shares of random $a$, $b$, and $c = ab$. To multiply
+shares $x = x_1 + x_2$ and $y = y_1 + y_2$:
+\begin{enumerate}
+    \item each party publishes $d_i = x_i - a_i$ and $e_i = y_i - b_i$;
+    \item everyone computes $d = x - a$ and $e = y - b$;
+    \item the output shares are
+          \begin{align}
+              z_i = c_i + d\, b_i + e\, a_i + [i = 1]\, d e.
+          \end{align}
+\end{enumerate}
+
+\begin{example}
+$x = 6 = 4 + 2$, $y = 5 = 3 + 2$, triple $a = 2 = 1 + 1$,
+$b = 3 = 2 + 1$, $c = 6 = 3 + 3$. Then $d = 4$, $e = 2$ and
+\begin{align}
+    z_1 &= 3 + 4 \cdot 2 + 2 \cdot 1 = 13, \\
+    z_2 &= 3 + 4 \cdot 1 + 2 \cdot 1 + 8 = 17,
+\end{align}
+with $z_1 + z_2 = 30 = 6 \cdot 5$: the shares of the product.
+\end{example}
 
 \chapter{Zero-Knowledge Proofs}
+
+A \emph{zero-knowledge proof} lets a prover convince a verifier that a
+statement is true without revealing anything beyond its truth. For an
+NP-statement with witness $w$:
+\begin{enumerate}
+    \item \emph{completeness}: an honest prover with a valid $w$ always convinces the verifier;
+    \item \emph{soundness}: a prover without $w$ can only cheat with small probability;
+    \item \emph{zero-knowledge}: the verifier can simulate the transcript alone --- it learns nothing about $w$.
+\end{enumerate}
+
+\section{Schnorr identification}
+With $h = g^x \pmod p$ public and $x$ secret: prover sends $t = g^r$,
+verifier sends a challenge $c$, prover answers $s = r + cx \bmod q$, and the
+verifier checks $g^s = t \cdot h^c$.
+\begin{enumerate}
+    \item \emph{completeness}: $g^{r+cx} = g^r \cdot (g^x)^c$.
+    \item \emph{soundness}: two answers $s, s'$ for the same $t$ with
+          challenges $c \neq c'$ reveal $x = (s - s')/(c - c')$.
+    \item \emph{zero-knowledge}: the verifier's view is simulated by
+          picking $s, c$ and setting $t = g^s h^{-c}$.
+\end{enumerate}
+The Fiat--Shamir transform replaces $c$ by $H(t \,\|\, \text{message})$,
+making it non-interactive (a signature) in the random-oracle model.
+
+\begin{application}
+Non-interactive ZK is everywhere: Schnorr/ECDSA-like signatures, zkSNARKs
+in blockchains (Groth16, PLONK), anonymous credentials, and the proofs of
+correctness inside malicious-secure MPC (each party proves that its shares
+are consistent).
+\end{application}
+
+Hands-on material lives in \texttt{MPC/Labs} (secret sharing and Schnorr).
 
 
 

@@ -1,0 +1,48 @@
+\documentclass[a4paper, 12pt]{book}
+\usepackage{InfoSec}
+
+\title{General \\ Lab 2 --- Risk Management}
+\author{Ahmed U. Ashraf}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents\label{toc}
+
+\chapter{Risk registers and ALE}
+
+\section{Objectives}
+By the end of this lab you should be able to
+\begin{enumerate}
+    \item score risks as likelihood $\times$ impact;
+    \item compute the annualized loss expectancy (ALE);
+    \item prioritize a register and audit your own machine for risk factors.
+\end{enumerate}
+
+\section{Files}
+\begin{description}
+    \item[\texttt{Lab-02-risk-management.ipynb}] --- the Python exercises;
+    \item[\texttt{lab-02.sh}] --- a quick risk checklist for this machine.
+\end{description}
+
+\section{Background}
+The annualized loss expectancy of a risk is
+\begin{align}
+    \mathrm{ALE} = \mathrm{SLE} \times \mathrm{ARO},
+\end{align}
+where SLE is the single loss expectancy and ARO the annualized rate of occurrence. Controls reduce ARO or SLE; their cost must be compared with the reduction.
+
+\section{Exercises}
+\begin{enumerate}
+    \item Build a register of five risks with likelihood, impact, and a control effectiveness in $[0,1]$.
+    \item Compute inherent and residual risk, and sort the register.
+    \item Compute ALE before and after a control that costs \$5\,000; is it worth it?
+    \item Map each register entry to a treatment: mitigate, transfer, accept, avoid.
+\end{enumerate}
+
+\section{Deliverables}
+An executed notebook.
+
+\end{document}

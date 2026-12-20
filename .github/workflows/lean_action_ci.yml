@@ -8,7 +8,7 @@ on:
       - 'Bibliography/**'
       - 'scripts/**'
       - 'Makefile'
-      - '1-Mathematical-Preliminaries/**'
+      - '01-Mathematical-Preliminaries/**'
       - '.github/workflows/**'
   pull_request:
     paths:
@@ -17,7 +17,7 @@ on:
       - 'Bibliography/**'
       - 'scripts/**'
       - 'Makefile'
-      - '1-Mathematical-Preliminaries/**'
+      - '01-Mathematical-Preliminaries/**'
       - '.github/workflows/**'
   workflow_dispatch:
 
@@ -46,10 +46,42 @@ jobs:
           python-version: '3.13'
       - name: Install dependencies
         run: |
-          python -m pip install -r 1-Mathematical-Preliminaries/Labs/requirements.txt
+          python -m pip install -r 01-Mathematical-Preliminaries/Labs/requirements.txt
           python -m pip install -r requirements-labs.txt
       - name: Execute all notebooks and labs
         run: make notebooks
+
+  lint:
+    name: LaTeX lint and spell check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install chktex and aspell
+        run: sudo apt-get update && sudo apt-get install -y chktex aspell aspell-en
+      - name: chktex (no new warnings)
+        run: |
+          # Noise for math-heavy notes is silenced: 1 (space after command),
+          # 2 (quotes), 3 (dash in math), 8 (wrong dash), 11/12/13 (spacing),
+          # 18/24/36 (parenthesis spacing), 26 (ldots), 29 (\times),
+          # 31/44 (user regexps).
+          silent="-n1 -n2 -n3 -n8 -n11 -n12 -n13 -n18 -n24 -n26 -n29 -n31 -n36 -n44"
+          count=$(for f in */*.tex; do chktex -q $silent "$f" 2>&1 || true; done | grep -cE 'Warning' || true)
+          baseline=$(cat .chktex-baseline)
+          echo "chktex warnings: $count (baseline: $baseline)"
+          if [ "$count" -gt "$baseline" ]; then
+            for f in */*.tex; do chktex -q $silent "$f" 2>&1 || true; done | grep -E 'Warning'
+            echo "::error::new chktex warnings; fix them or lower the baseline"
+            exit 1
+          fi
+      - name: spell check (advisory)
+        # Advisory for now: add false positives to Files/Style/wordlist.txt,
+        # then drop continue-on-error to make it blocking.
+        continue-on-error: true
+        run: |
+          for f in */*.tex; do
+            aspell --lang=en_US --mode=tex --list < "$f"
+          done | tr 'A-Z' 'a-z' | sort -u > /tmp/words.txt
+          comm -23 /tmp/words.txt <(grep -vE '^(#|$)' Files/Style/wordlist.txt | sort -u) || true
 
   secrets:
     name: Secret scan

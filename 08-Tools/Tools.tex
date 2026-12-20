@@ -1,7 +1,4 @@
-\documentclass[a4paper, 12pt]{book} % changed from scrbook
-% not using \documentclass[a4paper, twoside=semi]{scrreprt} anymore
-
-\usepackage{InfoSec}
+\documentclass[a4paper, 12pt]{InfoSecBook}
 
 
 %--- The documentation for the title can be found at: https://en.wikibooks.org/wiki/LaTeX/Title_Creation
@@ -15,14 +12,7 @@
 % \include{glossary}
 
 
-\maketitle
-%--- we would like to hyperlink each item in contensts page
-% \let\hypercontentsline=\contentsline
-% \renewcommand{\contentsline}[4]{\hypertarget{toc.#4}{}\hypercontentsline{#1}{#2}{#3}{#4}}
-%--- We print ToC: Table of Contents
-
-
-\tableofcontents\label{toc}
+\bookfrontmatter
 %--- We print the list of figures, this might go at the end.
 
 
@@ -49,13 +39,22 @@ OpenSSH is the reference implementation of the SSH protocol (Secure Shell): the 
 
 \section{The suite}
 \begin{enumerate}
-    \item \texttt{ssh} --- the client;
-    \item \texttt{sshd} --- the server daemon;
+    \item \texttt{ssh} --- the client: connects to a server, opens a shell or
+          runs a command, and forwards ports or X11;
+    \item \texttt{sshd} --- the server daemon: listens (port 22), authenticates
+          users, and provides shells, file transfer, and forwarding;
     \item \texttt{ssh-keygen} --- key generation and \texttt{known\_hosts}
-          management;
-    \item \texttt{ssh-agent} and \texttt{ssh-add} --- key caching;
-    \item \texttt{scp} and \texttt{sftp} --- file transfer;
-    \item \texttt{ssh-keyscan} --- collect server host keys.
+          management: creates, inspects, and converts keys, hashes host
+          names, and derives public keys from private ones;
+    \item \texttt{ssh-agent} and \texttt{ssh-add} --- key caching: keep
+          decrypted private keys in memory for the session so the
+          passphrase is typed once;
+    \item \texttt{scp} and \texttt{sftp} --- file transfer: \texttt{scp} is
+          the legacy ``cp over ssh'', \texttt{sftp} the interactive
+          subsystem;
+    \item \texttt{ssh-keyscan} --- collect server host keys: gathers public
+          host keys from many servers, e.g.\ to pre-populate
+          \texttt{known\_hosts}.
 \end{enumerate}
 
 \section{Protocol layers}
@@ -144,7 +143,8 @@ openssl verify -CAfile cert.pem cert.pem
     \item Generate an RSA private key: openssl genrsa -out yourdomain.key 2048
     \item Inspect a private key: openssl rsa -text -in yourdomain.key -noout
     \item Convert PEM certificate to DER: openssl x509 -inform PEM -in yourdomain.crt -outform DER -out yourdomain.der
-    \item Extract key from PKCS\#12 (.pfx): \verb|openssl pkcs12 -in yourdomain.pfx -nocerts -out yourdomain.key -nodes|
+    \item Extract key from PKCS\#12 (.pfx):
+          \verb|openssl pkcs12 -in yourdomain.pfx| \verb|-nocerts -out yourdomain.key -nodes|
 \end{enumerate}
 
 
@@ -805,12 +805,11 @@ cd myproject && lake build
 libraries and dependencies, and \texttt{lake-manifest.json} pins them.
 
 \section{In this repository}
-The proofs accompanying the Mathematical Preliminaries notes live in
-\texttt{Mathematical-Preliminaries/Lean-Files}:
-\texttt{LeanFiles/Primes.lean} contains a proof of the infinitude of
-primes with an explicit computable witness, \texttt{Main.lean} exercises it
-as an executable, and \texttt{.github/workflows/lean\_action\_ci.yml}
-builds everything in CI.
+The proofs accompanying the Mathematical Preliminaries notes used to live
+in a \texttt{Lean-Files} project next to them (with a proof of the
+infinitude of primes as a computable witness); that tree has since been
+removed from the repository. The \texttt{lean} binary is still what the
+Lean lab in \texttt{Tools/Labs} (Lab 15) drives directly.
 
 
 

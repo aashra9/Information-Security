@@ -26,6 +26,11 @@
 
 \usepackage[margin=1in]{geometry}
 
+% hyperref warns when a counter named H<...> is created (cryptocode defines
+% Hpclinenumber and friends). The warning is harmless, so filter it.
+\usepackage{silence}
+\WarningFilter{latex}{Command `\theH}
+
 
 
 % The etex package is no longer needed by modern LaTeX kernels (and warns
@@ -745,6 +750,8 @@
 % fancyhdr warns when the default 12pt headheight is too small for the
 % chosen fonts; reserve enough room up front.
 \setlength{\headheight}{14.5pt}
+% Let TeX stretch spaces a little more before it resorts to overfull lines.
+\setlength{\emergencystretch}{2em}
 \usepackage{multirow}
 
 \newcommand{\infosecversion}{8.3}

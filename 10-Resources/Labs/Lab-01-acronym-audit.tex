@@ -1,0 +1,45 @@
+\documentclass[a4paper, 12pt]{book}
+\usepackage{InfoSec}
+
+\title{Resources \\ Lab 1 --- Acronym Audit}
+\author{Ahmed U. Ashraf}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents\label{toc}
+
+\chapter{Auditing the abbreviation glossary}
+
+\section{Objectives}
+By the end of this lab you should be able to
+\begin{enumerate}
+    \item extract acronyms from any \TeX{} source with a regular expression;
+    \item compare them against the glossary in \texttt{Resources.tex};
+    \item report which acronyms are used but not defined.
+\end{enumerate}
+
+\section{Files}
+\begin{description}
+    \item[\texttt{Lab-01-acronym-audit.ipynb}] --- the Python exercises;
+    \item[\texttt{lab-01.sh}] --- the shell walkthrough.
+\end{description}
+
+\section{Exercises}
+\begin{enumerate}
+    \item Scan every \texttt{.tex} file of the repo for tokens like
+          \texttt{AEAD} or \texttt{ML-KEM} (2+ capitals, optionally with
+          digits and hyphens).
+    \item Extract the abbreviations already listed in the glossary tables of
+          \texttt{Resources.tex}.
+    \item Report used-but-not-listed acronyms with their frequency, and
+          listed-but-never-used ones.
+    \item Decide which of the missing ones deserve a glossary entry.
+\end{enumerate}
+
+\section{Deliverables}
+An executed notebook with the two reports.
+
+\end{document}
