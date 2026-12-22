@@ -48,7 +48,7 @@
 
 
 
-\chapter{Introduction}
+\chapter{Introduction}\label{ch:intro}
 
 
 Good references are \cite{katz2007introduction, rosulek2021joy, boneh2020graduate}. General references are \cite{pardo2013introduction, sharp2023introduction, paar2024understanding, delfs2002introduction, wu2016introduction, schwenk2022guide, kizza2005computer, manz2022encrypt, stinson2018cryptography, nielson2023discovering, von2015cryptoschool, klima2012cryptology, stinson1995introduction, stallings2006cryptography, dong2012cryptographic, de2022cryptography, easttom2019computer, van2021computer, konheim2007computer, sheikh2020comptia, banoth2023classical, vaudenay2006classical}
@@ -70,9 +70,18 @@ Cryptography uses mathematical algorithms and protocols to ensure the confidenti
 
 Cryptography is thus used to achieve three main security objectives:
 \begin{enumerate}
-    \item \emph{Confidentiality}: With encryption, it is possible to protect the confidentiality of messages so that only the owners of specific cryptographic keys can read them.
+    \item \emph{Confidentiality}: With encryption, it is possible to protect the confidentiality of messages so that only the owners of specific cryptographic keys can read them. \newline
+    Q: Can Alice and Bob prevent Eve from listening?
     \item \emph{Integrity}: Messages that are secured with a valid Message Authentication Code (MAC) are guaranteed not to have been altered in transit through the Internet (message integrity).
-    \item \emph{Authenticity}: Messages secured with a valid digital signature can only originate from a sender who knows the corresponding private key (message authentication). The authenticity of the communicating peers can be verified by appropriate authentication protocols (entity authentication).
+    \item \emph{Authenticity}: Messages secured with a valid digital signature can only originate from a sender who knows the corresponding private key (message authentication). The authenticity of the communicating peers can be verified by appropriate authentication protocols (entity authentication), for example TLS server authentication with X.509 certificates, SSH user authentication with public keys, or password-based login over a protected channel.\newline
+    Q: Can Bob be sure Eve did not send the message?\newline 
+    Q: Can Bob be sure Eve did not alter a message from Alice?
+\end{enumerate}
+
+Two further objectives often join the list:
+\begin{enumerate}
+    \item \emph{Non-repudiation}: a party cannot later deny having sent a message or performed an action --- digital signatures (with timestamps) provide evidence, which a MAC with a shared key cannot;
+    \item \emph{Availability}: services remain reachable when needed, defended against denial of service and backed by redundancy.
 \end{enumerate}
 
 
@@ -106,7 +115,7 @@ The plaintext and ciphertext messages are elements of $\EuScript{P}^*$ and $\EuS
 \begin{align}
     \mathbf{x} = x_1 x_2 \cdots x_{j}  \in \EuScript{P}^* \footnotemark 
 \end{align}
-and a cryptosystem $\mathscr{C}$, with encryption maps $e_k$, one can encrypt $\mathbf{x}$ with a key $k$ (as in \emph{Block cipher}\index{Block cipher}) by \footnotetext{These $x_i$ are either in $\EuScript{P}$ or in $\EuScript{P}^*$ themselves.}
+and a cryptosystem $\mathscr{C}$, with encryption maps $\enc_k$, one can encrypt $\mathbf{x}$ with a key $k$ (as in \emph{Block cipher}\index{Block cipher}) by \footnotetext{These $x_i$ are either in $\EuScript{P}$ or in $\EuScript{P}^*$ themselves.}
 \begin{align}
     \mathbf{y} = \enc_k(x_1) \enc_k(x_2) \cdots \enc_k(x_{j})
 \end{align}
@@ -167,7 +176,20 @@ ca.\ 500 BCE & Scytale (Sparta) & Transposition with a physical key (a rod) \\ \
 
 
 
-\chapter{Stream Cipher and Block Cipher}
+\section{Terminology}
+\emph{Cryptography} is the study of how to alter a message so that someone intercepting it cannot read it without the appropriate algorithm and key. Here are some terms associated with this that we would like to define before starting:
+\begin{longtable}{|l|p{10cm}|} \hline 
+    Cipher & A synonym for the algorithm used to transform plain text to cipher text. \\  \hline 
+    Cipher text & The coded or encrypted message. If your encryption is sufficiently strong, your cipher text should be secure  \\ \hline 
+    Cryptanalysis\footnote{Sometimes referred as \emph{code breaking}.} & the study of principles and methods of deciphering cipher text without knowing the key \\ \hline 
+    Decipher (decrypt) & Decipher and decrypt are synonyms. Both terms mean to convert the cipher text to plain text. \\ \hline 
+    Encipher (encrypt) &  Encipher and encrypt are synonyms. Both words mean to convert the plain text into cipher text. \\ \hline 
+    Key & The information, usually some sort of number, used with the algorithm to encrypt or decrypt the message.  \\ \hline 
+    Key space  & The total number of possible keys that could be used. \\ \hline 
+    Plain text & The original message—the information you want to secure. \\ \hline 
+\end{longtable}
+
+\chapter{Modes of operation}\label{ch:modes}
 
 
 \begin{table}[ht]
@@ -297,7 +319,7 @@ Because every block uses the same key and no state, ECB is
 \section{Cipher Block Chaining (CBC)}
 
 \begin{definition}
-\emph{Cipher Block Chaining}\index{Cipher Block Chaining (CBC)} (CBC) removes the determinism of ECB by making each ciphertext block depend on all previous ones. Fix an \emph{initialization vector} (IV) $c_0$ --- a block that need not be secret but must be unpredictable --- and set
+\emph{Cipher Block Chaining}\index{Cipher Block Chaining (CBC)} (CBC) removes the determinism of ECB by making each ciphertext block depend on all previous ones. Fix an \emph{initialization vector}\index{initialization vector} (IV) $c_0$ --- a block that need not be secret but must be unpredictable --- and set
 \begin{align}
     c_i &\setn \enc_k(m_i \oplus c_{i-1}), \\
     m_i &\setn \dec_k(c_i) \oplus c_{i-1}
@@ -609,7 +631,7 @@ pad used twice.
 
 CTR is the most flexible mode: blocks are independent, so it is fully
 parallelizable, allows random access, needs no padding, and the ciphertext
-has the length of the message. Decryption again uses $E_k$. The price is
+has the length of the message. Decryption again uses $\enc_k$. The price is
 that a counter value must never repeat under the same key --- a repeated
 nonce yields a two-time pad, with catastrophic consequences --- and CTR
 provides no integrity, since bit flips in the ciphertext translate directly
@@ -618,7 +640,25 @@ or inside an authenticated mode: GCM, for instance, is CTR combined with
 the GHASH authenticator.
 
 
+\begin{longtable}{|l|c|c|c|c|p{4.4cm}|}
+\hline
+\textbf{Mode} & \textbf{Enc. par.} & \textbf{Dec. par.} & \textbf{Pad} & \textbf{Err. prop.} & \textbf{Use when} \\ \hline
+ECB & yes & yes & yes & 1 block & single-block values only (key wrapping) \\ \hline
+CBC & no & yes & yes & 2 blocks & legacy, with a MAC; AEAD otherwise \\ \hline
+PCBC & no & no & yes & forever & legacy only (Kerberos v4) \\ \hline
+CFB & no & yes & no & resync & streaming without padding \\
+OFB & no & no & no & none & noisy links, keystream precomputable \\ \hline
+CTR & yes & yes & no & none & parallelism, random access \\
+GCM & yes & yes & no & none & default choice: AEAD \\
+\hline
+\end{longtable}
+Why choose: ECB leaks structure (never for multi-block data); CBC is the legacy standard but needs a MAC and padding; CFB/OFB/CTR are stream modes (no padding, length-preserving) that differ in parallelism, error propagation, and self-synchronization; GCM adds authentication, which none of the raw modes provide.
+
 \section{Key Derivation Functions (KDFs)}
+
+\subsection{Why a KDF}
+
+Raw key material is rarely usable as-is: a Diffie--Hellman shared secret is a group element (biased bits, unknown distribution), one secret often must become several keys (client/server, IVs), and passwords have far too little entropy. A KDF fixes all three: it \emph{extracts} uniform bits from a non-uniform source, \emph{expands} them into as many independent keys as needed (domain separation via labels), and for passwords is deliberately slow to resist guessing.
 
 \begin{definition}
     A \emph{key derivation function}\index{Key Derivation Function (KDF)}
@@ -669,7 +709,13 @@ openssl kdf -keylen 32 \
 \end{example}
 
 
-\chapter{Ciphers}
+\notebook{Lab-02-block-cipher-modes.ipynb}
+
+\chapter{Ciphers}\label{ch:ciphers}
+
+This chapter collects classical ciphers --- shift, substitution, affine, Hill, permutation, autokey --- as historical examples. They are all breakable, yet each illustrates a design idea (substitution, polyalphabetic keys, linearity, transposition) whose failure modes reappear in modern schemes: key-space size is not security, structure leaks, and linearity enables algebra.
+
+\index{cipher}
 \section{Shift cipher}
 \begin{definition}
     Let $G$ be an additive group (for example, $\mathbb{Z}$ or $\mathbb{Z}_n$). Let $\EuScript{P} = \EuScript{C} = G$ and $\EuScript{K}$ be a subset of $G$. Recall that $G$ acts on itself via translation (shift) and so does any subset, in particular $\EuScript{K}$, acts on $G$. We can define a \emph{shift cipher}, by setting:
@@ -816,7 +862,15 @@ shift, breakable by hand. Example: \texttt{URYYB JBEYQ} decodes to
     \begin{align}
         \dec_w(y) &= w^{-1}(y)
     \end{align}
-    where $w^{-1}$ is the inverse permutation to $w$. \textsf{Atbash cipher} is an example of a substitution cipher. 
+    where $w^{-1}$ is the inverse permutation to $w$. 
+\end{example}
+
+\begin{example}
+    (\textsf{Atbash}) The alphabet is reversed, $A \leftrightarrow Z$, $B \leftrightarrow Y$, \ldots, i.e.\ $x \mapsto 25 - x$ in $\mathbb{Z}_{26}$:
+    \begin{align}
+        \texttt{HELLO} \longmapsto \texttt{SVOOL},
+    \end{align}
+    and applying it twice returns \texttt{HELLO}. It is an involution, like ROT13, and equally insecure --- a substitution with a single fixed key.
 \end{example}
 
 
@@ -826,7 +880,7 @@ shift, breakable by hand. Example: \texttt{URYYB JBEYQ} decodes to
 
 \section{Affine cipher}
 
-\begin{example}
+\begin{definition}
     (\emph{English-alphabet}) \emph{Affine Cipher}: Let $\EuScript{P} = \EuScript{C} = \mathbb{Z}_{26}$, and let 
     \begin{align}
         \EuScript{K} &= \{(a, b) \in \mathbb{Z}_{26} \times \mathbb{Z}_{26}: \gcd(a, 26) = 1\}
@@ -839,16 +893,20 @@ shift, breakable by hand. Example: \texttt{URYYB JBEYQ} decodes to
     \begin{align}
         \dec_k(y) &= a^{-1}(y - b) \pmod{26}
     \end{align}
-    \textsf{ROT13} is an instance of an affine cipher.
+\end{definition}
+
+\begin{example}
+    With $(a, b) = (5, 8)$ --- $\gcd(5, 26) = 1$ so it is valid --- the message \texttt{AFFINE} encrypts letter by letter as $x \mapsto 5x + 8 \pmod{26}$:
+    \begin{align}
+        A&\mapsto 8, & F&\mapsto 7, & F&\mapsto 7, \\
+        I&\mapsto 22, & N&\mapsto 21, & E&\mapsto 2,
+    \end{align}
+    giving \texttt{IHHWVC}. Decryption needs $a^{-1} = 21$ (since $5 \cdot 21 = 105 \equiv 1$): $y \mapsto 21(y - 8)$, which returns \texttt{AFFINE}. There are only $\phi(26) \cdot 26 = 12 \cdot 26 = 312$ keys --- brute-forceable.
 \end{example}
 
-
 \section{Hill cipher}
-\begin{example}
-        (\emph{English-alphabet}) \emph{Hill Cipher}: Let $m \geq 2$ be an integer and let $\EuScript{P} = \EuScript{C} = (\mathbb{Z}_{26})^m$, and let 
-    % \begin{align}
-    %     \EuScript{K} &= \mathrm{GL}_m(\mathbb{Z}_{26}) = \{m\times m~\text{invertible matrices over}~\mathbb{Z}_{26}\}
-    % \end{align}
+\begin{definition}[Hill Cipher]
+    Let $m \geq 2$ be an integer and let $\EuScript{P} = \EuScript{C} = (\mathbb{Z}_{26})^m$, and let 
     For a key $A_k \in \EuScript{K}$, we define 
     \begin{align}
         \enc_k(x) &= A_k x
@@ -858,6 +916,23 @@ shift, breakable by hand. Example: \texttt{URYYB JBEYQ} decodes to
         \dec_k(y) &= y A_k^{-1}
     \end{align}
     where all operations are performed over $\mathbb{Z}_{26}$.
+\end{definition}
+\begin{example}
+    With the matrix $A_k = \begin{pmatrix} 3 & 3 \\ 2 & 5 \end{pmatrix}$ (over $\mathbb{Z}_{26}$), the message \texttt{HELP} splits into $HE$, $LP$ and each block is multiplied as a column vector:
+    \begin{align}
+        \begin{pmatrix} 3 & 3 \\ 2 & 5 \end{pmatrix}
+        \begin{pmatrix} 7 \\ 4 \end{pmatrix}
+        =
+        \begin{pmatrix} 33 \\ 34 \end{pmatrix}
+        \equiv
+        \begin{pmatrix} 7 \\ 8 \end{pmatrix},
+        \qquad
+        \begin{pmatrix} 3 & 3 \\ 2 & 5 \end{pmatrix}
+        \begin{pmatrix} 11 \\ 15 \end{pmatrix}
+        \equiv
+        \begin{pmatrix} 0 \\ 19 \end{pmatrix},
+    \end{align}
+    so \texttt{HELP} becomes \texttt{HIAT}. Decryption uses $A_k^{-1}$: here $\det A_k = 9$ and $\gcd(9, 26) = 1$, so the matrix is invertible modulo $26$. Being linear, it falls to known-plaintext attacks with a few blocks.
 \end{example}
 
 
@@ -878,6 +953,8 @@ A permutation cipher is a special case of a Hill cipher.
         \dec_{\pi}(y_1, y_2, \ldots, y_m) &\setn (y_{\pi^{-1}_1}, y_{\pi^{-1}_2}, \ldots, y_{\pi^{-1}_m})   
     \end{align}
 \end{definition}
+
+
 
 
 
@@ -904,69 +981,18 @@ A permutation cipher is a special case of a Hill cipher.
     extending the keystream with the recovered plaintext while decrypting.
 \end{definition}
 
-The idea (Vigen\`ere, 1586) avoids the short period of a repeating key, which
-is exactly what Kasiski's examination exploits. A \emph{ciphertext autokey}
-variant feeds back the ciphertext instead of the plaintext, which makes
-decryption self-synchronizing. Both variants are classical ciphers: they
-fall to frequency analysis and known-plaintext attacks, and are of
-historical interest only.
+
+
+The idea (Vigen\`ere, 1586) avoids the short period of a repeating key, which is exactly what Kasiski's examination exploits. A \emph{ciphertext autokey} variant feeds back the ciphertext instead of the plaintext, which makes decryption self-synchronizing. Both variants are classical ciphers: they fall to frequency analysis and known-plaintext attacks, and are of historical interest only.
 
 
 \section{Modes of Encryption}
 
+All block-cipher modes (ECB, CBC, PCBC, CFB, OFB, CTR) and their comparison are covered in Chapter~\ref{ch:modes}; see there for the definitions, examples, and when to use each; the classic reference is \cite{paar2024understanding}.
 
-\begin{enumerate}
-    \item \emph{Electronic CodeBook}(ECB): is the simplest block cipher mode of operation. It divides plaintext into fixed-size blocks and encrypts each independently using the same key. Because identical plaintext blocks always produce identical ciphertext blocks, it fails to hide data patterns and is generally insecure.
-    \item \emph{Cipher Block Chaining}(CBC): xors the plaintext with the prior ciphertext block. The first block must use an \emph{initialization vector}(IV) because there is no prior block.
-    \item \emph{Cipher FeedBack mode} (CFB): encrypts the previous ciphertext block and XORs the result with the plaintext, so the block cipher becomes a stream cipher. Decryption uses the encryption function, no padding is needed, and the receiver resynchronizes one block after an error.
-    \item  \emph{Output FeedBack mode} (OFB): repeatedly encrypts the previous keystream block (starting from an IV) to produce a keystream independent of the message, then XORs it with the plaintext. Errors do not propagate, but the keystream is periodic, so an IV must never be reused under the same key.
+\notebook{Lab-01-classical-ciphers.ipynb}
 
-
-\end{enumerate}
-
-
-
-
-
-The following modes create a stream cipher from a block cipher. 
-\begin{enumerate}
-    \item CounTeR mode (CTR): encrypts a counter (typically a nonce followed by a block index) to form the keystream, which is XORed with the message. It is fully parallelizable, allows random access, needs no padding, and turns the block cipher into a stream cipher --- but a counter value must never repeat under the same key.
-\end{enumerate}
-
-
-
-
-
-
-
-
-\section{Terminology}
-\emph{Cryptography} is the study of how to alter a message so that someone intercepting it cannot read it without the appropriate algorithm and key. Here are some terms associated with this that we would like to define before starting:
-\begin{longtable}{|l|p{10cm}|} \hline 
-    Cipher & A synonym for the algorithm used to transform plain text to cipher text. \\  \hline 
-    Cipher text & The coded or encrypted message. If your encryption is sufficiently strong, your cipher text should be secure  \\ \hline 
-    Cryptanalysis\footnote{Sometimes referred as \emph{code breaking}.} & the study of principles and methods of deciphering cipher text without knowing the key \\ \hline 
-    Decipher (decrypt) & Decipher and decrypt are synonyms. Both terms mean to convert the cipher text to plain text. \\ \hline 
-    Encipher (encrypt) &  Encipher and encrypt are synonyms. Both words mean to convert the plain text into cipher text. \\ \hline 
-    Key & The information, usually some sort of number, used with the algorithm to encrypt or decrypt the message.  \\ \hline 
-    Key space  & The total number of possible keys that could be used. \\ \hline 
-    Plain text & The original message—the information you want to secure. \\ \hline 
-\end{longtable}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-\chapter{Symmetric key cryptography}
+\chapter{Symmetric key cryptography}\label{ch:symm}
 
 Symmetric cryptography uses \emph{one} key for both directions: the sender
 encrypts with key $k$ and the receiver decrypts with the same key $k$. It is the workhorse of practical security --- every TLS session, disk encryption scheme, and messaging app ultimately runs a symmetric cipher, often after setting up the key with a public-key protocol.
@@ -975,8 +1001,8 @@ encrypts with key $k$ and the receiver decrypts with the same key $k$. It is the
     A \emph{symmetric cryptosystem} consists of a plaintext space
     $\EuScript{P}$, a ciphertext space $\EuScript{C}$, and a key space
     $\EuScript{K}$, together with encryption maps
-    $e_k \colon \EuScript{P} \to \EuScript{C}$ and decryption maps
-    $d_k \colon \EuScript{C} \to \EuScript{P}$ for each $k \in \EuScript{K}$,
+    $\enc_k \colon \EuScript{P} \to \EuScript{C}$ and decryption maps
+    $\dec_k \colon \EuScript{C} \to \EuScript{P}$ for each $k \in \EuScript{K}$,
     such that 
     \begin{align}
         \dec_k(\enc_k(m)) = m    
@@ -984,6 +1010,7 @@ encrypts with key $k$ and the receiver decrypts with the same key $k$. It is the
     for every $m \in \EuScript{P}$.
 \end{definition}
 
+\begin{figure}[H]
 \begin{center}
 \begin{tikzpicture}[
     box/.style={draw, rounded corners, minimum width=1.9cm, minimum height=1cm, align=center},
@@ -1003,8 +1030,9 @@ encrypts with key $k$ and the receiver decrypts with the same key $k$. It is the
     \draw[arrow, dashed] (keyB) -- (dec);
     \draw[<->, dashed] (keyA) -- node[above] {same secret key} (keyB);
 \end{tikzpicture} \\
-\small \emph{Symmetric encryption: one shared secret key, used in both directions.}
 \end{center}
+\caption{Symmetric encryption: one shared secret key, used in both directions.}
+\end{figure}
 
 \begin{definition}[One-Time Pad (OTP)]
     Take $\EuScript{P} = \EuScript{C} = \EuScript{K} = \{0,1\}^\ell$, choose
@@ -1062,10 +1090,10 @@ encrypts with key $k$ and the receiver decrypts with the same key $k$. It is the
 
 Use cases:
 \begin{enumerate}
-    \item Web browsing using HTTPS
-    \item Encrypted chat (WhatsApp and Signal)
-    \item Encrypted email (S/MIME and PGP)
-    \item File and disk encryption
+    \item Web browsing using HTTPS: TLS negotiates a session key (with ephemeral key exchange) and protects each HTTP record with an AEAD cipher --- confidentiality and integrity for every request and response, with the certificate authenticating the server.
+    \item Encrypted chat (WhatsApp and Signal): end-to-end encryption with a double ratchet --- each message uses a fresh symmetric key derived from a chain, providing forward secrecy and post-compromise security. The server never holds the keys.
+    \item Encrypted email (S/MIME and PGP): the message is encrypted to each recipient's public key and signed with the sender's; no ratchet, no forward secrecy, and metadata (sender, subject, time) stays unprotected. Key management is the hard part.
+    \item File and disk encryption: data at rest is encrypted with a symmetric key stored/derived elsewhere (password, TPM, OS keychain). It protects stolen disks and backups, not a running, unlocked machine. Full-disk modes (XTS) differ from per-file AEAD because they must work on arbitrary sector sizes without expansion.
 \end{enumerate}
 
 
@@ -1114,17 +1142,67 @@ The most common are:
           attack): The adversary $A$ may sign arbitrary messages and must
           produce a valid signature for a message it did not sign.
 \end{enumerate}
+Some further notions complete the picture:
+\begin{enumerate}
+    \item \emph{INT-CTXT} (ciphertext integrity): the adversary cannot create a \emph{new} ciphertext that decrypts validly --- the integrity half of AEAD.
+    \item \emph{IND-CCA3} (or AEAD security): IND-CCA plus INT-CTXT --- the modern target, achieved by GCM or ChaCha20-Poly1305.
+    \item \emph{Nonce-misuse resistance}: some schemes (SIV, GCM-SIV) stay secure if the nonce repeats, at some efficiency cost.
+    \item \emph{Key commitment}: a ciphertext decrypts to exactly one key's plaintext; without it (plain GCM, CBC), multi-key attacks can "decrypt" one ciphertext under many keys.
+\end{enumerate}
+
+\section{Authenticated encryption (AEAD)}\index{AEAD}\index{GCM}
+
+Confidentiality alone is not enough: a modified ciphertext must be \emph{rejected}, not decrypted into garbage. An AEAD scheme provides both secrecy and integrity:
+\begin{align}
+    (c, \tau) &\gets \mathrm{Enc}_k(m, ad), \\
+    m &\gets \mathrm{Dec}_k(c, \tau, ad),
+\end{align}
+where the tag $\tau$ authenticates the ciphertext \emph{and} the associated data $ad$ (headers, sequence numbers, ...) that is authenticated but not encrypted.
+
+The two standard examples:
+\begin{enumerate}
+    \item \emph{AES-GCM}: CTR encryption plus GHASH authentication --- hardware-accelerated, but catastrophically broken by nonce reuse;
+    \item \emph{ChaCha20-Poly1305}: a stream cipher plus a one-time MAC (Poly1305) --- fast in software, preferred on mobile devices.
+\end{enumerate}
+Both target IND-CCA3 security: the adversary can neither distinguish valid ciphertexts from forgeries (INT-CTXT) nor real encryptions from random (IND-CPA).
 
 
 
 
 
 
+\chapter{AES}\label{ch:aes}\index{AES}
 
-\chapter{AES}
+The \emph{Advanced Encryption Standard} (AES, FIPS 197 \cite{nist_fips197}) is a block cipher with 128-bit blocks and keys of 128, 192, or 256 bits. It was selected in 2001 from the Rijndael submission by Daemen and Rijmen, and is the default block cipher of the internet. Where is it used? Everywhere a fast block cipher is needed: TLS/QUIC records (AES-GCM), disk and file encryption (XTS-AES), Wi-Fi (CCMP in WPA2/WPA3), IPsec, SSH, password vaults, and inside hashes and DRBGs (AES-CMAC, CTR-DRBG). Hardware support (AES-NI, ARMv8 crypto extensions) makes it the default choice. 
 
-The \emph{Advanced Encryption Standard} (AES, FIPS 197) is a block cipher with 128-bit blocks and keys of 128, 192, or 256 bits. It was selected in 2001 from the Rijndael submission by Daemen and Rijmen, and is the default block cipher of the internet. Where is it used? Everywhere a fast block cipher is needed: TLS/QUIC records (AES-GCM), disk and file encryption (XTS-AES), Wi-Fi (CCMP in WPA2/WPA3), IPsec, SSH, password vaults, and inside hashes and DRBGs (AES-CMAC, CTR-DRBG). Hardware support (AES-NI, ARMv8 crypto extensions) makes it the default choice.
+One can find illustrations for AES at \url{https://legacy.cryptool.org/en/cto/aes-animation}, \url{https://vizcipher.com/aes-ecb},  \url{https://toolbox.lotusfa.com/experiments/aes-visualizer/}, \url{https://simewu.com/aes/}, \url{https://hsmkit.com/aes-encryption/},
 
+
+\begin{center}
+\begin{tikzpicture}[
+    box/.style={draw, rounded corners, minimum width=2.6cm, minimum height=0.9cm, align=center},
+    arrow/.style={->, thick}]
+    \node[box] (in) {plaintext (16 bytes)};
+    \node[box, below=0.45cm of in] (ark0) {AddRoundKey};
+    \node[box, below=0.45cm of ark0] (sub) {SubBytes};
+    \node[box, below=0.45cm of sub] (shift) {ShiftRows};
+    \node[box, below=0.45cm of shift] (mix) {MixColumns};
+    \node[box, below=0.45cm of mix] (ark) {AddRoundKey};
+    \node[box, below=0.45cm of ark] (last) {final round\\(no MixColumns)};
+    \node[box, below=0.45cm of last] (out) {ciphertext};
+    \node[box, right=1.5cm of ark] (key) {round key $r$};
+    \draw[arrow] (in) -- (ark0);
+    \draw[arrow] (ark0) -- (sub);
+    \draw[arrow] (sub) -- (shift);
+    \draw[arrow] (shift) -- (mix);
+    \draw[arrow] (mix) -- (ark);
+    \draw[arrow] (ark) -- (last);
+    \draw[arrow] (last) -- (out);
+    \draw[arrow, dashed] (key) -- (ark);
+    \draw[arrow, dashed] (key.north) |- (ark0.east);
+\end{tikzpicture} \\
+\small \emph{One AES round: SubBytes, ShiftRows, MixColumns, AddRoundKey --- repeated 10/12/14 times, with the round keys from the key schedule.}
+\end{center}
 \section{The state}
 
 AES operates on a \emph{state}: the 16 bytes of a block arranged in a
@@ -1143,24 +1221,40 @@ The state is \emph{column-major}: the 16 input bytes fill the matrix column by c
 \section{The round function}
 Each round applies four operations:
 \begin{enumerate}
-    \item \emph{SubBytes}: each byte is replaced by its image under the
+    \item $\mathsf{SubBytes}$: each byte is replaced by its image under the
           S-box, a fixed nonlinear permutation of 256 elements built from
           inversion in the field $\mathbb{F}_{2^8}$ and an affine map.
-    \item \emph{ShiftRows}: row $i$ is cyclically shifted left by $i$.
-    \item \emph{MixColumns}: each column is multiplied by a fixed invertible
-          matrix over $\mathbb{F}_{2^8}$.
-    \item \emph{AddRoundKey}: the state is XORed with a round key from the
+    \item $\mathsf{ShiftRows}$: row $i$ is cyclically shifted left by $i$.
+    \item $\mathsf{MixColumns}$: each column is multiplied by a fixed invertible matrix over $\mathbb{F}_{2^8}$.
+    \item $\mathsf{AddRoundKey}$: the state is XORed with a round key from the
           key schedule.
 \end{enumerate}
 SubBytes supplies confusion, ShiftRows and MixColumns supply diffusion. The
-number of rounds is 10 for a 128-bit key, 12 for 192-bit, and 14 for 256-bit.
-The first round applies AddRoundKey before the rounds, and the final round
-omits MixColumns. Decryption is the inverse operation with the reverse round
-keys.
+number of rounds is 10 for a 128-bit key, 12 for 192-bit, and 14 for 256-bit. The first round applies AddRoundKey before the rounds, and the final round omits MixColumns. Decryption is the inverse operation with the reverse round keys.
+
+\begin{algorithm}[H]
+    \caption{AES encryption (one block)}
+    \KwIn{plaintext block $p$ (16 bytes), key $K$}
+    \KwOut{ciphertext block $c$}
+    $\mathrm{roundkeys} \gets \mathrm{KeyExpansion}(K)$\;
+    $\mathrm{state} \gets p \oplus \mathrm{roundkeys}[0]$\;
+    \For{$r \gets 1$ \KwTo $N_r - 1$}{
+        $\mathrm{state} \gets \mathrm{SubBytes}(\mathrm{state})$\;
+        $\mathrm{state} \gets \mathrm{ShiftRows}(\mathrm{state})$\;
+        $\mathrm{state} \gets \mathrm{MixColumns}(\mathrm{state})$\;
+        $\mathrm{state} \gets \mathrm{state} \oplus \mathrm{roundkeys}[r]$\;
+    }
+    $\mathrm{state} \gets \mathrm{SubBytes}(\mathrm{ShiftRows}(\mathrm{state})) \oplus \mathrm{roundkeys}[N_r]$\;
+    \KwRet{$\mathrm{state}$}\;
+\end{algorithm}
+with $N_r = 10, 12, 14$ for 128-, 192-, and 256-bit keys.
+
+Complexity: the number of rounds is fixed by the key size, and each round is a constant amount of work on 16 bytes ($O(1)$ field operations, e.g.\ 16 S-box lookups and 4 MixColumns). So AES is $O(1)$ per block --- $O(|m|)$ for a message --- and \emph{linear} in the data length. In practice AES-NI hardware does 1--3 cycles per byte; pure table-based software needs 15--30. The key schedule is a one-time $O(1)$ cost per key.
+
 
 \section{Key schedule}
 The 128-bit key is expanded into 11 round keys of 16 bytes each. Words are
-extended one at a time; every fourth word goes through \emph{RotWord}, the
+extended one at a time; every fourth word goes through $\mathsf{RotWord}$, the
 S-box (SubWord), and an XOR with a round constant (Rcon). Similar schedules
 with more steps apply to 192- and 256-bit keys.
 
@@ -1209,16 +1303,109 @@ section).
 A reference to the \href{https://aesencryption.net/}{Online AES simulator} is provided for further exploration.
 
 
-\chapter{MACs}
+\chapter{Hash functions}\label{ch:hash}
+
+A hash function compresses a message of arbitrary length into a short fixed-length digest. In cryptography the digest must behave like a random fingerprint: easy to compute, hard to invert, hard to collide. Hashes are the glue of signatures (we sign the hash, not the message), MACs, KDFs, password storage, and content addressing.
+
+\begin{definition}
+    A \emph{hash function}\index{hash function} is a map $h \colon \{0,1\}^* \to \{0,1\}^\ell$ for a fixed output length $\ell$ (typically 224--512 bits).
+\end{definition}
+
+\section{Security properties}
+\begin{definition}
+    A hash function is
+    \begin{enumerate}
+        \item \emph{preimage resistant}\index{pre-image resistance} if, given $y$, finding any $x$ with $h(x) = y$ is hard;
+        \item \emph{second preimage resistant}\index{second pre-image resistance} if, given $x$, finding $x' \neq x$ with $h(x') = h(x)$ is hard;
+        \item \emph{collision resistant}\index{collision resistance} if finding \emph{any} pair $x \neq x'$ with $h(x) = h(x')$ is hard.
+    \end{enumerate}
+\end{definition}
+
+Collision resistance is the strongest and the hardest property: by the birthday paradox a collision is expected after about $2^{\ell/2}$ evaluations, versus $2^{\ell}$ for preimages. SHA-256 thus gives 128-bit collision security and 256-bit preimage security.
+
+\section{Merkle--Damg\aa rd construction}
+Process the message in blocks with a compression function: $H_i = f(H_{i-1}, m_i)$, starting from a fixed IV; the digest is the final state. MD5, SHA-1, and SHA-2 use it. Its weakness is \emph{length extension}: given $h(m)$ one can compute $h(m \,\|\, \mathrm{pad} \,\|\, m')$ without $m$, which is why $\mathrm{SHA256}(\mathrm{key} \,\|\, m)$ is a broken MAC and HMAC wraps the hash twice.
+
+\section{Sponge construction}
+The state has $b = r + c$ bits: absorb by XORing message blocks into the rate $r$ and applying a permutation $f$ to the whole state; squeeze reads from $r$. SHA-3 (Keccak) uses it; the \emph{capacity} $c$ bounds generic security at about $2^{c/2}$.
+
+\section{Standard hash functions and padding}
+
+SHA-256 (FIPS 180-4) and SHA3-256 (FIPS 202) are the standard choices; SHAKE128/256 are their extendable-output versions. The SHA-256 padding of a message of $L$ bits:
+
+\begin{center}
+\begin{bytefield}[bitwidth=1.2em]{32}
+    \bitheader{0, 7, 8, 23, 24, 31} \\
+    \bitbox{24}{message bytes (continued)} & \bitbox{8}{$1$} \\
+    \wordbox{1}{$0$ \ldots\ $0$} \\
+    \wordbox{1}{$L$ as a 64-bit big-endian integer} \\
+\end{bytefield} \\
+\small \emph{SHA-256 padding: append a 1 bit, zeros, and the 64-bit length, up to a multiple of 512 bits.}
+\end{center}
+
+\section{Uses}
+\begin{enumerate}
+    \item signatures: sign $h(m)$ (short, and binds the whole message);
+    \item MACs: HMAC (Chapter~\ref{ch:macs}) ($h$ twice with ipad/opad);
+    \item KDFs: HKDF (extract/expand with HMAC), PBKDF2;
+    \item passwords: slow salted KDFs (Argon2, bcrypt), \emph{never} a plain hash;
+    \item data structures: Merkle trees, hash tables, content addressing (Git, blockchains);
+    \item commitments: publish $h(m \,\|\, r)$ to commit without revealing.
+\end{enumerate}
+
+\section{Password hashing}
+
+Hashing a password with a fast hash is wrong: an attacker with the digest tries billions of candidates per second on a GPU. The correct recipe is a \emph{salted, slow, memory-hard} KDF:
+\begin{enumerate}
+    \item a random \emph{salt} per user --- it defeats precomputed tables and makes equal passwords hash differently;
+    \item a deliberately expensive function: PBKDF2 (iterate HMAC), bcrypt, scrypt, or Argon2id (memory-hard, the current recommendation);
+    \item parameters tuned so one hash takes about $0.1$--$1$\,s and tens of megabytes.
+\end{enumerate}
+What is stored is
+\begin{align}
+    (\text{algorithm}, \text{parameters}, \text{salt}, \text{digest}),
+\end{align}
+and verification recomputes the digest with the same parameters. In Python: \texttt{hashlib.scrypt(password, salt=salt, n=2**14, r=8, p=1)} or the \texttt{argon2-cffi} package. Never \texttt{sha256(password)}: rainbow tables and GPUs eat it for breakfast.
+
+\section{Attacks}
+\begin{enumerate}
+    \item \emph{birthday} collisions: $2^{\ell/2}$ work (MD5 broken since 2004, SHA-1 in 2017);
+    \item \emph{length extension} on Merkle--Damg\aa rd hashes;
+    \item \emph{rainbow tables}/dictionaries against unsalted fast password hashes.
+\end{enumerate}
+See \cite{stinson2018cryptography} for the formal treatment.
+
+\chapter{MACs}\label{ch:macs}\index{message authentication code}
 
 \section{MAC}
 
 
-Where are MACs used? Anywhere two parties share a key and one must know that a message really comes from the other, unmodified: TLS and SSH record protection (alone or inside AEAD), IPsec, encrypted storage, API webhooks and signed requests, and session tokens. They supply the integrity and authenticity parts of the CIA triad once a key is shared.
+ Anywhere two parties share a key and one must know that a message really comes from the other, unmodified, we use MACs. For example, in TLS and SSH record protection (alone or inside AEAD), IPsec, encrypted storage, API webhooks and signed requests, and session tokens. They supply the integrity and authenticity parts of the CIA triad once a key is shared.
 
 \begin{definition}
-    A \emph{message authentication code}\index{Message Authentication Code (MAC)} (MAC) is a triple $(\mathrm{Gen}, \mathrm{Mac}, \mathrm{Vrfy})$: $\mathrm{Gen}$ outputs a key $k$; $\mathrm{Mac}_k(m)$ outputs a tag $\tau$; and $\mathrm{Vrfy}_k(m, \tau) \in \{\mathrm{accept}, \mathrm{reject}\}$ decides validity, with $\mathrm{Vrfy}_k(m, \mathrm{Mac}_k(m)) = \mathrm{accept}$. The security notion is \emph{existential unforgeability under chosen-message attack} (EUF-CMA): without $k$, no adversary that has seen tags on many messages can produce a valid tag on a new one.
+    Let $\EuScript{K}$ denote the key space, $\EuScript{M}$ is the message space, and $\EuScript{T}$ is the tag space. A \emph{message authentication code}\index{Message Authentication Code (MAC)}\index{MAC} (MAC) is a mapping 
+    \begin{align}
+        \mathrm{Mac}: \EuScript{K} \times \EuScript{M} \to \EuScript{T}
+    \end{align}
+    along with a function $\mathrm{Verify}: \EuScript{K} \times \EuScript{M} \times \EuScript{T} \to \{\mathrm{accept}, \mathrm{reject}\}$ such that
+    \begin{align}
+        \mathrm{Verify}(k; m, t) &= \begin{cases}
+        \mathrm{accept} & \text{if } t = \mathrm{Mac}(k; m) \\
+        \mathrm{reject} & \text{otherwise} 
+    \end{cases}
+    \end{align}
+    that checks the validity of a tag. A \emph{nonce-based} MAC is where we add in a nonce in input.
 \end{definition}
+
+\begin{example}
+    \todo{insert a toy example of a MAC}
+\end{example}
+
+\begin{example}
+    \todo{insert another toy example of a MAC}
+\end{example}
+
+The security notion is \emph{existential unforgeability under chosen-message attack} (EUF-CMA): without $k$, no adversary that has seen tags on many messages can produce a valid tag on a new one.
 
 
 \begin{example}
@@ -1235,10 +1422,10 @@ Where are MACs used? Anywhere two parties share a key and one must know that a m
 
 
 \section{HMAC}
-Where are HMACs used? HMAC is the standard keyed hash: JWT (\texttt{HS256}/384/512), AWS Signature V4, the TLS 1.2 PRF, PBKDF2 and HKDF, IPsec, and OAuth request signing.
+HMAC is the standard keyed hash. Examples are JWT (\texttt{HS256}/384/512), AWS Signature V4, the TLS 1.2 PRF, PBKDF2 and HKDF, IPsec, and OAuth request signing.
 
 \begin{definition}
-    \emph{HMAC}\index{HMAC} is a MAC built from any hash $H$ with block size $b$: pad the key to $b$ bytes (zero-pad, or hash it first if too long) to get $K^{+}$, and set
+    HMAC\index{HMAC} \cite{katz2007introduction} is a MAC built from any hash $H$ with block size $b$: pad the key to $b$ bytes (zero-pad, or hash it first if too long) to get $K^{+}$, and set
     \begin{align}
         \mathrm{HMAC}_K(m) = H\big( (K^{+} \oplus \mathrm{opad}) \,\|\, H( (K^{+} \oplus \mathrm{ipad}) \,\|\, m ) \big),
     \end{align}
@@ -1267,6 +1454,10 @@ Where are HMACs used? HMAC is the standard keyed hash: JWT (\texttt{HS256}/384/5
     HKDF is HMAC twice: extract $=$ HMAC(salt, input) and expand $=$ HMAC(PRK,\allowbreak{} info $\|$ counter). The same HMAC construction therefore underpins the key derivation of TLS 1.3.
 \end{example}
 
+\section{Purpose}
+
+Informally, a MAC is secure if an adversay cannot compute valid tags without the key
+
 
 
 
@@ -1283,7 +1474,7 @@ Where are HMACs used? HMAC is the standard keyed hash: JWT (\texttt{HS256}/384/5
 
 
 
-\chapter{Public Key Cryptography}
+\chapter{Public Key Cryptography}\label{ch:pkc}
 
 Public-key (asymmetric) cryptography gives each party a \emph{key pair} $(\pi, \sigma)$, where $\pi$ is the public key that may be published, and $\sigma$ is the private key that must be kept secret. It solves the key distribution problem of symmetric cryptography,
 at the cost of being much slower --- which is why in practice it is used to
@@ -1296,8 +1487,9 @@ Instead of one shared key, we have two complementary operations:
     c &= \enc_{\pi}(m), \\
     m &= \dec_{\sigma}(c),
 \end{align}
-where $\pi$ is public and $\sigma$ is private. Anyone can encrypt to the owner of $\sigma$, but only the owner can decrypt. Swapping the roles gives signatures: only the owner of $\sigma$ can produce $s = \mathrm{Sign}_{\sigma}(m)$, and anyone can check it with $\pi$.
+where $\pi$ is public and $\sigma$ is private. Anyone can encrypt to the owner of $\sigma$, but only the owner can decrypt. Swapping the roles gives signatures (developed in Chapter~\ref{ch:sigs}): only the owner of $\sigma$ can produce $s = \mathrm{Sign}_{\sigma}(m)$, and anyone can check it with $\pi$.
 
+\begin{figure}
 \begin{center}
 \begin{tikzpicture}[
     box/.style={draw, rounded corners, minimum width=1.9cm, minimum height=1cm, align=center},
@@ -1316,9 +1508,10 @@ where $\pi$ is public and $\sigma$ is private. Anyone can encrypt to the owner o
     \draw[arrow, dashed] (pubkey) -- (enc);
     \draw[arrow, dashed] (privkey) -- (dec);
     \draw[->, dotted, thick] (pubkey.east) to[out=0, in=90] node[right, align=left] {publishable} (channel.north);
-\end{tikzpicture} \\
-\small \emph{Public key encryption: the encryption key $\pi$ can be published, only $\sigma$ must stay secret.}
+\end{tikzpicture} 
 \end{center}
+\caption{Public key encryption: the encryption key $\pi$ can be published, only $\sigma$ must stay secret.}
+\end{figure}
 
 
 \section{Hard problems}
@@ -1367,6 +1560,24 @@ Textbook RSA is deterministic and thus malleable\footnote{it means that you can 
 
 \section{Digital signatures}
 
+\begin{center}
+\begin{tikzpicture}[
+    box/.style={draw, rounded corners, minimum width=2.2cm, minimum height=0.9cm, align=center},
+    arrow/.style={->, thick}]
+    \node[box] (msg) {message $m$};
+    \node[box, right=1.0cm of msg] (hash) {$H(m)$};
+    \node[box, right=1.0cm of hash] (sign) {Sign\\(private)};
+    \node[box, right=1.0cm of sign] (pairsig) {$(m, \sigma)$};
+    \node[box, below=1.0cm of pairsig] (verify) {Verify\\(public)};
+    \node[box, left=1.0cm of verify] (result) {accept / reject};
+    \draw[arrow] (msg) -- (hash);
+    \draw[arrow] (hash) -- (sign);
+    \draw[arrow] (sign) -- (pairsig);
+    \draw[arrow] (pairsig) -- (verify);
+    \draw[arrow] (verify) -- (result);
+\end{tikzpicture} \\
+\small \emph{Signing: hash, then sign the hash. Verification recomputes the hash and checks $\sigma$ with the public key.}
+\end{center}
 \begin{definition}
     A \emph{signature scheme} is a triple $(\mathrm{Gen}, \mathrm{Sign},
     \mathrm{Verify})$ with 
@@ -1408,7 +1619,7 @@ TLS, SSH, and PGP all follow this recipe.
 
 
 
-\chapter{Keys}
+\chapter{Keys}\label{ch:keys}
 
 \section{Key generation}
 Key generation produces keys with the required entropy and structure:
@@ -1475,13 +1686,24 @@ The secret is chosen by the \emph{sender}'s algorithm (fresh randomness every ti
 \end{example}
 
 
-\chapter{DH protocol}
+\section{Key management}
 
-Diffie-Hellman (DH) is a mathematical protocol\footnote{A protocol can also be thought as a special case of an algorithm.} that allows two parties to securely establish a shared secret over an insecure public network. Once generated, this shared secret is typically used as an encryption key for faster symmetric algorithms like AES to communicate privately.
+Generating keys is the easy part; managing them is the hard part:
+\begin{enumerate}
+    \item \emph{storage}: private keys belong in an HSM (PKCS\#11), a TPM, a secure enclave, or the OS keychain --- never in a repository;
+    \item \emph{rotation}: short-lived keys limit damage; certificates renew via ACME;
+    \item \emph{envelope encryption}: a long-lived key-encryption key (KEK) held by the HSM wraps short-lived data-encryption keys (DEKs), so the DEKs can be rotated cheaply;
+    \item \emph{separation of duties}: the right to \emph{use} a key should differ from the right to \emph{export} it;
+    \item \emph{destruction}: cryptographic erasure --- delete the key and the ciphertext is unrecoverable.
+\end{enumerate}
+
+\chapter{DH protocol}\label{ch:dh}\index{Diffie--Hellman}
+
+Diffie-Hellman (DH) \cite{silverman2008introduction} is a mathematical protocol\footnote{A protocol can also be thought as a special case of an algorithm.} that allows two parties to securely establish a shared secret over an insecure public network. Once generated, this shared secret is typically used as an encryption key for faster symmetric algorithms like AES to communicate privately.
 
 DH is still in use today, but certain precautions have to be taken with respect to its building blocks. Authentication also needs to be implemented on top of DH to prevent man-in-the-middle threats.
 
-The mathematical basis for this algorithm is Discrete Logarithm Problem (DLP).
+The mathematical basis for this algorithm is Discrete Logarithm Problem (DLP). The elliptic-curve analogue (ECDH) is described in the Elliptic Curves chapter of \texttt{Mathematical-Preliminaries}.
 \usetikzlibrary{arrows.meta, calc, positioning}
 
 \noindent\resizebox{\linewidth}{!}{%
@@ -1549,6 +1771,21 @@ As message exchange:\newline
     Bob computes $K_B \gets A^{b} \bmod p$\;
     \Return{$K_A = K_B = g^{ab} \bmod p$}
 \end{algorithm}
+
+The same exchange as a message sequence chart:
+\begin{center}
+\begin{msc}{Diffie--Hellman key exchange}
+\declinst{alice}{Alice}{}
+\declinst{bob}{Bob}{}
+\mess{$(p, g)$}{alice}{bob}
+\nextlevel[2]
+\mess{$A = g^{a} \bmod p$}{alice}{bob}
+\mess{$B = g^{b} \bmod p$}{bob}{alice}
+\nextlevel[2]
+\mess{$K = B^{a} = g^{ab}$}{alice}{bob}
+\mess{$K = A^{b} = g^{ab}$}{bob}{alice}
+\end{msc}
+\end{center}
 
 
 \begin{example}[Small numbers]
@@ -1620,7 +1857,7 @@ $g^{bm_2}$ with Mallory. Fixes include signing the exchanged values with
 long-term keys (as in TLS with certificates), or using a pre-shared key or
 password to authenticate (as in PAKE protocols).
 
-\section{Pseudocode}
+\section{DH pseudocode}
 
 
 
@@ -1646,7 +1883,7 @@ lives in \texttt{Mathematical-Preliminaries/Lean-Files} for the number theory
 and in the \texttt{Cryptosystems/Labs} notebooks for the cipher modes.
 
 
-\section{Applications}
+\section{Applications of DH}
 
 \begin{application}
     TLS 1.3 handshakes: ephemeral (EC)DHE, today often the hybrid
@@ -1665,14 +1902,79 @@ and in the \texttt{Cryptosystems/Labs} notebooks for the cipher modes.
 \end{application}
 
 
-\chapter{RSA protocol}
+\section{ECDH in practice}
+
+Let us do an ephemeral ECDH exchange using OpenSSL.
+\begin{enumerate}
+\item Generate Alice's EC private key
+    \begin{lstlisting}[style=darkbash, language=bash]
+    openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out alice.pem
+    \end{lstlisting} 
+\item Generate Bob's EC private key
+    \begin{lstlisting}[style=darkbash, language=bash]
+    openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out bob.pem
+    \end{lstlisting} 
+\item Extract public keys
+    \begin{lstlisting}[style=darkbash, language=bash]
+    openssl pkey -in alice.pem -pubout -out alice_pub.pem
+    openssl pkey -in bob.pem -pubout -out bob_pub.pem
+    \end{lstlisting}
+\item Alice derives shared secret using Bob's public key
+    \begin{lstlisting}[style=darkbash, language=bash]
+    openssl pkeyutl -derive \
+  -inkey alice.pem \
+  -peerkey bob_pub.pem \
+  -out alice_secret.bin
+    \end{lstlisting}
+\item Bob derives shared secret using Alice's public key
+    \begin{lstlisting}[style=darkbash, language=bash]
+    openssl pkeyutl -derive \
+  -inkey bob.pem \
+  -peerkey alice_pub.pem \
+  -out bob_secret.bin
+    \end{lstlisting}
+\item Verify that both sides derived the same secret:
+    \begin{lstlisting}[style=darkbash, language=bash]
+    sha256sum alice_secret.bin bob_secret.bin
+    \end{lstlisting} 
+\end{enumerate}
+
+What is happening in principle is
+\begin{enumerate}
+    \item Alice creates \verb|(alice_private, alice_public)|.
+    \item Bob creates (\verb|bob_private, bob_public|).
+    \item Alice computes \verb|ECDH(alice_private, bob_public)|.
+    \item Bob computes \verb|ECDH(bob_private, alice_public)|.
+    \item Both obtain the same shared secret, which can then be fed into a \verb|KDF| to produce encryption keys.
+\end{enumerate}
+
+A Key Derivation Function (KDF) is a cryptographic algorithm that turns some input secret material into one or more cryptographic keys.
+
+    
 
 
-Rivest-Shamir-Adleman (RSA) is an asymmetric cryptographic algorithm used by modern computers that relies on factoring integers. What is it used for? Two things: encrypting a short secret (historically TLS key transport, where the client encrypts the premaster secret under the server's public key) and producing signatures (server certificates, code signing, email, JWT). In modern protocols RSA survives mostly as a signature scheme --- key transport was removed from TLS 1.3.
 
 
 
-\section{Key generation}
+
+
+
+
+
+
+% \chapter{References}
+
+%-- Computation Engineering by Ganesh Gopalakrishnan
+
+
+\chapter{RSA protocol}\label{ch:rsa}\index{RSA}
+
+
+Rivest-Shamir-Adleman (RSA) \cite{silverman2008introduction} is an asymmetric cryptographic algorithm used by modern computers that relies on factoring integers. What is it used for? Two things: encrypting a short secret (historically TLS key transport, where the client encrypts the premaster secret under the server's public key) and producing signatures (server certificates, code signing, email, JWT). In modern protocols RSA survives mostly as a signature scheme --- key transport was removed from TLS 1.3.
+
+
+
+\section{RSA key generation}
 
 
 \begin{enumerate}
@@ -1732,7 +2034,7 @@ post-quantum migration (e.g.\ ML-KEM) is planned for RSA-based systems.
 
 
 
-\section{Pseudocode}
+\section{RSA pseudocode}
 
 \begin{algorithm}[H]
     \caption{RSA}
@@ -1746,7 +2048,7 @@ post-quantum migration (e.g.\ ML-KEM) is planned for RSA-based systems.
 \end{algorithm}
 Encryption and signing are the same operation with different keys --- this is why textbook RSA must be padded: the padding is what distinguishes an encryption from a signature.
 
-\section{Applications}
+\section{Applications of RSA}
 
 \begin{application}
     TLS certificates and handshake signatures: RSA keys sign the server certificate and (in RSA key-exchange suites) transport the session key.
@@ -1760,7 +2062,59 @@ Encryption and signing are the same operation with different keys --- this is wh
     Code signing (Windows Authenticode, Java JAR signing) and tokens (JWT with \texttt{RS256}), where the verifier only needs the public key.
 \end{application}
 
-\chapter{Models of encryption}
+\chapter{Digital signatures}\label{ch:sigs}
+
+\begin{definition}
+    A \emph{signature scheme}\index{digital signature} is a triple $(\mathrm{Gen}, \mathrm{Sign}, \mathrm{Verify})$:
+    \begin{align}
+        (\mathrm{pubkey}, \mathrm{privkey}) &\gets \mathrm{Gen}(), \\
+        \sigma &\gets \mathrm{Sign}(\mathrm{privkey}, m), \\
+        \mathrm{Verify}(\mathrm{pubkey}, m, \sigma) &\in \{\mathrm{accept}, \mathrm{reject}\},
+    \end{align}
+    with $\mathrm{Verify}(\mathrm{pubkey}, m, \mathrm{Sign}(\mathrm{privkey}, m)) = \mathrm{accept}$ for all $m$.
+\end{definition}
+
+\section{The EUF-CMA security game}
+The standard notion is \emph{existential unforgeability under chosen-message attack}: the adversary may obtain signatures on messages of its choice and must still not forge one for a \emph{new} message. The game proceeds as follows:
+\begin{enumerate}
+    \item the challenger runs $\mathrm{Gen}$ and gives the adversary the public key;
+    \item the adversary queries $\mathrm{Sign}$ on messages $m_1, \ldots, m_q$ of its choice;
+    \item it outputs a pair $(m^*, \sigma^*)$;
+    \item it wins if $\mathrm{Verify}(\mathrm{pubkey}, m^*, \sigma^*)$ accepts and $m^*$ was never queried.
+\end{enumerate}
+Formally, with $\mathcal{Q}$ the set of queried messages:
+\begin{center}
+\procedure{$\mathrm{Exp}^{\mathrm{EUF\text{-}CMA}}_{\mathcal{A}, \Pi}(n)$}{%
+  (\mathrm{pubkey}, \mathrm{privkey}) \gets \mathrm{Gen}(1^n)\\
+  \mathcal{Q} \gets \emptyset\\
+  (m^*, \sigma^*) \gets \mathcal{A}^{\mathrm{Sign}(\mathrm{privkey}, \cdot)}(\mathrm{pubkey})\\
+  \pcreturn \mathrm{Verify}(\mathrm{pubkey}, m^*, \sigma^*) = \mathrm{accept} \wedge m^* \notin \mathcal{Q}
+}
+\end{center}
+
+\section{Hash-then-sign}
+In practice one signs $H(m)$, not $m$: the hash compresses the message (RSA can only sign values smaller than $n$) and binds every bit of it. Without hashing, an RSA signature would only cover short messages, and multiplicatively related messages would have related signatures.
+
+\section{Schemes}
+See \cite{katz2007introduction} for the formal definitions and proofs.
+\begin{enumerate}
+    \item RSA-PSS: $\sigma = (\mathrm{pad}(H(m)))^{d} \bmod n$, with randomized padding;
+    \item ECDSA/Ed25519: nonce-based group arithmetic --- never reuse the nonce;
+    \item ML-DSA (FIPS 204): the post-quantum option.
+\end{enumerate}
+
+\section{Certificates}
+A certificate is a signature by a CA over (subject name, public key, validity, extensions). Verifying a chain means checking signatures up to a trusted root --- exactly the PKI described in its own book.
+
+\section{Applications}
+\begin{enumerate}
+    \item code and software signing (Authenticode, apt/rpm repositories, macOS notarization);
+    \item documents and email (PGP and S/MIME signatures, PDF signing);
+    \item tokens and assertions (JWT with RS256, SAML);
+    \item git commits and releases (signed tags, published checksums).
+\end{enumerate}
+
+\chapter{Models of encryption}\label{ch:models}
 
 \section{Symmetric encryption model}
 \begin{figure}[H]
@@ -1798,6 +2152,15 @@ The use cases for that
 \begin{figure}[H]
     \includegraphics[scale=0.3]{../Files/Figures/publickeysign.png}
 \end{figure}
+
+Use cases of the public key signature model:
+\begin{enumerate}
+    \item code and software signing (Authenticode, apt/rpm repositories, macOS notarization);
+    \item certificates: the CA signs the server's public key and identity (TLS, S/MIME);
+    \item documents and email (PGP and S/MIME signatures, PDF signing);
+    \item git commits and releases (signed tags, published checksums);
+    \item tokens and assertions (JWT with RS256, SAML).
+\end{enumerate}
 
 
 \bibliographystyle{alpha}

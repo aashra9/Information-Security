@@ -26,6 +26,7 @@ This is my journey from theoretical to practical aspects of information security
 | --- | --- |
 | `make pdf` | TeX distribution with `pdflatex`, `bibtex`, `makeindex`, and `minted` (needs `-shell-escape`) |
 | `make labs` | the same TeX setup as `make pdf` |
+| `make combined` | the same TeX setup as `make pdf`, plus `pdfunite` (poppler) or `gs` |
 | `make notebooks` | Python 3 with `01-Mathematical-Preliminaries/Labs/requirements.txt` and `requirements-labs.txt` (pinned versions) |
 
 From the repository root:
@@ -34,6 +35,7 @@ From the repository root:
 make            # build all LaTeX books and the labs
 make pdf        # LaTeX books only
 make labs       # build every lab handout in */Labs/
+make combined   # build all books, then merge them into Information-Security.pdf
 make notebooks  # execute all notebooks (output in .notebook-check/)
 make clean      # remove generated LaTeX artifacts
 ```

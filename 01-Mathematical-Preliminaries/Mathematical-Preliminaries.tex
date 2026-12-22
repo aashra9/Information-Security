@@ -10,9 +10,10 @@
 % \subtitle{Version~\version}
 
 % Convenience macro to reference an accompanying Jupyter notebook in Labs/Notebooks/.
-\newcommand{\notebook}[1]{\begingroup\small\itshape
-    See the accompanying notebook~\href{run:./Labs/Notebooks/#1}{#1} in \texttt{Labs/Notebooks/}.%
-\endgroup}
+% Reference note for the sources behind a section.
+\newcommand{\sourceref}[1]{\par\noindent{\small\emph{Reference: #1.}\par}}
+
+\renewcommand{\notebookdir}{Labs/Notebooks}
 
 \begin{document}
 
@@ -80,17 +81,47 @@ The number 1 is (by definition) not considered prime. The number 2 is the only e
     with $0 \leq r < a$. In this case, we also say that $q$ and $r$ are, respectively, the quotient and the remainder of $b$ when it is divided by $a$. It is often said that $q$ and $r$ are the quotient and remainder of dividing $a$ into $b$. The notation $r \equiv b \pmod a$ is often used.
 \end{theorem}
 \begin{proof}
-    \emph{Existence}: consider the set
-    $S = \{b - qa : q \in \mathbb{Z},\ b - qa \geq 0\}$. It is nonempty
-    (since $a > 0$, choosing $q$ very negative makes $b - qa > 0$) and has a
-    smallest element $r = b - qa$ by well-ordering. If $r \geq a$, then
-    $r - a = b - (q+1)a$ is a smaller element of $S$ still, a contradiction.
-    Hence $0 \leq r < a$.
+    \emph{Existence}: consider the set $S = \{b - qa : q \in \mathbb{Z},\ b - qa \geq 0\}$. It is nonempty (since $a > 0$, choosing $q$ very negative makes $b - qa > 0$) and has a smallest element $r = b - qa$ by well-ordering. If $r \geq a$, then $r - a = b - (q+1)a$ is a smaller element of $S$ still, a contradiction. Hence $0 \leq r < a$.
 
     \emph{Uniqueness}: if $b = qa + r = q'a + r'$ with $0 \leq r, r' < a$,
     then $(q - q')a = r' - r$ with $|r' - r| < a$. So $a$ divides $r' - r$
     with $|r' - r|$ smaller than $a$, forcing $r' = r$ and hence $q' = q$.
 \end{proof}
+
+\begin{algorithm}[H]
+    \caption{Euclidean algorithm}
+    \KwIn{Integers $a \geq b \geq 0$, not both zero}
+    \KwOut{$\gcd(a, b)$}
+    \While{$b \neq 0$}{
+        $(a, b) \gets (b,\ a \bmod b)$\;
+    }
+    \KwRet{$a$}\;
+\end{algorithm}
+
+\begin{algorithm}[H]
+    \caption{Extended Euclidean algorithm}
+    \KwIn{Integers $a, b$}
+    \KwOut{$(g, s, t)$ with $g = \gcd(a, b) = sa + tb$}
+    $(r_0, r_1) \gets (a, b)$; $(s_0, s_1) \gets (1, 0)$; $(t_0, t_1) \gets (0, 1)$\;
+    \While{$r_1 \neq 0$}{
+        $q \gets \lfloor r_0 / r_1 \rfloor$\;
+        $(r_0, r_1) \gets (r_1,\ r_0 - q r_1)$\;
+        $(s_0, s_1) \gets (s_1,\ s_0 - q s_1)$\;
+        $(t_0, t_1) \gets (t_1,\ t_0 - q t_1)$\;
+    }
+    \KwRet{$(r_0, s_0, t_0)$}\;
+\end{algorithm}
+
+Analysis: each iteration replaces $(a, b)$ by $(b, a \bmod b)$ with
+$a \bmod b < b$, so the second component strictly decreases and the loop
+runs at most $O(\log \min(a, b))$ times (Lam\'e's theorem below). Each
+iteration is one integer division, $O(n^2)$ bit operations for $n$-bit
+numbers, so the total is $O(n^3)$ bit operations in the worst case. The
+extended version performs the same iterations with a constant amount of
+extra arithmetic and returns $s, t$ with $sa + tb = g$ --- which is how
+modular inverses and CRT are computed in practice.
+
+
 
 \begin{example}
     Dividing $42$ by $17$: $\;42 = 2 \cdot 17 + 8$, so the quotient is $2$
@@ -165,7 +196,40 @@ The number 1 is (by definition) not considered prime. The number 2 is the only e
     so $21 = s \cdot 1071 + t \cdot 462$ with $(s, t) = (-3, 7)$.
 \end{example}
 
-Applications in practical cryptography: the Euclidean algorithm computes $\gcd$ in logarithmic time, and its extended version produces modular inverses ($d = e^{-1} \bmod \varphi(n)$ in RSA key generation), checks coprimality of the multiplier in affine ciphers, and implements the Chinese remainder theorem. The fact that $\mathbb{Z}_n$ is a field if and only if $n$ is prime is exactly the statement that every nonzero element has a gcd of $1$ with $n$.
+\begin{theorem}[Lam\'e's theorem, 1844]
+    Let $a \geq b > 0$ and let $n$ be the number of divisions performed by the
+    Euclidean algorithm on $(a, b)$. Then
+    \begin{align}
+        b \geq F_{n+1},
+    \end{align}
+    where $F_1 = F_2 = 1$, $F_{k} = F_{k-1} + F_{k-2}$ is the Fibonacci
+    sequence.
+\end{theorem}
+\begin{proof}
+    Let $r_0 = a$, $r_1 = b$, and $r_{i-1} = q_i r_i + r_{i+1}$ with
+    $r_{n+1} = 0$ be the divisions. For $i \geq 2$ we have $q_i \geq 1$, so
+    $r_{i-1} \geq r_i + r_{i+1}$, and the last quotient satisfies
+    $q_n \geq 2$ (since $r_{n-1} > r_n$). Working backwards:
+    $r_n \geq 1 = F_2$, \; $r_{n-1} = q_n r_n \geq 2 = F_3$, and
+    $r_{i-1} \geq r_i + r_{i+1}$ gives $r_{i-1} \geq F_{n-i+3}$ by induction.
+    For $i = 1$: $b = r_1 \geq F_{n+1}$.
+\end{proof}
+Implication: since $F_{n+1} \approx \phi^{n+1}/\sqrt{5}$ with
+$\phi = (1+\sqrt5)/2$, we get $n \lesssim 1.44 \log_2 b + O(1)$, i.e.\ at
+most about $5$ times the number of decimal digits of $b$. The bound is
+tight: consecutive Fibonacci numbers force the worst case, since every
+quotient is then $1$ (all remainders are as large as possible).
+
+Complexity discussion: the Euclidean algorithm on $n$-bit inputs performs
+$O(n)$ divisions; with schoolbook division this is $O(n^3)$ bit operations
+(and $O(n^2)$ with fast division). The extended version does the same
+number of iterations, each with a constant number of multiplications by
+the quotient --- the same asymptotic bound. Faster variants (binary gcd,
+Lehmer's, or subquadratic half-gcd) improve the constant or the exponent,
+but for cryptographic sizes the plain algorithm is already fast: 2048-bit
+gcds take microseconds. Memory is $O(n)$ bits.
+
+Applications in practical cryptography: the Euclidean algorithm computes $\gcd$ in logarithmic time, and its extended version produces modular inverses ($d = e^{-1} \bmod \phi(n)$ in RSA key generation), checks coprimality of the multiplier in affine ciphers, and implements the Chinese remainder theorem. The fact that $\mathbb{Z}_n$ is a field if and only if $n$ is prime is exactly the statement that every nonzero element has a gcd of $1$ with $n$.
 
 
 
@@ -200,7 +264,7 @@ Applications in practical cryptography: the Euclidean algorithm computes $\gcd$ 
     Primality is essential: $6 \mid 3 \cdot 4 = 12$, yet $6 \nmid 3$ and $6 \nmid 4$. The lemma fails because $6$ is composite --- its prime factors $2$ and $3$ are split between the two factors.
 \end{example}
 
-\begin{theorem}
+\begin{theorem}\label{thm:fta}
     (\emph{Fundamental Theorem of Arithmetic}\index{Fundamental Theorem of Arithmetic}) Every positive integer $n > 1$ can be expressed as a product of primes (with perhaps only one factor), that is
     \begin{align}
         n = p_1^{k_1} p_2^{k_2} \cdots p_{\ell}^{k_\ell}
@@ -305,14 +369,58 @@ Let
 \begin{align}
     \pi(x) &\defn \#\bigg\{ p~\text{prime}: p \leq x\bigg\}
 \end{align}
-There is the following famous result on the distribution of primes. It is called the Prime Number Theorem and was proven by Hadamard and
-de la Vall\'ee Poussin.
+There is the following famous result on the distribution of primes. It is called the \emph{Prime Number Theorem}\index{Prime Number Theorem} and was proven by Hadamard and de la Vall\'ee Poussin.
 \begin{theorem}
     (The Prime Number Theorem) 
     \begin{align}
         \lim_{x \rightarrow \infty} \pi(x) \frac{\ln(x)}{x} = 1
     \end{align}
 \end{theorem}
+\begin{proof}
+    Sketch (the full proof is genuinely hard --- Hadamard and de la Vall\'ee Poussin, 1896):
+    \begin{enumerate}
+        \item define the Chebyshev function
+              $\psi(x) = \sum_{p^k \leq x} \ln p$; then $\pi(x) \sim x/\ln x$
+              is equivalent to $\psi(x) \sim x$;
+        \item $\psi(x) = \sum_{n \leq x} \Lambda(n)$ where $\Lambda$ is the
+              von Mangoldt function, and Perron's formula expresses the
+              partial sum as a contour integral of
+              $-\frac{\zeta'}{\zeta}(s)\frac{x^s}{s}$;
+        \item $\zeta(s)$ has no zeros with $\Re(s) = 1$ (the key step), so the
+              integral reduces to the pole at $s = 1$, giving
+              $\psi(x) \sim x$ by a Tauberian argument (Wiener--Ikehara).
+    \end{enumerate}
+    An elementary proof (Erd\H{o}s and Selberg, 1949) avoids complex analysis but is not shorter.
+\end{proof}
+
+\begin{example}
+    $\pi(1000) = 168$, while $1000/\ln 1000 \approx 144.8$ (16\% off).
+    $\pi(10^6) = 78\,498$ vs $72\,382$ (8\%), and
+    $\pi(10^9) = 50\,847\,534$ vs $48\,254\,942$ (5\%): the relative error
+    shrinks slowly, as the theorem promises.
+\end{example}
+
+\begin{example}
+    In cryptography the asymptotic matters: near $2^{2048}$,
+    $\ln N \approx 1419.6$, so about $1$ in $1420$ integers is prime (and
+    $1$ in $710$ odd ones) --- that is why generating a 2048-bit prime takes
+    only a few thousand candidate tests.
+\end{example}
+
+\begin{center}
+\begin{tikzpicture}[x=0.08cm, y=0.15cm]
+    \draw[->] (0,0) -- (105,0) node[right, font=\scriptsize] {$x$};
+    \draw[->] (0,0) -- (0,29) node[above, font=\scriptsize] {$\pi(x)$};
+    \foreach \p [count=\k] in {2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97} {
+        \draw[thick, blue] (\p-1, \k-1) -- (\p, \k-1) -- (\p, \k);
+    }
+    \draw[thick, red, domain=3:100, samples=100] plot (\x, {\x/ln(\x)});
+    \node[blue, font=\scriptsize, right] at (99, 26) {$\pi(x)$};
+    \node[red, font=\scriptsize, right] at (60, 22) {$x/\ln x$};
+\end{tikzpicture} \\
+\small \emph{$\pi(x)$ (step, blue) and $x/\ln x$ (smooth, red) up to $100$: close in size, and their ratio tends to $1$.}
+\end{center}
+
 
 In other words, for large number $x$, we have 
 \begin{align}
@@ -324,6 +432,28 @@ The following is corollary of the Prime Number Theorem.
 \begin{corollary}
     The frequency of primes among the numbers in the magnitude of $x$ is approximately  $\dfrac{1}{\ln(x)}$.
 \end{corollary}
+\begin{proof}
+    Divide the statement of the Prime Number Theorem by $x$:
+    \begin{align}
+        \frac{\pi(x)}{x} = \frac{\pi(x)}{x/\ln x} \cdot \frac{1}{\ln x}
+        \longrightarrow 1 \cdot \frac{1}{\ln x}.
+    \end{align}
+    The left side is exactly the frequency of primes among the integers up to $x$.
+\end{proof}
+
+
+\begin{example}
+    At $x = 10^6$: $1/\ln x \approx 7.24\%$, and the true frequency is
+    $78\,498/10^6 = 7.85\%$. At $10^9$: $4.82\%$ predicted, $5.08\%$ actual.
+\end{example}
+
+
+\begin{example}
+    At $x = 2^{1024}$: $1/\ln x = 1/(1024 \ln 2) \approx 1/709.8$, i.e.\ about
+    $0.14\%$ of all numbers (and $0.28\%$ of odd ones) are prime --- the
+    practical density for key generation.
+\end{example}
+
 
 
 \begin{theorem}
@@ -331,10 +461,56 @@ The following is corollary of the Prime Number Theorem.
 prime $p$ such that $n < p < 2n - 2$.
 \end{theorem}
 
+\begin{proof}
+    (Erd\H{o}s, 1932) Suppose $n \geq 2$ and no prime satisfies $n < p \leq 2n$, and set $N = \binom{2n}{n}$.
+    \begin{enumerate}
+        \item \emph{Lower bound:} $N$ is the largest of the $2n+1$ binomial coefficients summing to $4^n$, hence $(2n+1)N \geq 4^n$.
+        \item \emph{Exponents:} if $p^{r} \,\|\, N$ then
+              \begin{align}
+                  r = \sum_{j \geq 1} \left( \left\lfloor \frac{2n}{p^j} \right\rfloor - 2 \left\lfloor \frac{n}{p^j} \right\rfloor \right),
+              \end{align}
+              and each bracket is $0$ or $1$, so $r \leq \lfloor \log_p 2n \rfloor$ and $p^r \leq 2n$.
+        \item \emph{No prime factors in $(2n/3, n]$:} for such $p$, $(2n)!$ contains $p$ and $2p$ while $(n!)^2$ contains $p$ exactly twice --- the exponent is $0$. Under our assumption every prime factor of $N$ is thus $\leq 2n/3$.
+        \item \emph{Upper bound:} primes $p \leq \sqrt{2n}$ are at most $\sqrt{2n}$ many, each contributing $\leq 2n$; primes $\sqrt{2n} < p \leq 2n/3$ have $r = 1$, and their product is at most $\prod_{p \leq 2n/3} p \leq 4^{2n/3}$ (Chebyshev's bound, itself proved from $\binom{2m}{m} < 4^m$). Hence
+              \begin{align}
+                  N \leq (2n)^{\sqrt{2n}} \cdot 4^{2n/3}.
+              \end{align}
+        \item \emph{Contradiction:} combining the bounds,
+              \begin{align}
+                  4^{n/3} \leq (2n+1)(2n)^{\sqrt{2n}},
+              \end{align}
+              which is false for $n \geq 468$ (the right side grows like $2^{O(\sqrt{n}\log n)}$). For $n < 468$ the claim is checked directly from a table of primes.
+    \end{enumerate}
+\end{proof}
+
+\begin{example}
+    $n = 2$: the prime $3$ satisfies $2 < 3 < 4$. For $n = 10$: $11$. For $n = 100$: $101$ (and many more up to $199$).
+\end{example}
+
+\begin{example}
+    The postulate guarantees that searching for a prime in $(n, 2n)$ --- as done when generating cryptographic primes from random candidates --- always has something to find, and bounds the interval's width by a factor of $2$.
+\end{example}
+
 \begin{theorem}
     There are arbitrarily large gaps between consecutive primes.
 \end{theorem}
 
+\begin{proof}
+    For any $k$, the $k$ consecutive integers
+    \begin{align}
+        (k+1)! + 2,\ (k+1)! + 3,\ \ldots,\ (k+1)! + k + 1
+    \end{align}
+    are all composite: $(k+1)! + j$ is divisible by $j$ for each $2 \leq j \leq k+1$, and it is larger than $j$. So after $(k+1)!+1$ there is a gap of at least $k$ with no prime.
+\end{proof}
+
+\begin{example}
+    $k = 5$: $6! = 720$, and $722, 723, 724, 725, 726$ are all composite ($722 = 2 \cdot 361$, $723 = 3 \cdot 241$, $724 = 4 \cdot 181$, $725 = 25 \cdot 29$, $726 = 6 \cdot 121$) --- five composites in a row.
+\end{example}
+
+
+\begin{example}
+    The construction is far from optimal: it shows that gaps grow without bound, but the first gap after $10^9$ is tiny by comparison. In practice gaps of size $g$ appear near $x$ roughly like a Poisson process with mean $\ln x$.
+\end{example}
 
 \begin{proposition}
     The number of positive divisors of $n$ is
@@ -342,6 +518,14 @@ prime $p$ such that $n < p < 2n - 2$.
         d(n) &= (k_1 + 1)(k_2 + 1) \cdots (k_\ell +1)
     \end{align}
 \end{proposition}
+
+\begin{proof}
+    By the Fundamental Theorem of Arithmetic (Theorem~\ref{thm:fta}) every divisor of
+    $n = p_1^{k_1} \cdots p_\ell^{k_\ell}$ is uniquely of the form
+    $p_1^{j_1} \cdots p_\ell^{j_\ell}$ with $0 \leq j_i \leq k_i$. The
+    exponents are chosen independently --- $k_i + 1$ choices for the $i$-th
+    prime --- so the number of divisors is the product.
+\end{proof}
 
 
 \begin{proposition}
@@ -361,8 +545,37 @@ prime $p$ such that $n < p < 2n - 2$.
     \end{align}
 \end{proposition}
 
+\begin{proof}
+    Let $v_p(m)$ be the exponent of the prime $p$ in $m$. Then
+    $p^{v_p(a)} \mid b$ iff $v_p(a) \leq v_p(b)$, so a common divisor of $a$
+    and $b$ is exactly a product $\prod p^{v_p}$ with $v_p \leq \min(v_p(a), v_p(b))$
+    --- the greatest one takes the maximum exponent, $\min$. Symmetrically the
+    smallest common multiple takes $\max$. Since
+    $\min(j, k) + \max(j, k) = j + k$ for every prime, the two products
+    multiply to $a \cdot b$.
+\end{proof}
+
+
 \begin{example}
-    Take $a = 84 = 2^2 \cdot 3 \cdot 7$ and $b = 30 = 2 \cdot 3 \cdot 5$. Writing both with a common set of primes $\{2,3,5,7\}$:
+    $84 = 2^2 \cdot 3 \cdot 7$ and $30 = 2 \cdot 3 \cdot 5$:
+    $\gcd = 2 \cdot 3 = 6$, $\lcm = 2^2 \cdot 3 \cdot 5 \cdot 7 = 420$, and
+    $6 \cdot 420 = 2520 = 84 \cdot 30$.
+\end{example}
+
+
+\begin{example}
+    $600 = 2^3 \cdot 3 \cdot 5^2$ and $315 = 3^2 \cdot 5 \cdot 7$:
+    $\gcd = 3 \cdot 5 = 15$ and $\lcm = 2^3 \cdot 3^2 \cdot 5^2 \cdot 7 = 12\,600$,
+    with $15 \cdot 12\,600 = 189\,000 = 600 \cdot 315$.
+\end{example}
+
+\begin{example}
+    Take 
+    \begin{align}
+        a &= 84 = 2^2 \cdot 3 \cdot 7 \\
+        b &= 30 = 2 \cdot 3 \cdot 5
+    \end{align}
+    Writing both with a common set of primes $\{2,3,5,7\}$:
     \begin{align}
         84 &= 2^2 \cdot 3^1 \cdot 5^0 \cdot 7^1 \\
         30 &= 2^1 \cdot 3^1 \cdot 5^1 \cdot 7^0
@@ -384,6 +597,8 @@ prime $p$ such that $n < p < 2n - 2$.
 
 \section{Modular arithmetic}
 
+Why this section: most cryptography happens in $\mathbb{Z}_n$ (and later in finite fields $\mathbb{F}_q$). Which elements are invertible, when $\mathbb{Z}_n$ is a field, and how to solve congruences is exactly the structure that RSA, Diffie--Hellman, and their attacks rely on.
+
 A nonempty set $I \subseteq \mathbb{Z}$ is called an \emph{ideal}\index{ideal} in $\mathbb{Z}$ if the following two conditions hold:
 \begin{enumerate}
     \item For all $a, b \in I$, we have $a + b \in I$, and
@@ -391,9 +606,38 @@ A nonempty set $I \subseteq \mathbb{Z}$ is called an \emph{ideal}\index{ideal} i
 \end{enumerate}
 In other words, the set $I$ is closed under addition, as well as under multiplication by any integer (and not just under multiplication by numbers belonging to $I$).
 
+\begin{example}
+    $n\mathbb{Z} = \{ nk : k \in \mathbb{Z} \}$ is an ideal for every $n$: the sum of two multiples of $n$ is a multiple, and any integer times a multiple is a multiple.
+\end{example}
+
+\begin{example}
+    In $\mathbb{Z}$ every ideal is of this form: given an ideal $I \neq \{0\}$, let $n$ be its smallest positive element; dividing any $m \in I$ by $n$ gives a remainder $m - qn \in I$ smaller than $n$, so it must be $0$ --- hence $I = n\mathbb{Z}$. (This is why ideals are the right abstraction for the Chinese remainder theorem.)
+\end{example}
+
+
+\begin{example}
+    $6\mathbb{Z} \subseteq 2\mathbb{Z}$ (multiples of $6$ are even), but
+    $2\mathbb{Z} \not\subseteq 6\mathbb{Z}$. An ideal can also generate a smaller
+    one: the intersection $2\mathbb{Z} \cap 3\mathbb{Z} = 6\mathbb{Z}$.
+\end{example}
+
 \begin{proposition}
     Every ideal in $\mathbb{Z}$ is principal.
 \end{proposition}
+\begin{proof}
+    Let $I$ be an ideal. If $I = \{0\}$ then $I = 0\mathbb{Z}$. Otherwise let $n$
+    be the smallest positive element of $I$ (well-ordering). For any $m \in I$
+    write $m = qn + r$ with $0 \leq r < n$; since $m, qn \in I$ we have
+    $r = m - qn \in I$, and minimality of $n$ forces $r = 0$. Hence
+    $I = n\mathbb{Z}$.
+\end{proof}
+
+\begin{example}
+    The ideal generated by $12$ and $18$ is all integer combinations
+    $12s + 18t = 6\mathbb{Z}$ --- in $\mathbb{Z}$ the generator is the gcd.
+\end{example}
+
+
 
 A principal ideal $a\mathbb{Z}$ of $\mathbb{Z}$ will also sometimes be denoted by $\langle a\rangle$.
 
@@ -401,14 +645,30 @@ A principal ideal $a\mathbb{Z}$ of $\mathbb{Z}$ will also sometimes be denoted b
     Let $a, b \in \mathbb{Z}$. Then $a \mathbb{Z} \subseteq b \mathbb{Z}$ if and only if $b|a$.
 \end{proposition}
 
+\begin{proof}
+    If $a\mathbb{Z} \subseteq b\mathbb{Z}$ then $a \in a\mathbb{Z}$ lies in
+    $b\mathbb{Z}$, so $a = bk$ for some $k$ and $b \mid a$. Conversely, if
+    $a = bk$ then any $an = b(kn)$ is also a multiple of $b$, so
+    $a\mathbb{Z} \subseteq b\mathbb{Z}$.
+\end{proof}
+
 
 \begin{proposition}
     A number $a \in \mathbb{Z}/m\mathbb{Z}$ is a unit if and only if $\gcd(a,m)= 1$.
 \end{proposition}
 
-\section{Chinese Remainder Theorem}
+\begin{proof}
+    If $\gcd(a, m) = 1$, B\'ezout gives $sa + tm = 1$, so $s$ is an inverse of
+    $a$ modulo $m$. Conversely, if $ab \equiv 1 \pmod m$ then $ab + km = 1$ for
+    some $k$, and any common divisor of $a$ and $m$ divides the left side,
+    hence divides $1$: $\gcd(a, m) = 1$.
+\end{proof}
 
-\begin{theorem}
+\section{Chinese Remainder Theorem}\index{Chinese Remainder Theorem}
+
+This section solves systems of simultaneous congruences. It is not a curiosity: RSA decryption, secret sharing, and efficient big-number arithmetic all use it, and the ring isomorphism $\mathbb{Z}_{mn} \cong \mathbb{Z}_m \times \mathbb{Z}_n$ (for coprime $m, n$) is one of the structural facts behind both cryptography and its attacks.
+
+\begin{theorem}\label{thm:crt}
     Let $a$ and $b$ be (two) relatively prime numbers, $0 \leq r < a$ and $0 \leq s < b$. Then there exists a unique number $N$ such that $0 \leq N < ab$ and 
     \begin{align}
         r &\equiv N \pmod a \\
@@ -416,6 +676,18 @@ A principal ideal $a\mathbb{Z}$ of $\mathbb{Z}$ will also sometimes be denoted b
     \end{align}
     that is, $N$ has remainder $r$ on dividing by $a$ and remainder $s$ on dividing by $b$.
 \end{theorem}
+\begin{proof}
+    \emph{Existence}: since $\gcd(a, b) = 1$, $a$ is invertible modulo $b$;
+    let $t \equiv (s - r)\, a^{-1} \pmod b$ and set $N = r + at$. Then
+    $N \equiv r \pmod a$ and $N \equiv r + (s - r) = s \pmod b$, and reducing
+    $N$ modulo $ab$ brings it into $[0, ab)$.
+
+    \emph{Uniqueness}: if $N_1, N_2 \in [0, ab)$ both work, then $ab$ divides
+    $N_1 - N_2$ (both $a$ and $b$ divide it, and $\gcd(a,b) = 1$), and
+    $|N_1 - N_2| < ab$ forces $N_1 = N_2$.
+\end{proof}
+
+
 
 \begin{example}
     Solve the simultaneous congruences
@@ -431,19 +703,24 @@ A principal ideal $a\mathbb{Z}$ of $\mathbb{Z}$ will also sometimes be denoted b
 \end{example}
 
 \begin{example}
-    (CRT in RSA decryption) When the RSA modulus is $n = pq$ with distinct primes $p, q$, the CRT lets us reduce a full-size computation $M \equiv C^d \pmod n$ to two much smaller ones:
+    (CRT in RSA decryption) When the RSA modulus is $n = pq$ with distinct primes $p, q$, the CRT (Theorem~\ref{thm:crt}) lets us reduce a full-size computation $m \equiv c^d \pmod n$ to two much smaller ones:
     \begin{align}
-        M_p \equiv C^d \pmod p, \qquad M_q \equiv C^d \pmod q.
+        m_p &\equiv c^d \pmod p,\\
+        m_q &\equiv c^d \pmod q.
     \end{align}
-    With $p = 61, q = 53$, so $n = 3233$, knowing $M \bmod 61$ and $M \bmod 53$ determines $M \bmod 3233$ uniquely by the CRT. This reduces the work by about a factor of $4$ relative to a single large exponentiation, which is why CRT-based RSA decryption is standard in practice.
+    With $p = 61, q = 53$, so $n = 3233$, knowing $m_p$ and $m_q$ determines $m \bmod 3233$ uniquely by the CRT. This reduces the work by about a factor of $4$ relative to a single large exponentiation, which is why CRT-based RSA decryption is standard in practice.
 \end{example}
+
+Complexity: for two moduli $a, b$ of $n$ bits, computing $N$ needs one modular inverse (extended Euclid, $O(n^2)$) and two modular multiplications --- $O(n^2)$ bit operations. For many moduli one can combine sequentially, or use a product tree and Garner's algorithm for $O(n^2)$ total; the conversion between a residue system and the integer is a small constant number of modular reductions per modulus. That efficiency is exactly why CRT-based RSA decryption (two half-size exponentiations instead of one full one) is about $4\times$ faster.
+
+
 
 
 \section{Fermat's Little Theorem}
 
 
 Fermat's little theorem is a special case of Euler's congruence theorem.
-\begin{theorem}
+\begin{theorem}\label{thm:fermat}
     Let $p$ be a prime. If an integer $a$ is not divisible by $p$, then 
     \begin{align}
         a^{p-1} \equiv 1 \pmod p
@@ -454,7 +731,17 @@ Fermat's little theorem is a special case of Euler's congruence theorem.
     \end{align} 
 \end{theorem}
 \begin{proof}
-Page 89 of \cite{rubinstein2018cryptography}.
+    (The same argument as in \cite{rubinstein2018cryptography}.)
+    If $p \mid a$ the statement is trivial ($a^p \equiv 0 \equiv a$), so assume
+    $p \nmid a$. The integers $a, 2a, \ldots, (p-1)a$ are pairwise incongruent
+    modulo $p$ (else $p \mid (i - j)a$ with $|i - j| < p$, impossible), so they
+    form a permutation of $1, 2, \ldots, p-1$ modulo $p$. Multiplying all of
+    them,
+    \begin{align}
+        a^{p-1} (p-1)! \equiv (p-1)! \pmod p,
+    \end{align}
+    and cancelling $(p-1)!$ (invertible since $p \nmid (p-1)!$) gives
+    $a^{p-1} \equiv 1$. Multiplying by $a$: $a^p \equiv a$.
 \end{proof}
 
 \begin{example}
@@ -474,6 +761,32 @@ Page 89 of \cite{rubinstein2018cryptography}.
 \end{definition}
 
 
+\begin{example}
+    $341 = 11 \cdot 31$ is the smallest Fermat pseudo-prime to base $2$:
+    $2^{340} \equiv 1 \pmod{341}$ although $341$ is composite.
+\end{example}
+
+\begin{example}
+    $91 = 7 \cdot 13$ is the smallest pseudo-prime to base $3$:
+    $3^{90} \equiv 1 \pmod{91}$ (since $3^6 = 729 \equiv 1 \pmod{91}$ and
+    $6 \mid 90$).
+\end{example}
+
+\begin{example}
+    The smallest Carmichael number is $561 = 3 \cdot 11 \cdot 17$: it is
+    squarefree and $p - 1 \mid 560$ for $p \in \{3, 11, 17\}$
+    ($2, 10, 16$ all divide $560$), so by Korselt's criterion
+    $a^{560} \equiv 1 \pmod{561}$ for every $a$ coprime to it.
+\end{example}
+
+\begin{example}
+    The next ones are $1105 = 5 \cdot 13 \cdot 17$ ($4, 12, 16$ all divide
+    $1104$), $1729 = 7 \cdot 13 \cdot 19$ (the Hardy--Ramanujan taxi number!
+    $6, 12, 18 \mid 1728$), and $2465 = 5 \cdot 17 \cdot 29$. All are products
+    of three primes $\equiv 1$ modulo suitable divisors, which is why they are
+    so rare among composites.
+\end{example}
+
 In 1922, the American mathematician, Robert Carmichael conjectured that
 there are infinitely many Carmichael numbers. This was proved some seventy
 years later by Alford, Granville, and Pomerance.
@@ -481,7 +794,7 @@ years later by Alford, Granville, and Pomerance.
 \begin{theorem}
     (Alford-Granville-Pomerance). The set of Carmichael numbers is infinite.
 \end{theorem}
-% W.R. Alford, A. Granville, and C. Pomerance, There are infinitely many Carmichael numbers, Annals of Mathematics 140 (1994), 703–722.
+See \cite{alford1994carmichael}: W.R. Alford, A. Granville, and C. Pomerance, \emph{There are infinitely many Carmichael numbers}, Annals of Mathematics 140 (1994), 703--722.
 
 
 \begin{application}
@@ -489,10 +802,19 @@ years later by Alford, Granville, and Pomerance.
 \end{application}
 
 
-\section{Euler's Totient Function}
+\section{Euler's Totient Function}\index{Euler's totient function}
+The totient $\phi(n)$ counts the units modulo $n$, i.e.\ the size of $(\mathbb{Z}/n\mathbb{Z})^{\times}$. That group is where RSA lives: the modulus $n = pq$ has $\phi(n) = (p-1)(q-1)$, and knowing $\phi(n)$ (or the factorization) is exactly what lets you compute private exponents.
+
 \begin{definition}
     Let $n$ be a positive integer. The number of positive integers, not exceeding $n$ and relatively prime to $n$, is denoted by $\phi(n)$. This function is called Euler's $\phi$-function or Euler's totient function.
 \end{definition}
+\begin{example}
+    $\phi(10) = 4$: among $1, \ldots, 10$ only $1, 3, 7, 9$ are coprime to $10$.
+\end{example}
+
+\begin{example}
+    $\phi(12) = 4$ (the units are $1, 5, 7, 11$), and $\phi(1) = 1$. For a prime $p$, $\phi(p) = p - 1$ --- all other residues are coprime to $p$.
+\end{example}
 
 \begin{proposition}
     The Euler's totient function is multiplicative. That is, for $m, n \in \mathbb{Z}$ such that $\gcd(m, n) = 1$, we have 
@@ -500,6 +822,27 @@ years later by Alford, Granville, and Pomerance.
         \phi(mn) = \phi(m) \phi(n)
     \end{align}
 \end{proposition}
+\begin{proof}
+    The Chinese remainder theorem gives a ring isomorphism
+    $\mathbb{Z}_{mn} \cong \mathbb{Z}_m \times \mathbb{Z}_n$ when
+    $\gcd(m, n) = 1$: $x \mapsto (x \bmod m, x \bmod n)$. An element is a unit
+    on the left exactly when both components are units on the right (an
+    inverse pairs componentwise), so
+    $(\mathbb{Z}_{mn})^\times \cong (\mathbb{Z}_m)^\times \times (\mathbb{Z}_n)^\times$
+    and the sizes multiply: $\phi(mn) = \phi(m)\phi(n)$.
+\end{proof}
+
+\begin{example}
+    $\phi(15) = \phi(3)\phi(5) = 2 \cdot 4 = 8$ --- matching the units
+    $\{1, 2, 4, 7, 8, 11, 13, 14\}$ of $\mathbb{Z}_{15}$.
+\end{example}
+
+\begin{example}
+    $\phi(77) = \phi(7)\phi(11) = 6 \cdot 10 = 60$, consistent with
+    $\phi(77) = 77(1 - 1/7)(1 - 1/11)$.
+\end{example}
+
+
 
 \begin{proposition}
     If $p$ is a prime number and $k$ is a positive integer, then 
@@ -507,7 +850,17 @@ years later by Alford, Granville, and Pomerance.
         \phi(p^k) &= p^k - p^{k-1}
     \end{align}
 \end{proposition}
+\begin{proof}
+    Among $1, \ldots, p^k$ the numbers \emph{not} coprime to $p^k$ are exactly the multiples of $p$, and there are $p^{k-1}$ of them. Hence $\phi(p^k) = p^k - p^{k-1} = p^{k-1}(p - 1)$.
+\end{proof}
 
+\begin{example}
+    $\phi(8) = 8 - 4 = 4$ (units $1, 3, 5, 7$) and $\phi(9) = 9 - 3 = 6$.
+\end{example}
+
+\begin{example}
+    $\phi(16) = 8$ and $\phi(27) = 27 - 9 = 18$.
+\end{example}
 
 \begin{proposition}
     Suppose $n$ factors as $n = \prod_{i=1}^\ell p_i^{k_i}$, then 
@@ -515,6 +868,16 @@ years later by Alford, Granville, and Pomerance.
         \phi(n) &= n \prod_{i=1}^\ell \bigg( 1 - \frac{1}{p_i}\bigg)
     \end{align}
 \end{proposition}
+\begin{proof}
+    Combine multiplicativity with the prime-power formula:
+    \begin{align}
+        \phi(n) = \prod_i p_i^{k_i - 1}(p_i - 1)
+                = \prod_i p_i^{k_i} \Big(1 - \frac{1}{p_i}\Big)
+                = n \prod_i \Big(1 - \frac{1}{p_i}\Big).
+    \end{align}
+    (Equivalently, by inclusion--exclusion: remove the multiples of each $p_i$, add back those of $p_i p_j$, and so on.)
+\end{proof}
+
 
 \begin{example}
     Compute $\phi(72)$. Factoring, $72 = 2^3 \cdot 3^2$. Using the product formula,
@@ -529,29 +892,49 @@ years later by Alford, Granville, and Pomerance.
     Both approaches agree, as required. This is the order of the unit group $(\mathbb{Z}/72\mathbb{Z})^\times$, which is the group in which RSA exponents with modulus $72$ would live.
 \end{example}
 
+
+
 \begin{example}
-    (Euler's theorem) Since $\gcd(5, 21) = 1$ and $\phi(21) = \phi(3)\phi(7) = 2 \cdot 6 = 12$, Euler's theorem gives
+    (Euler's theorem) Since $\gcd(5, 21) = 1$ and $\phi(21) = \phi(3)\phi(7) = 2 \cdot 6 = 12$, Euler's theorem (Theorem~\ref{thm:euler}) gives
     \begin{align}
         5^{12} \equiv 1 \pmod{21}.
     \end{align}
     Indeed $5^{12} = 244140625$, and dividing by $21$ leaves remainder $1$. This is the generalisation of Fermat's little theorem that holds when the modulus is composite yet still coprime to the base.
 \end{example}
 
+
+
 \section{Euler's congruence theorem}
 
-\begin{theorem}
+This generalizes Fermat's little theorem from prime moduli to any modulus, using $\phi(n)$ instead of $p - 1$. It is the mathematical basis of RSA: decryption works precisely because $a^{\phi(n)} \equiv 1$ (or $a^{\lambda(n)} \equiv 1$) for $a$ coprime to $n$.
+
+\begin{theorem}\label{thm:euler}
     (\emph{Euler's congruence theorem}) Let $n$ be a positive integer and $a$ be an integer relatively prime to $n$. Then
     \begin{align}
         a^{\phi(n)} \equiv 1 \pmod{n}
     \end{align}
 \end{theorem}
 \begin{proof}
-    Page 90 of \cite{rubinstein2018cryptography}.
+    (As in \cite{rubinstein2018cryptography}, p.~90.) Let $U = (\mathbb{Z}/n\mathbb{Z})^\times$ be the group of units, with $|U| = \phi(n)$. Multiplication by $a$ permutes $U$ (it is a bijection with inverse multiplication by $a^{-1}$), so the products of all elements before and after are equal:
+    \begin{align}
+        \prod_{u \in U} u = \prod_{u \in U} (au) = a^{\phi(n)} \prod_{u \in U} u.
+    \end{align}
+    The product of units is itself a unit, so it can be cancelled, leaving $a^{\phi(n)} \equiv 1$.
 \end{proof}
 
 
+\begin{example}
+    $\gcd(3, 20) = 1$ and $\phi(20) = \phi(4)\phi(5) = 2 \cdot 4 = 8$, so
+    $3^{8} \equiv 1 \pmod{20}$; indeed $6561 = 328 \cdot 20 + 1$.
+\end{example}
+
+\begin{example}
+    The condition $\gcd(a, n) = 1$ is necessary: $2^{\phi(6)} = 2^2 = 4 \not\equiv 1 \pmod 6$, because $2$ is not a unit modulo $6$.
+\end{example}
+
+
 \section{Legendre and Jacobi symbols}
-Suppose $p$ is an odd prime and $a$ is an integer. The number $a$ is defined to be a \emph{quadratic residue modulo $p$} iff 
+Suppose $p$ is an odd prime and $a$ is an integer. The number $a$ is defined to be a \emph{quadratic residue modulo $p$}\index{quadratic residue} iff 
 \begin{align}
     a \not\equiv 0 \pmod{p}
 \end{align}
@@ -565,38 +948,76 @@ and
 \end{align}
 and $a$ is not a quadratic residue modulo $p$.
 
+\begin{definition}
+    The \emph{Legendre symbol}\index{Legendre symbol} $(a|p)$ is defined as
+    \begin{align}
+        \legendre{a}{p} = \begin{cases}
+            0 & \text{if } a \equiv 0 \pmod{p}, \\
+            1 & \text{if } a \text{ is a quadratic residue modulo } p, \\
+            -1 & \text{if } a \text{ is a quadratic non-residue modulo } p.
+        \end{cases}
+    \end{align}
+\end{definition}
+
 \begin{example}
-    Take $p = 7$. The nonzero squares are
-    \begin{align}
-        1^2 &\equiv 1, & 2^2 &\equiv 4, & 3^2 &\equiv 2, \\
-        4^2 &\equiv 2, & 5^2 &\equiv 4, & 6^2 &\equiv 1.
-    \end{align}
-    Hence the quadratic residues modulo $7$ are $\{1, 2, 4\}$ and the non-residues are $\{3, 5, 6\}$. For example, $x^2 \equiv 5 \pmod 7$ has \emph{no} solution. The Legendre symbol is then
-    \begin{align}
-        (1|7) = (2|7) = (4|7) = 1, \qquad (3|7) = (5|7) = (6|7) = -1.
-    \end{align}
-    Applying Euler's criterion $(a|7) \equiv a^{(7-1)/2} = a^3 \pmod 7$ reproduces these values, e.g.\ $3^3 = 27 \equiv 6 \equiv -1 \pmod 7$.
+    Modulo $7$ the squares are $1, 4, 2$: so $(2|7) = 1$ (since $3^2 \equiv 2$), and $(3|7) = -1$.
 \end{example}
 
-\chapter{Primality testing}
-% ref: Cryptography by Simon Rubinstein-Salzedo.pdf
+\begin{example}
+    $(1|p) = 1$ for every prime $p$ (which is why Legendre symbols never have denominator $1$ in practice), and $(a|p)$ depends only on $a \bmod p$: $(9|7) = (2|7) = 1$.
+\end{example}
 
-RSA and other public key algorithms require large random prime numbers. The Prime
-Number Theorem tells us that the asymptotic density of primes among the first $N$
-integer numbers is $\dfrac{1}{\ln(N)}$. Fortunately, the density only decreases logarithmically.
+\begin{example}
+    Euler's criterion computes it: $(a|p) \equiv a^{(p-1)/2} \pmod p$. For $p = 7$, $(3|7) \equiv 3^3 = 27 \equiv 6 \equiv -1$, matching the non-residue.
+\end{example}
+
+
+\begin{definition}
+    The \emph{Jacobi symbol}\index{Jacobi symbol} $\left(\dfrac{a}{n}\right)$ is defined for any odd positive integer $n$ and any integer $a$ as
+    \begin{align}
+        \legendre{a}{n} = \prod_{i=1}^k \legendre{a}{p_i}^{e_i}
+    \end{align}
+    where $n = \prod_{i=1}^k p_i^{e_i}$ is the prime factorization of $n$.
+\end{definition}
+
+
+\begin{example}
+    $(2|15) = (2|3)(2|5) = (-1)(-1) = 1$. But $2$ is \emph{not} a square modulo
+    $15$ (the squares are $0,1,4,6,9,10$): a Jacobi symbol of $1$ does not imply
+    a quadratic residue --- the reason Solovay--Strassen can still be fooled.
+\end{example}
+
+\begin{example}
+    $(6|35) = (6|5)(6|7) = (1|5)(6|7) = 1 \cdot (-1) = -1$, and $-1$ \emph{does}
+    prove non-residue: no square has Jacobi symbol $-1$.
+\end{example}
+
+\begin{example}
+    The Jacobi symbol can be computed without factoring, with the reciprocity law
+    $(a|n) = (n \bmod a \,|\, a) \cdot (-1)^{(a-1)(n-1)/4}$ and multiplicativity,
+    in $O(\log^2 n)$ time --- that is what the Solovay--Strassen test exploits.
+\end{example}
+
+
+
+
+\chapter{Primality testing}
+General reference for this chapter: \cite{rubinstein2018cryptography} (Simon Rubinstein-Salzedo, \emph{Cryptography}).
+
+RSA and other public key algorithms require large random prime numbers. The Prime Number Theorem tells us that the asymptotic density of primes among the first $N$ integer numbers is $\dfrac{1}{\ln(N)}$. Fortunately, the density only decreases logarithmically. That is fortunate because it means testing a few thousand random $n$-bit candidates suffices to find a prime even for cryptographic sizes --- if the density fell off exponentially with $n$, key generation would be infeasible.
 
 \begin{example}
     The density is small, but not too small, since $\ln(x)$ increases slowly. For example, the density of primes among odd random numbers less than 22048 is approximately $\dfrac{2}{2048\ln(2)} \approx 0.0014$. The expected number of trials is $\dfrac{1}{0.0014} \approx 710$.
 \end{example}
 
-Given a number $N$ , how can we tell whether it is prime? One way of doing this is to divide it by all the numbers less than $N$ and see if it is exactly divisible by any of them. Or, we can be a little bit smarter: if $n$ factors as $N = ab$, then either $a$ or $b$ must be at most $\sqrt{N}$ , so we really only have to divide by numbers up to $\sqrt{N}$. This involves $O(\sqrt{N})$ steps. However, recall that $N$ only has $n = O(log(N ))$ digits, so $N = O(10^n)$. Hence, this algorithm for primality testing runs in $O(\sqrt{10^n})$ steps. Except not quite, because each ``step'' is a division, which itself requires something like $O(n^2)$ steps. Thus, overall, this algorithm for primality testing runs in $O(\sqrt{10^n} \times n^2)$ steps.
+Given a number $N$ , how can we tell whether it is prime? One way of doing this is to divide it by all the numbers less than $N$ and see if it is exactly divisible by any of them. Or, we can be a little bit smarter: if $n$ factors as $N = ab$, then either $a$ or $b$ must be at most $\sqrt{N}$ , so we really only have to divide by numbers up to $\sqrt{N}$. This involves $O(\sqrt{N})$ steps. However, recall that $N$ only has $n = O(\log(N ))$ digits, so $N = O(10^n)$. Hence, this algorithm for primality testing runs in $O(\sqrt{10^n})$ steps. Except not quite, because each ``step'' is a division, which itself requires something like $O(n^2)$ steps. Thus, overall, this algorithm for primality testing runs in $O(\sqrt{10^n} \times n^2)$ steps.
 
 However, there are much faster algorithms for primality testing. The best provable algorithm is due to Agrawal, Kayal, and Saxena (\emph{AKS algorithm}), which in its
 original form runs in $O(n^{12+\epsilon})$ steps, and more recent modifications have brought it down to $O(n^{6+\epsilon})$ steps. There are other algorithms that seem to do better, but that are hard to prove. For example, the Miller-Rabin algorithm, which is a probabilistic algorithm (i.e., one that relies on choosing random numbers and thus doesn't work every single time but that usually does) that can be turned into a deterministic algorithm if we assume that the Generalized Riemann Hypothesis is true, runs in time $O(n^{4+\epsilon})$ steps. The elliptic curve primality test seems to run in $O(n^{4+\epsilon})$ steps, but we are not able to prove this. 
 
 
 
-% ref: RSA and Public Key Cryptography by Richard A.Molin
+For the algorithmic side see \cite{molin2003rsa} (Richard A.\ Molin, \emph{RSA and Public-Key Cryptography}).
 
 There do not exist any practical primality tests that encompass the three
 desired properties of: 
@@ -616,6 +1037,20 @@ desired properties of:
 3^{\frac{F_n - 1}{2}} \equiv - 1 \pmod{F_n}    
 \end{align}
 \end{theorem}
+\begin{proof}
+    ($\Rightarrow$) If $F_n$ is prime, Euler's criterion gives
+    $3^{(F_n-1)/2} \equiv (3|F_n) \pmod{F_n}$. Since $F_n \equiv 1 \pmod 4$ and
+    $F_n \equiv 2 \pmod 3$, quadratic reciprocity yields
+    $(3|F_n) = (F_n|3) = (2|3) = -1$.
+
+    ($\Leftarrow$) If $3^{(F_n-1)/2} \equiv -1$, squaring gives
+    $3^{F_n - 1} \equiv 1$, so the multiplicative order of $3$ divides
+    $F_n - 1 = 2^{2^n}$ but not its half: the order is exactly
+    $2^{2^n} = F_n - 1$. An element of order $F_n - 1$ exists in
+    $(\mathbb{Z}/F_n\mathbb{Z})^\times$, so this group has at least
+    $F_n - 1$ elements; as it has at most $F_n - 1$, every nonzero residue is a
+    unit and $F_n$ is prime.
+\end{proof}
 
 \begin{example}
     For $F_1 = 5$: $3^{(5-1)/2} = 3^2 = 9 \equiv 4 \equiv -1 \pmod 5$, so $F_1$
@@ -646,19 +1081,89 @@ desired properties of:
 
 \section{Fermat Test}
 
+
+
 In the 17th century, Pierre de Fermat proved the Fermat's Little Theorem, which can be turned into a simple primality testing algorithm.
 Fermat's Little Theorem states that for any prime number $p$ and any number a not
 divisible by $p$, the equivalence 
     \begin{align}
         a^{p-1} \equiv 1 \pmod{p}
     \end{align}
-must hold. Consequently, one can test the primality---or rather the compositeness---of $n$ by randomly choosing a value for $a$ (not divisible by $n$) and computing $a^{n-1} \pmod{n}$. If this value is not equal to 1, then $n$ is definitively not a prime (and we have found a witness for the compositeness of $n$, respectively). Unfortunately, the converse is not true: finding an $a$ for which $a^{n-1} \equiv 1 \pmod{n}$ does not imply that $n$ is prime. In fact, there is an entire class of composite numbers for which $a^{n-1} \equiv 1 \pmod{n}$ holds for all $a$ with $\gcd(a, n) = 1$. These numbers are called \emph{Carmichael numbers}. Because the Fermat test is not able to correctly handle Carmichael numbers, it is not widely deployed in practice. Instead, either the Solovay-Strassen test or the Miller-Rabin test is used.
+must hold. 
 
-\section{Solovay-Strassen test}
+\begin{proposition}[Fermat test]
+    If $n$ is prime then $a^{n-1} \equiv 1 \pmod n$ for every $a$ with
+    $\gcd(a, n) = 1$. Consequently, if some $a$ with $\gcd(a, n) = 1$
+    satisfies $a^{n-1} \not\equiv 1 \pmod n$, then $n$ is composite --- and
+    $a$ is a \emph{witness} for its compositeness.
+\end{proposition}
+\begin{proof}
+    The first statement is Fermat's little theorem (Theorem~\ref{thm:fermat}). The second is its
+    contrapositive: if $n$ were prime, the congruence would have to hold.
+\end{proof}
+
+Consequently, one can test the primality---or rather the compositeness---of $n$ by randomly choosing a value for $a$ (not divisible by $n$) and computing $a^{n-1} \pmod{n}$. If this value is not equal to 1, then $n$ is definitively not a prime (and we have found a witness for the compositeness of $n$, respectively). Unfortunately, the converse is not true: finding an $a$ for which $a^{n-1} \equiv 1 \pmod{n}$ does not imply that $n$ is prime. In fact, there is an entire class of composite numbers for which $a^{n-1} \equiv 1 \pmod{n}$ holds for all $a$ with $\gcd(a, n) = 1$. These numbers are called \emph{Carmichael numbers}. Because the Fermat test is not able to correctly handle Carmichael numbers, it is not widely deployed in practice. Instead, either the Solovay-Strassen test or the Miller-Rabin test is used.
+
+\section{Solovay-Strassen test}\index{Solovay--Strassen test}
 
 The Solovay-Strassen test is a probabilistic compositeness testing algorithm that was developed by Robert Solovay and Volker Strassen in 1976. It can prove the compositeness of a large number n with certainty, but it can prove the primality of $n$ only with a certain probability.
+\begin{proposition}[Solovay--Strassen test]
+    If $n$ is an odd prime and $a \in \{1, \ldots, n-1\}$, then
+    \begin{align}
+        a^{(n-1)/2} \equiv \legendre{a}{n} \pmod n.
+    \end{align}
+    If $n$ is odd and composite, then at most half of the $a \in
+    \{1, \ldots, n-1\}$ (with $\gcd(a, n) = 1$) satisfy this congruence.
+\end{proposition}
+\begin{proof}
+    For prime $n$ this is Euler's criterion, and the Jacobi symbol equals the Legendre symbol. For composite $n$: the set 
+    \begin{align}
+        L &\setn \bigg\{ a \in \mathbb{Z}_n^\times : a^{(n-1)/2} \equiv \legendre{a}{n} \pmod{n} \bigg\}    
+    \end{align}
+    is a subgroup of $\mathbb{Z}_n^\times$
+    (both sides are multiplicative in $a$). It is \emph{proper}: if $n$ is a
+    prime power $p^k$ with $k \geq 2$ a generator of the unit group is not in
+    $L$, and if $n$ has several prime factors one finds $a$ outside $L$ by
+    constructing it with the Chinese remainder theorem (choose $a$ with
+    prescribed characters modulo each prime factor). A proper subgroup has
+    size at most $|\mathbb{Z}_n^\times|/2 \leq (n-1)/2$.
+\end{proof}
 
-\section{Miller-Rabin test}
+\begin{example}
+    $n = 17$ prime, $a = 3$: $3^{8} = 6561 \equiv 16 \equiv -1 \pmod{17}$ and
+    $(3|17) = -1$: the test accepts, as it must for a prime.
+\end{example}
+
+\begin{example}
+    $n = 15$ composite, $a = 2$: $2^{7} = 128 \equiv 8 \pmod{15}$ while
+    $(2|15) = 1$: mismatch, so $15$ is proven composite.
+\end{example}
+
+\begin{example}
+    $n = 561$ (a Carmichael number!), $a = 2$: $2^{280} \equiv 1 \pmod{561}$ and
+    $(2|561) = 1$ --- this base is fooled. But $a = 3$: $3^{280} \equiv 441$ and
+    $(3|561) = 0 \pmod{561}$, a mismatch (indeed $\gcd(3, 561) = 3$). This is
+    why the test is repeated with independent random bases: Carmichael
+    numbers defeat Fermat, but not Solovay--Strassen.
+\end{example}
+
+
+\begin{algorithm}[H]
+    \caption{Solovay--Strassen}
+    \KwIn{Odd integer $n \geq 3$, number of rounds $k$}
+    \KwOut{``composite'' or ``probably prime''}
+    \For{$i \gets 1$ \KwTo $k$}{
+        $a \gets^{\$} \{2, \ldots, n-2\}$\;
+        \If{$\gcd(a, n) \neq 1$}{\KwRet{``composite''}\;}
+        \If{$a^{(n-1)/2} \not\equiv \legendre{a}{n} \pmod n$}{\KwRet{``composite''}\;}
+    }
+    \KwRet{``probably prime''}\;
+\end{algorithm}
+
+Complexity: each round costs one modular exponentiation, $O(\log^3 n)$ bit operations, plus the Jacobi symbol and a gcd, each $O(\log^2 n)$. The total is $O(k \log^3 n)$ for $k$ rounds, and a composite number passes all rounds with probability at most $2^{-k}$ --- exponentially small in the number of rounds.
+
+
+\section{Miller-Rabin test}\index{Miller--Rabin test}
 
 
 \begin{proposition}
@@ -960,8 +1465,8 @@ secret = lagrange_interpolate(shares, 0, 17)
  print(f"Reconstructed secret: {secret}")
 \end{minted}
 
-\notebook{02-polynomials.ipynb}
 
+\notebook{02-polynomials.ipynb}
 \chapter{Groups}
 \label{ch:groups}
 
@@ -993,7 +1498,7 @@ that arise in cryptographic applications.
     \begin{enumerate}
         \item $(\mathbb{Z}, +)$, the integers under addition, is an infinite cyclic Abelian group with identity $0$.
         \item $(\mathbb{Z}_n, +)$, the integers modulo $n$ under addition, is a finite cyclic group of order $n$.
-        \item $(\mathbb{Z}_n^\times, \cdot)$, the units modulo $n$ under multiplication, is a finite Abelian group of order $\varphi(n)$.
+        \item $(\mathbb{Z}_n^\times, \cdot)$, the units modulo $n$ under multiplication, is a finite Abelian group of order $\phi(n)$.
         \item $(\mathbb{R}^\times, \cdot)$, the non-zero real numbers under multiplication.
         \item $(\mathbb{F}_p^\times, \cdot)$, the multiplicative group of a finite field, is cyclic (see Chapter~\ref{ch:fields}).
     \end{enumerate}
@@ -1030,7 +1535,7 @@ that arise in cryptographic applications.
 \end{theorem}
 
 \begin{proposition}
-    Let $G = \langle g \rangle$ be a cyclic group of order $n$. An element $g^k$ is a generator of $G$ if and only if $\gcd(k, n) = 1$. Consequently, a cyclic group of order $n$ has exactly $\varphi(n)$ generators.
+    Let $G = \langle g \rangle$ be a cyclic group of order $n$. An element $g^k$ is a generator of $G$ if and only if $\gcd(k, n) = 1$. Consequently, a cyclic group of order $n$ has exactly $\phi(n)$ generators.
 \end{proposition}
 
 \begin{proof}
@@ -1038,7 +1543,7 @@ that arise in cryptographic applications.
     \begin{align}
         o(g^k) = \frac{o(g)}{\gcd(k, o(g))} = \frac{n}{\gcd(k, n)}
     \end{align}
-    So $o(g^k) = n$ if and only if $\gcd(k, n) = 1$. The number of such $k$ is exactly $\varphi(n)$.
+    So $o(g^k) = n$ if and only if $\gcd(k, n) = 1$. The number of such $k$ is exactly $\phi(n)$.
 \end{proof}
 
 \begin{example}
@@ -1078,11 +1583,11 @@ that arise in cryptographic applications.
     \begin{align}
         o(2^k) = \frac{10}{\gcd(k, 10)}.
     \end{align}
-    For instance, $o(2^2) = 10/\gcd(2,10) = 10/2 = 5$, and indeed $(2^2)^5 = 2^{10} \equiv 1 \pmod{11}$ while no smaller power is $1$. Similarly $o(2^4) = 10/\gcd(4,10) = 5$, and $o(2^5) = 10/\gcd(5,10) = 2$, i.e.\ $2^5 = 32 \equiv -1 \pmod{11}$ with $(-1)^2 = 1$. The generators of $\mathbb{Z}_{11}^\times$ are $2^k$ with $\gcd(k,10) = 1$, namely $k \in \{1,3,7,9\}$; there are $\varphi(10) = 4$ of them.
+    For instance, $o(2^2) = 10/\gcd(2,10) = 10/2 = 5$, and indeed $(2^2)^5 = 2^{10} \equiv 1 \pmod{11}$ while no smaller power is $1$. Similarly $o(2^4) = 10/\gcd(4,10) = 5$, and $o(2^5) = 10/\gcd(5,10) = 2$, i.e.\ $2^5 = 32 \equiv -1 \pmod{11}$ with $(-1)^2 = 1$. The generators of $\mathbb{Z}_{11}^\times$ are $2^k$ with $\gcd(k,10) = 1$, namely $k \in \{1,3,7,9\}$; there are $\phi(10) = 4$ of them.
 \end{example}
 
 \begin{definition}
-    Let $n$ be a positive integer. An element $g \in \mathbb{Z}_n^\times$ is called a \emph{primitive root}\index{primitive root} modulo $n$ if $g$ generates $\mathbb{Z}_n^\times$, that is, if $o(g) = \varphi(n)$.
+    Let $n$ be a positive integer. An element $g \in \mathbb{Z}_n^\times$ is called a \emph{primitive root}\index{primitive root} modulo $n$ if $g$ generates $\mathbb{Z}_n^\times$, that is, if $o(g) = \phi(n)$.
 \end{definition}
 
 \begin{theorem}
@@ -1093,11 +1598,11 @@ that arise in cryptographic applications.
 \end{proof}
 
 \begin{example}
-    (\emph{Primitive roots}) The integer $3$ is a primitive root modulo $7$, since $o(3) = \varphi(7) = 6$, and $7 = p^1$ is of the form $p^k$ with odd prime $p$. Over $\mathbb{Z}_9$, the element $2$ is a primitive root:
+    (\emph{Primitive roots}) The integer $3$ is a primitive root modulo $7$, since $o(3) = \phi(7) = 6$, and $7 = p^1$ is of the form $p^k$ with odd prime $p$. Over $\mathbb{Z}_9$, the element $2$ is a primitive root:
     \begin{align}
         2^1 \equiv 2,\; 2^2 \equiv 4,\; 2^3 \equiv 8,\; 2^4 \equiv 7,\; 2^5 \equiv 5,\; 2^6 \equiv 1 \pmod 9
     \end{align}
-    so $o(2) = 6 = \varphi(9)$, and $2$ generates $\mathbb{Z}_9^\times$. By contrast, $\mathbb{Z}_8^\times = \{1,3,5,7\}$ is the Klein four-group: $3^2 \equiv 5^2 \equiv 7^2 \equiv 1 \pmod 8$, so no element has order $4 = \varphi(8)$, hence $\mathbb{Z}_8^\times$ is \emph{not} cyclic and has no primitive root---consistent with the existence theorem, since $8 = 2^3$ is not one of the four allowed forms.
+    so $o(2) = 6 = \phi(9)$, and $2$ generates $\mathbb{Z}_9^\times$. By contrast, $\mathbb{Z}_8^\times = \{1,3,5,7\}$ is the Klein four-group: $3^2 \equiv 5^2 \equiv 7^2 \equiv 1 \pmod 8$, so no element has order $4 = \phi(8)$, hence $\mathbb{Z}_8^\times$ is \emph{not} cyclic and has no primitive root---consistent with the existence theorem, since $8 = 2^3$ is not one of the four allowed forms.
 \end{example}
 
 \section{Permutation groups}
@@ -1181,6 +1686,10 @@ encryption, and digital signature schemes such as DSA and ECDSA.
     \end{enumerate}
     Both parties now share the secret key $K = g^{ab} \bmod p$ without ever transmitting it directly. An eavesdropper who sees $g, p, g^a, g^b$ must solve the \emph{Computational Diffie--Hellman Problem} (CDH): compute $g^{ab}$ from $g^a$ and $g^b$---which is believed to be as hard as the DLP in most groups of interest.
 \end{theorem}
+\begin{proof}
+    Correctness: $K_A = B^a = (g^b)^a = g^{ab} = (g^a)^b = A^b = K_B$ by commutativity of the exponent laws. (The protocol's \emph{security} is not proved --- it is assumed: an eavesdropper computing $g^{ab}$ from $g^a, g^b$ is the CDH problem, and no polynomial-time classical or quantum algorithm is known for it in the groups used in practice.)
+\end{proof}
+
 
 \begin{proposition}
     The \emph{Decision Diffie--Hellman Problem} (DDH) is: given $g, g^a, g^b, g^c$, decide whether $c \equiv ab \pmod{n}$ or $c$ is random. We have the chain of implications
@@ -1216,7 +1725,65 @@ print(f"A = {A}, B = {B}, shared secret K = {K}")
 # Output: A = 8, B = 19, shared secret K = 2
 \end{minted}
 
+
 \notebook{03-groups.ipynb}
+\chapter{Rings}
+
+Groups have one operation; most of cryptography lives in structures with two: the integers $\mathbb{Z}$, the residues $\mathbb{Z}_n$, fields, and polynomial rings.
+
+\begin{definition}
+    A \emph{ring}\index{ring} $(R, +, \cdot)$ is a set with two operations such that
+    \begin{enumerate}
+        \item $(R, +)$ is an abelian group with identity $0$;
+        \item $\cdot$ is associative and has a unit $1$;
+        \item the distributive laws hold: $a(b+c) = ab + ac$ and $(a+b)c = ac + bc$.
+    \end{enumerate}
+    The ring is \emph{commutative} if $ab = ba$ for all $a, b \in R$.
+\end{definition}
+
+\begin{example}
+    $\mathbb{Z}$, $\mathbb{Z}_n$, $\mathbb{Q}$, $\mathbb{R}$, $\mathbb{C}$ and every field are commutative rings.
+\end{example}
+
+\begin{example}
+    The polynomial ring $\Bbbk[x]$ over a field, and the matrix ring $M_n(\Bbbk)$ --- the latter is not commutative for $n \geq 2$.
+\end{example}
+
+\begin{definition}
+    An element $u \in R$ is a \emph{unit}\index{unit} if it has an inverse; the units form the group $R^\times$ (for $\mathbb{Z}_n$ it has $\phi(n)$ elements). An element $a \neq 0$ is a \emph{zero divisor} if $ab = 0$ for some $b \neq 0$.
+\end{definition}
+
+\begin{definition}
+    A commutative ring is an \emph{integral domain}\index{integral domain} if $ab = 0$ implies $a = 0$ or $b = 0$, and a \emph{field}\index{field} if every nonzero element is a unit.
+\end{definition}
+
+\begin{proposition}
+    $\mathbb{Z}_n$ is a field if and only if $n$ is prime; for composite $n$ it has zero divisors.
+\end{proposition}
+\begin{proof}
+    $a \in \mathbb{Z}_n$ is a unit iff $\gcd(a, n) = 1$ (proved earlier). For prime $n$ every nonzero $a$ is coprime to $n$, so all are units. If $n = ab$ is composite with $1 < a, b < n$, then $a b \equiv 0$ while $a, b \neq 0$: zero divisors, hence not a field.
+\end{proof}
+
+\begin{definition}
+    A map $f: R \to S$ between rings is a \emph{ring homomorphism} if $f(a+b) = f(a)+f(b)$, $f(ab) = f(a)f(b)$ and $f(1) = 1$. Its kernel $\ker f$ is an ideal of $R$.
+\end{definition}
+
+\begin{theorem}[First isomorphism theorem for rings]
+    For a ring homomorphism $f: R \to S$,
+    \begin{align}
+        R / \ker f \cong \mathrm{im}\, f.
+    \end{align}
+\end{theorem}
+
+\begin{definition}
+    The \emph{characteristic}\index{characteristic} of $R$ is the least positive $k$ with $k \cdot 1 = 0$, or $0$ if no such $k$ exists. A field has characteristic $0$ or a prime $p$, and in the latter case it contains a copy of $\mathbb{F}_p$.
+\end{definition}
+
+\begin{example}
+    $\mathbb{Z}_n$ has characteristic $n$; $\mathbb{F}_{p^k}$ has characteristic $p$.
+\end{example}
+
+Why rings matter here: RSA works in $\mathbb{Z}_n$, which is \emph{not} a field when $n = pq$ (that is exactly why $\phi(n)$ matters), finite fields are quotient rings $\mathbb{F}_p[x]/\langle f \rangle$, AES arithmetic lives in $\mathbb{F}_2[x]/\langle x^8+x^4+x^3+x+1\rangle$, and polynomial rings underlie Reed--Solomon codes and the ring-based lattice schemes (NTRU).
 
 \chapter{(Finite) Fields}
 \label{ch:fields}
@@ -1297,12 +1864,19 @@ A finite field of order $p^n$ for prime $p$ and positive integer $n$ is sometime
     \begin{align}
         \frac{\mathbb{Z}_3[x]}{x^2 + 1} \equiv \mathbb{Z}_3[i]
     \end{align}
+    with $i^2 = -1 = 2$. The group of order $8$ is generated by $g = 1 + i$:
+    \begin{align}
+        g^0 &= 1, & g^1 &= 1 + i, & g^2 &= 2i, & g^3 &= 1 + 2i, \\
+        g^4 &= 2, & g^5 &= 2 + 2i, & g^6 &= i, & g^7 &= 2 + i,
+    \end{align}
+    and a product is computed by adding exponents modulo $8$: e.g.\
+    $i \cdot (1 + i) = g^6 g^1 = g^7 = 2 + i$.
 \end{example}
 
 
 
 
-% ref: Algebra for Cryptologists by Alko R.Meijer
+\sourceref{\cite{meijer2016algebra}}
 \section{The multiplicative group}
 
 \begin{proposition}
@@ -1310,8 +1884,17 @@ A finite field of order $p^n$ for prime $p$ and positive integer $n$ is sometime
 \end{proposition}
 
 \begin{proof}
-    Let $\mathbb{F}_q$ be a finite field with $q = p^n$ elements and let $d$ divide $q - 1 = |\mathbb{F}_q^\times|$. The polynomial $x^d - 1$ has at most $d$ roots in $\mathbb{F}_q$. A standard counting argument (using the structure of finite Abelian groups and the fact that $\sum_{d|m} \varphi(d) = m$) then shows that there must exist an element of order $q - 1$ in $\mathbb{F}_q^\times$. See also page 199 of \cite{zheng2022modern}.
+    Let $\mathbb{F}_q$ be a finite field with $q = p^n$ elements and let $d$ divide $q - 1 = |\mathbb{F}_q^\times|$. The polynomial $x^d - 1$ has at most $d$ roots in $\mathbb{F}_q$. A standard counting argument (using the structure of finite Abelian groups and the fact that $\sum_{d|m} \phi(d) = m$) then shows that there must exist an element of order $q - 1$ in $\mathbb{F}_q^\times$. See also page 199 of \cite{zheng2022modern}.
 \end{proof}
+
+\begin{example}
+    In $\mathbb{F}_{11}^\times$ (order $10$), $2$ is a primitive root:
+    \begin{align}
+        2^1 &= 2, & 2^2 &= 4, & 2^3 &= 8, & 2^4 &= 5, & 2^5 &= 10, \\
+        2^6 &= 9, & 2^7 &= 7, & 2^8 &= 3, & 2^9 &= 6, & 2^{10} &= 1,
+    \end{align}
+    which lists every nonzero element exactly once.
+\end{example}
 
 \begin{corollary}
     Every finite field $\mathbb{F}_q$ has a primitive root $g$, and every element of $\mathbb{F}_q^\times$ can be written uniquely as $g^k$ for $0 \leq k < q - 1$.
@@ -1322,7 +1905,7 @@ A finite field of order $p^n$ for prime $p$ and positive integer $n$ is sometime
     \begin{align}
         3^1=3,\; 3^2=2,\; 3^3=6,\; 3^4=4,\; 3^5=5,\; 3^6=1 \pmod 7
     \end{align}
-    which lists every non-zero element exactly once. Similarly, in $\mathbb{F}_{17}$, the element $3$ is a primitive root and its powers generate all of $\mathbb{F}_{17}^\times$. This cyclicity is what allows us to pose the discrete logarithm in finite-field groups: given $g^k$, recover $k$. The number of primitive roots in $\mathbb{F}_q^\times$ is exactly $\varphi(q-1)$.
+    which lists every non-zero element exactly once. Similarly, in $\mathbb{F}_{17}$, the element $3$ is a primitive root and its powers generate all of $\mathbb{F}_{17}^\times$. This cyclicity is what allows us to pose the discrete logarithm in finite-field groups: given $g^k$, recover $k$. The number of primitive roots in $\mathbb{F}_q^\times$ is exactly $\phi(q-1)$.
 \end{example}
 
 \begin{remark}
@@ -1339,12 +1922,46 @@ A finite field of order $p^n$ for prime $p$ and positive integer $n$ is sometime
     Uniqueness follows from the fact that $\mathbb{F}_{p^n}$ is the splitting field over $\mathbb{Z}_p$ of the polynomial $x^{p^n} - x$, since the multiplicative group $\mathbb{F}_{p^n}^\times$ is cyclic of order $p^n - 1$, so every non-zero element satisfies $a^{p^n-1} = 1$. Any two splitting fields of a polynomial are isomorphic.
 \end{proof}
 
+
+\begin{example}
+    $\mathbb{F}_8$ can be built as $\mathbb{Z}_2[x]/(x^3 + x + 1)$ or as
+    $\mathbb{Z}_2[x]/(x^3 + x^2 + 1)$ --- both polynomials are irreducible over
+    $\mathbb{F}_2$. The two quotients are isomorphic fields of $8$ elements
+    (the map sends the class of $x$ in the first to the class of $x + 1$ in
+    the second); only the labels differ.
+\end{example}
+
+
+\begin{example}
+    $\mathbb{F}_9 = \mathbb{Z}_3[x]/(x^2 + 1) \cong \mathbb{Z}_3[x]/(x^2 + x + 2)$:
+    both are fields with $9$ elements, hence the same field up to isomorphism.
+\end{example}
+
+
 \begin{theorem}
     $\mathbb{F}_{p^m}$ is a subfield of $\mathbb{F}_{p^n}$ if and only if $m$ divides $n$.
 \end{theorem}
+\begin{proof}
+    ($\Rightarrow$) If $\mathbb{F}_{p^m} \subseteq \mathbb{F}_{p^n}$, then
+    $\mathbb{F}_{p^n}$ is a vector space over $\mathbb{F}_{p^m}$ of some
+    dimension $k$, so $p^n = (p^m)^k$ and $n = mk$.
+
+    ($\Leftarrow$) If $m \mid n$, say $n = mk$, then every element $a$ of the
+    subfield satisfies $a^{p^m} = a$, hence
+    $a^{p^n} = ((a^{p^m})^{p^m} \cdots)^{p^m} = a$. So $\mathbb{F}_{p^m}$ lies
+    inside the set of roots of $x^{p^n} - x$, which is exactly
+    $\mathbb{F}_{p^n}$.
+\end{proof}
 
 \begin{example}
     $\mathbb{F}_4$ is a subfield of $\mathbb{F}_{16}$ since $2 \mid 4$. But $\mathbb{F}_4$ is not a subfield of $\mathbb{F}_8$, since $2 \nmid 3$.
+\end{example}
+
+\begin{example}
+    $\mathbb{F}_3 \subseteq \mathbb{F}_9$ (since $1 \mid 2$) and
+    $\mathbb{F}_3 \subseteq \mathbb{F}_{27}$, but $\mathbb{F}_9$ is \emph{not}
+    a subfield of $\mathbb{F}_{27}$ ($2 \nmid 3$). Similarly
+    $\mathbb{F}_{16}$ contains $\mathbb{F}_4$ but $\mathbb{F}_8$ does not.
 \end{example}
 
 \section{Construction of finite fields}
@@ -1366,7 +1983,16 @@ multiplication is performed modulo $f(x)$.
         \alpha \cdot (\alpha + 1) &= 1, \\
         (\alpha + 1) \cdot (\alpha + 1) &= \alpha.
     \end{align}
-    The multiplicative group $\mathbb{F}_4^\times = \{1, \alpha, \alpha+1\}$ is cyclic of order $3$, generated by $\alpha$.
+    The multiplicative group $\mathbb{F}_4^\times = \{1, \alpha, \alpha+1\}$ is cyclic of order $3$, generated by $\alpha$. The full multiplication table is
+    \begin{align}
+        \begin{array}{c|cccc}
+            \cdot & 0 & 1 & \alpha & \alpha + 1 \\ \hline
+            0 & 0 & 0 & 0 & 0 \\
+            1 & 0 & 1 & \alpha & \alpha + 1 \\
+            \alpha & 0 & \alpha & \alpha + 1 & 1 \\
+            \alpha + 1 & 0 & \alpha + 1 & 1 & \alpha
+        \end{array}
+    \end{align}
 \end{example}
 
 \begin{example}
@@ -1399,6 +2025,8 @@ print(f"2 * 0x57 over GF(2^8) = {gf_mul(2, 0x57):#04x}")
 
 \section{Trace and norm}
 
+Trace and norm move elements between a field and its subfield: the trace maps onto $\mathbb{F}_{p^m}$ additively, the norm multiplicatively. They appear in cryptography when working with extension fields --- in pairing constructions, in linear layers over $\mathbb{F}_{2^8}$ such as AES's MixColumns, and in the ring arithmetic of lattice schemes --- and they are two of the few operations that are invariant under Galois conjugation, which makes them useful for compressing and checking field elements.
+
 \begin{definition}
     Let $\mathbb{F}_{p^m} \subseteq \mathbb{F}_{p^n}$ with $m \mid n$. The \emph{trace}\index{trace!of field element} is the map
     \begin{align}
@@ -1412,9 +2040,58 @@ print(f"2 * 0x57 over GF(2^8) = {gf_mul(2, 0x57):#04x}")
     \end{align}
 \end{definition}
 
+\begin{example}
+    From $\mathbb{F}_4$ to $\mathbb{F}_2$ ($n=2, m=1$): for $\alpha$ with
+    $\alpha^2 = \alpha + 1$,
+    \begin{align}
+        \mathrm{Tr}(\alpha) &= \alpha + \alpha^2 = \alpha + \alpha + 1 = 1, \\
+        \mathrm{Tr}(1) &= 1 + 1 = 0, \\
+        \mathrm{N}(\alpha) &= \alpha \cdot \alpha^2 = \alpha^3 = 1.
+    \end{align}
+\end{example}
+
+
+
+\begin{example}
+    From $\mathbb{F}_8$ to $\mathbb{F}_2$: with $\alpha^3 = \alpha + 1$,
+    $\alpha^4 = \alpha^2 + \alpha$, so
+    \begin{align}
+        \mathrm{Tr}(\alpha) = \alpha + \alpha^2 + \alpha^4 = \alpha + \alpha^2 + \alpha^2 + \alpha = 0,
+    \end{align}
+    while $\mathrm{Tr}(1) = 1 + 1 + 1 = 1$ (odd extension degree).
+    The norm is $\mathrm{N}(\alpha) = \alpha^{7} = 1$.
+\end{example}
+
+
+
+
+\begin{example}
+    From $\mathbb{F}_9 = \mathbb{F}_3[i]$ to $\mathbb{F}_3$ ($n=2, m=1$):
+    \begin{align}
+        \mathrm{Tr}(a + bi) &= (a + bi) + (a - bi) = 2a, \\
+        \mathrm{N}(a + bi) &= (a + bi)(a - bi) = a^2 + b^2.
+    \end{align}
+    For $1 + i$: trace $2$ and norm $1 + 1 = 2$ --- check with
+    $(1+i)^2 = 2i$ and $(1+i)^4 = (2i)^2 = -4 = 2 \pmod 3$.
+\end{example}
+
 \begin{proposition}
     The trace map is $\mathbb{F}_{p^m}$-linear and surjective. The norm map is multiplicative, that is, $\mathrm{N}(\alpha\beta) = \mathrm{N}(\alpha)\mathrm{N}(\beta)$, and its image is all of $\mathbb{F}_{p^m}^\times$.
 \end{proposition}
+\begin{proof}
+    For $c \in \mathbb{F}_{p^m}$ we have $c^{p^m} = c$, so
+    $\mathrm{Tr}(c\alpha) = c\alpha + (c\alpha)^{p^m} + \cdots = c\,(\alpha + \alpha^{p^m} + \cdots) = c\,\mathrm{Tr}(\alpha)$:
+    the trace is $\mathbb{F}_{p^m}$-linear. It is not identically zero (the
+    polynomial $x + x^{p^m} + \cdots$ has fewer than $p^n$ roots), so as a
+    nonzero linear map into the one-dimensional space $\mathbb{F}_{p^m}$ it is
+    surjective.
+
+    The norm is multiplicative because $\mathrm{N}(\alpha\beta) =
+    (\alpha\beta)^{(p^n-1)/(p^m-1)} = \mathrm{N}(\alpha)\mathrm{N}(\beta)$.
+    Its kernel has at most $(p^n-1)/(p^m-1)$ elements (roots of $x^d = 1$ in a
+    field), so the image has at least $p^m - 1$ elements, i.e.\ it is all of
+    $\mathbb{F}_{p^m}^\times$.
+\end{proof}
 
 \begin{example}
     Compute the trace and norm from $\mathbb{F}_{16}$ to $\mathbb{F}_2$. In $\mathbb{F}_{16} = \mathbb{Z}_2[x]/\langle x^4 + x + 1\rangle$ with $n = 4, m = 1$, the trace is
@@ -1488,20 +2165,70 @@ Here we explicitly include some examples of Finite Fields and their multiplcatio
     $\mathbb{F}_{8}$ above.
 \end{example}
 
+
 \notebook{04-finite-fields.ipynb}
+\chapter{Linear algebra}
+
+Fields make vectors possible; linear algebra is the language in which codes, lattices, and the AES state are written.
+
+\begin{definition}
+    A \emph{vector space}\index{vector space} $V$ over a field $\mathbb{F}$ is an abelian group $(V, +)$ with a scalar multiplication $\mathbb{F} \times V \to V$ satisfying distributivity, associativity, and $1 \cdot v = v$.
+\end{definition}
+
+\begin{definition}
+    Vectors $v_1, \ldots, v_k$ \emph{span} $V$ if every vector is a finite linear combination of them, and are \emph{linearly independent} if $\sum a_i v_i = 0$ forces all $a_i = 0$. A \emph{basis}\index{basis} is a spanning independent set; its size is the \emph{dimension} $\dim V$ (well defined).
+\end{definition}
+
+\begin{example}
+    $\mathbb{F}_q^n$ has dimension $n$ over $\mathbb{F}_q$, hence $q^n$ elements --- the counting fact behind block-size and key-space estimates.
+\end{example}
+
+\begin{definition}
+    A map $T: V \to W$ is \emph{linear} if $T(u + v) = T(u) + T(v)$ and $T(cv) = cT(v)$. Its \emph{kernel} and \emph{image} are subspaces.
+\end{definition}
+
+\begin{theorem}[Rank--nullity]
+    For linear $T: V \to W$,
+    \begin{align}
+        \dim \mathrm{im}\, T + \dim \ker T = \dim V.
+    \end{align}
+\end{theorem}
+\begin{proof}
+    Take a basis $k_1, \ldots, k_r$ of $\ker T$ and extend it to a basis
+    $k_1, \ldots, k_r, v_1, \ldots, v_s$ of $V$. The images $T(v_1), \ldots, T(v_s)$
+    span $\mathrm{im}\, T$ and are independent (if $\sum c_j T(v_j) = 0$, then
+    $\sum c_j v_j \in \ker T$ is a combination of the $k_i$, forcing all
+    coefficients to vanish). So $\dim \mathrm{im}\, T = s = \dim V - r$.
+\end{proof}
+
+\begin{example}
+    (Hamming codes) For the $[7, 4, 3]$ Hamming code, a generator matrix
+    $G$ ($4 \times 7$) has the codewords as its row space, and a parity-check
+    matrix $H$ ($3 \times 7$) satisfies $H G^{T} = 0$: the code is exactly
+    $\{ x G \}$ (equivalently $\{ y : H y^T = 0 \}$). Its minimum distance is
+    $3$ because no two columns of $H$ are dependent, yet some three are.
+\end{example}
+
+\begin{example}
+    (Lattices) A lattice is the $\mathbb{Z}$-span of the rows of an integer basis matrix $B$ --- the same matrix language, but with scalars in $\mathbb{Z}$ instead of a field, which is what makes the shortest vector problem hard (no Gaussian elimination over $\mathbb{Z}$).
+\end{example}
+
+\begin{example}
+    (AES) The AES state is a vector over $\mathbb{F}_{2^8}$: ShiftRows permutes coordinates, MixColumns multiplies by a fixed circulant matrix, AddRoundKey adds a constant vector, and only the S-box is nonlinear.
+\end{example}
 
 \chapter{Elliptic Curves}
 \label{ch:elliptic}
 
 Elliptic curve cryptography (ECC) is a modern public-key cryptographic framework that offers following advantages over traditional schemes:
 \begin{enumerate}
-    \item smaller key sizes,
-    \item faster computation,
-    \item lower bandwidth requirements
+    \item smaller key sizes: the best attack on the ECDLP is generic (Pollard's rho, $O(\sqrt n)$), while factoring is attacked by the subexponential number field sieve --- so the same security level needs far shorter keys;
+    \item faster computation: arithmetic in a 256-bit field is cheaper than 3072-bit modular exponentiation (fewer limbs, smaller products);
+    \item lower bandwidth requirements: public keys, signatures, and certificates are shorter, so handshakes and protocols carry fewer bytes.
 \end{enumerate}
 For example, a 256-bit elliptic curve key offers comparable security to a 3072-bit RSA key. How is that measured? By the estimated cost of the best known attack: for a prime-order curve of order $n \approx 2^{256}$ the best generic attack on the ECDLP is Pollard's rho, with expected $O(\sqrt n) \approx 2^{128}$ group operations; for RSA the best attack is factoring with the general number field sieve, whose heuristic complexity $L_N[\tfrac{1}{3}, 1.923]$ reaches about $2^{128}$ near $N \approx 3072$ bits. Both figures are estimates of the same quantity --- ``$\kappa$-bit security'' means $2^{\kappa}$ operations --- and are checked against records (factored RSA moduli are far larger than the largest ECDLP instances solved). The security of ECC relies on the hardness of the \emph{Elliptic Curve Discrete Logarithm Problem} (ECDLP). In this chapter, we develop the mathematical framework of elliptic curves, focusing on the group law and the cryptographic applications.
 
-% ref: An Introduction to Mathematical Cryptography by Hoffstein, Pipher, and Silverman
+\sourceref{\cite{silverman2008introduction}}
 
 \section{Definitions}
 
@@ -1514,7 +2241,7 @@ For example, a 256-bit elliptic curve key offers comparable security to a 3072-b
     \begin{align}
         \Delta = -16(4a^3 + 27b^2) \neq 0
     \end{align}
-    Together with a special point $O = (0:1:0)$ called the \emph{point at infinity}\index{point at infinity}. The condition $\Delta \neq 0$ ensures that the curve is \emph{non-singular}---that is, it has no cusps or self-intersections.
+    Together with a special point $[\infty] = (0:1:0)$ called the \emph{point at infinity}\index{point at infinity}. The condition $\Delta \neq 0$ ensures that the curve is \emph{non-singular}---that is, it has no cusps or self-intersections.
 \end{definition}
 
 \begin{remark}
@@ -1547,7 +2274,7 @@ operation first geometrically, then give explicit algebraic formulas.
 The point at infinity $O$ serves as the identity element: $P + O = P$ for all points $P$.
 
 \begin{theorem}
-    (\emph{Explicit formulas for the group law}) Let $E: y^2 = x^3 + ax + b$ be an elliptic curve over a field of characteristic not $2$ or $3$, and let $P = (x_1, y_1)$ and $Q = (x_2, y_2)$ be points on $E$ with $P, Q \neq \mathcal{O}$.
+    (\emph{Explicit formulas for the group law}) Let $E: y^2 = x^3 + ax + b$ be an elliptic curve over a field of characteristic not $2$ or $3$, and let $P = (x_1, y_1)$ and $Q = (x_2, y_2)$ be points on $E$ with $P, Q \neq [\infty]$.
     
     \emph{Case 1: $P \neq Q$.} If $x_1 \neq x_2$, define the slope
     \begin{align}
@@ -1569,7 +2296,7 @@ The point at infinity $O$ serves as the identity element: $P + O = P$ for all po
         y_3 &= \lambda(x_1 - x_3) - y_1
     \end{align}
     
-    \emph{Case 3: special cases.} If $P = -Q$ (i.e., $x_1 = x_2$ and $y_1 = -y_2$), then $P + Q = \mathcal{O}$.
+    \emph{Case 3: special cases.} If $P = -Q$ (i.e., $x_1 = x_2$ and $y_1 = -y_2$), then $P + Q = [\infty]$.
 \end{theorem}
 
 \begin{proposition}
@@ -1614,13 +2341,15 @@ R = point_add(Q, P, a, p)      # 3P
 print(f"2P = {Q}, 3P = {R}")
 \end{minted}
 
+\innote{\caution}{An Elliptic curve is group over projective space.}
+
 \section{Elliptic curves over finite fields}
 
 When $\Bbbk = \mathbb{F}_q$ is a finite field with $q$ elements, the elliptic curve
 $E(\mathbb{F}_q)$ is a finite Abelian group. Its size is governed by the following
 deep result:
 
-\begin{theorem}
+\begin{theorem}\label{thm:hasse}
     (\emph{Hasse's theorem}) Let $E$ be an elliptic curve over $\mathbb{F}_q$. Then the number of $\mathbb{F}_q$-rational points satisfies
     \begin{align}
         |q + 1 - \#E(\mathbb{F}_q)| \leq 2\sqrt{q}
@@ -1667,7 +2396,7 @@ deep result:
         x^3+2x+2 & 2&5&14&1&6&1&9&2&3&1&2&12&3&15&3&7&16
         \end{array}
     \end{align}
-    Summing the number of $y$ with $y^2$ equal to each value ($0$ contributes $1$ point, a nonzero quadratic residue contributes $2$, a non-residue none) gives $18$ affine points, plus the point at infinity, so $\#E(\mathbb{F}_{17}) = 19$. Here $q+1 = 18$, and $|18 - 19| = 1 \leq 2\sqrt{17} \approx 8.25$, consistent with Hasse's bound. The trace of Frobenius is $t = q + 1 - 19 = -1$.
+    Summing the number of $y$ with $y^2$ equal to each value ($0$ contributes $1$ point, a nonzero quadratic residue contributes $2$, a non-residue none) gives $18$ affine points, plus the point at infinity, so $\#E(\mathbb{F}_{17}) = 19$. Here $q+1 = 18$, and $|18 - 19| = 1 \leq 2\sqrt{17} \approx 8.25$, consistent with Theorem~\ref{thm:hasse}. The trace of Frobenius is $t = q + 1 - 19 = -1$.
 \end{example}
 
 \begin{definition}
@@ -1680,7 +2409,7 @@ deep result:
 
 
 
-\section{ECDH key exchange}
+\section{ECDH key exchange}\index{ECDH}
 
 The \emph{Elliptic Curve Diffie--Hellman} (ECDH) key exchange is the elliptic-curve analogue of the classical Diffie--Hellman protocol from Chapter~\ref{ch:groups}:
 
@@ -1747,7 +2476,7 @@ variant of DSA. At its core, ECDSA signing and verification work as follows:
 \end{definition}
 
 \begin{remark}
-    Pairings have both constructive and destructive uses in cryptography. Constructively, they enable \emph{identity-based encryption}\index{identity-based encryption}, \emph{short signatures}\index{short signature}, and \emph{attribute-based encryption}. Destructively, the \emph{MOV attack} uses pairings to reduce the ECDLP on certain curves (called \emph{supersingular curves}) to the DLP in $\mathbb{F}_{q^k}$ for some extension degree $k$, where it may be solvable by index calculus. For this reason, modern protocols avoid curves susceptible to MOV-type attacks.
+    Pairings have both constructive and destructive uses in cryptography. Constructively, they enable \emph{identity-based encryption}\index{identity-based encryption}, \emph{short signatures}\index{short signature}, and \emph{attribute-based encryption}. Destructively, the MOV attack\footnote{The \emph{MOV attack} (Menezes, Okamoto, Vanstone, 1993): when $E$ is supersingular (or has a small embedding degree $k$), a pairing maps $E(\mathbb{F}_q)$ into the multiplicative group $\mathbb{F}_{q^k}^\times$; since the DLP there is easier (index calculus), the ECDLP becomes tractable. Defenses: use curves with large $k$, e.g.\ prime-order curves.} uses pairings to reduce the ECDLP on certain curves (called \emph{supersingular curves}) to the DLP in $\mathbb{F}_{q^k}$ for some extension degree $k$, where it may be solvable by index calculus. For this reason, modern protocols avoid curves susceptible to MOV-type attacks.
 \end{remark}
 
 \begin{example}
@@ -1762,11 +2491,11 @@ variant of DSA. At its core, ECDSA signing and verification work as follows:
     This bilinearity is what sandwiches the shared-secret computation in pairing-based protocols: from two public points $aP$ and $bP$, both parties (and crucially, the protocol) may compute $e(P,P)^{ab}$ directly, a value which a classical adversary without a pairing could obtain only by solving CDH.
 \end{example}
 
-\notebook{05-elliptic-curves.ipynb}
 
+\notebook{05-elliptic-curves.ipynb}
 \chapter{Probability}
-% ref: Mathematics of Information by Stefan Schaffler
-% ref: Probability by John W.Lamperti
+\sourceref{\cite{schaffler2024mathematics}}
+\sourceref{\cite{lamperti1996probability}}
 \label{ch:probability}
 
 Probability theory provides the mathematical foundation for analyzing the
@@ -1990,7 +2719,7 @@ Let us consider the space of all messages to have a probability distribution. Th
 \end{enumerate}
 
 
-% ref: Python for Probability, Statistics and Machine Learning by Jose Unpingco
+\sourceref{\cite{unpingco2016python}}
 The only mathematical operator that satisfies these relations is the logarithm operator (up to scalar multiple). Therefore, we have the following definition:
 \begin{definition}
     The \emph{Shannon} \emph{information content} (or \emph{uncertainty content}) of an outcome $X = x$ is defined by
@@ -2004,11 +2733,10 @@ The unit of the information is bits, nats or Hartley (or decits), when the base 
 
 
 \section{Entropy}
-% ref: The Probabilistic Method by Noga Alon and Joel H.Spencer
-% ref: Statistical Properties of Deterministic Systems by Jiu Ding and Aihui Zhou
-% ref: Permutation Complexity in Dynamical Systems by Jose M.Amigo
-% ref: Pattern recognition and machine learning by Christopher M.Bishop
-% ref: 
+\sourceref{\cite{alon2016probabilistic}}
+\sourceref{\cite{ding2009statistical}}
+\sourceref{\cite{amigo2010permutation}}
+\sourceref{\cite{bishop2006pattern}}
 
 In cryptography, the security of most protocols and mechanisms depends on the generation of random sequences of bits or numbers. These sequences must have a sufficient length and be random in a very specific sense: we do not want an attacker to be able to guess part of or the whole sequence. To make this idea more precise, cryptographers use the concept of entropy.
 
@@ -2079,7 +2807,7 @@ can think of the key as being a random variable $k$ that takes on values in $k$,
     \end{align}
     where $x_i \in I$, for $1 \leq i \leq n$. Further, equality occurs if and only if $x_1 = \ldots = x_n$.
 \end{theorem}
-% ref: Cryptography Theory and Practice by Douglas R.Stinson and Maura B.Paterson
+\sourceref{\cite{stinson2018cryptography}}
 We now proceed to derive several results on entropy
 
 % There is also notion of entropy for (symbolic) dynamical systems for example logistic map.
@@ -2107,8 +2835,8 @@ expect that when $\pr(X =k) = \dfrac{1}{n}$, the corresponding value of $H$ is m
     \end{align}
     Equality holds if and only if all the $p_i$ are equal, that is, if and only if $X$ is uniformly distributed.
 \end{proof}
-% ref: An Introduction to Mathematical Cryptography by Jeffrey Hoffstein, Jill Pipher and Joseph H.Silverman
-% ref: Basic Principles and Applications of Probability Theory by A.V.Skorokhod
+\sourceref{\cite{silverman2008introduction}}
+\sourceref{\cite{skorokhod2005basic}}
 
 \begin{proposition}
 If a function $f: \EuScript{S}_n \longrightarrow [0, \infty]$ satisfy the requirements of continuity, weak additivity, monotonicity, branching and normalization, then
@@ -2118,7 +2846,7 @@ If a function $f: \EuScript{S}_n \longrightarrow [0, \infty]$ satisfy the requir
 \end{proposition}
 
 Application of these include \emph{Huffman coding} and \emph{Error correcting codes}. Huffman codes are used in the JPEG and MPEG standards.
-% ref: Cryptography and Data Security by Dorothy Elizabeth Robling Denning
+\sourceref{\cite{denning1982cryptography}}
 
 
 \begin{definition}
@@ -2135,7 +2863,7 @@ Application of these include \emph{Huffman coding} and \emph{Error correcting co
 \end{definition}
 
 
-% ref: Cryptography Theory and Practice by Douglas R.Stinson and Maura B.Paterson
+\sourceref{\cite{stinson2018cryptography}}
 \begin{theorem}
     Let $\mathscr{C} = (\EuScript{P}, \EuScript{C}, \EuScript{K}, \EuScript{E}, \EuScript{D})$ be a cryptosystem, then 
     \begin{align}
@@ -2144,7 +2872,7 @@ Application of these include \emph{Huffman coding} and \emph{Error correcting co
 \end{theorem}
 
 
-% ref: An Introduction to Mathematical Cryptography
+\sourceref{\cite{silverman2008introduction}}
 \begin{definition}
     Let $L$ be a language and for each $n \geq 0$, let $L^n$ denote\footnote{Abuse of notation.} the random variables whose values are strings of $n$ consecutive characters of $\mathsf{L}$. The entropy of L is defined to be the quantity
 \begin{align}
@@ -2309,7 +3037,7 @@ Perfect secrecy, introduced by Shannon in 1949, provides the gold standard for
 theoretical security: observing the ciphertext reveals \emph{absolutely nothing}
 about the plaintext.
 
-% ref: Cryptography Theory and Practice by Douglas R.Stinson and Maura B.Paterson
+\sourceref{\cite{stinson2018cryptography}}
 
 \begin{definition}
     A cryptosystem has \emph{perfect secrecy}\index{perfect secrecy} if 
@@ -2452,6 +3180,8 @@ We have seen that many cryptographic constructions require the use of random num
     \item Even completely deterministic cryptosystems such as RSA gain important security features when some randomness is incorporated into the plaintext
 \end{enumerate}
 
+
+\section{PRNGs}
 Pseudo-Random Number Generators (PRNGs) are essential components in modern cryptographic systems, providing the necessary randomness for secure operations. Unlike true random number generators (TRNGs), which rely on physical processes to produce randomness, PRNGs use algorithms to generate sequences of numbers that approximate the properties of random numbers. In this section, we will explore the fundamentals of PRNGs, their design and implementation, evaluation criteria, and their role in cryptography.
 
 
@@ -2555,7 +3285,7 @@ PRNGs can be categorized based on their internal mechanisms:
 \end{example}
 
 \begin{example}
-    In Python: \texttt{secrets.token\_hex(32)} for keys and tokens, \texttt{secrets.choice} for passwords, and \texttt{os.urandom(n)} --- all backed by the OS. \texttt{random.SystemRandom()} exposes the same source with the \texttt{random} API.
+    In Python: \texttt{os.urandom(n)} or \texttt{secrets.token\_hex(32)} for keys and tokens, and \texttt{secrets.choice} for passwords --- all backed by the OS. \texttt{SystemRandom} wraps it with the \texttt{random} API.
 \end{example}
 
 
@@ -2574,7 +3304,7 @@ Hash functions form an important cryptographic primitive. They take a message of
 \section{Definition}
 
 \begin{definition}
-    A \emph{hash function} is a function that takes as input an arbitrarily long string of bits (called a \emph{message} $m$) and outputs a bit string of a fixed length $\ell$. Mathematically, a hash function is a function
+    A \emph{hash function}\index{hash function} is a function that takes as input an arbitrarily long string of bits (called a \emph{message} $m$) and outputs a bit string of a fixed length $\ell$. Mathematically, a hash function is a function
     \begin{align}
         h: \{0,1\}^* &\longrightarrow \{0,1\}^\ell \\
         m &\longmapsto h(m)
@@ -2587,7 +3317,7 @@ While formally a hash function maps arbitrarily long messages, practical hash fu
 \begin{example}
     (\emph{Toy hash}) A toy hash function is defined as 
     \begin{align}
-        h(m) = (\text{sum of the bytes of} m) \bmod 256
+        h(m) = (\text{sum of the bytes of}~m) \bmod 256
     \end{align}
     For example, for \texttt{"hello"} the bytes\footnote{With respect to a fixed byte encoding --- UTF-8 here; for \texttt{"hello"} it coincides with ASCII, and any fixed encoding would do.} $104, 101, 108, 108, 111$ sum to $532 \equiv 20 \pmod{256}$, so $h(\texttt{"hello"}) = 20$. It maps anything to 8 bits --- and is trivially broken: swapping two bytes leaves the digest unchanged.
 \end{example}
@@ -2739,7 +3469,7 @@ MD5, SHA-1, and SHA-2 (SHA-224, SHA-256, SHA-384, SHA-512) all use the Merkle--D
 \section{Sponge construction}
 
 \begin{definition}
-    The \emph{sponge construction}\index{sponge construction} is an alternative design paradigm used in SHA-3. A sponge function operates on a state of $b = r + c$ bits, where $r$ is the \emph{bitrate} and $c$ is the \emph{capacity}. It proceeds in two phases:
+    The \emph{sponge construction}\index{sponge construction}\index{sponge construction} is an alternative design paradigm used in SHA-3. A sponge function operates on a state of $b = r + c$ bits, where $r$ is the \emph{bitrate} and $c$ is the \emph{capacity}. It proceeds in two phases:
     \begin{enumerate}
         \item \emph{Absorbing phase}: Message blocks are XORed into the rate portion $r$ of the state, and a fixed permutation $f$ is applied to the full $b$-bit state.
         \item \emph{Squeezing phase}: Output bits are read from the rate portion, and the permutation is applied again to generate more output.
@@ -2776,7 +3506,7 @@ MD5, SHA-1, and SHA-2 (SHA-224, SHA-256, SHA-384, SHA-512) all use the Merkle--D
 SHA-2\index{SHA-2} (NIST, 2001) is a family of hash functions based on the Merkle--Damg\aa rd construction. The most common variant, \texttt{SHA-256}, produces a 256-bit digest. Its compression function operates on 512-bit message blocks using a 256-bit internal state, with 64 rounds of bitwise operations, modular additions, and Boolean functions. SHA-256 is widely used in TLS, Bitcoin (for proof-of-work), and digital signatures.
 
 \begin{definition}
-    \emph{SHA-256} is the Merkle--Damg\aa rd hash with a 256-bit state, 512-bit blocks, and the Davies--Meyer compression function
+    SHA-256\index{SHA-256} is the Merkle--Damg\aa rd hash with a 256-bit state, 512-bit blocks, and the Davies--Meyer compression function
     \begin{align}
         f(H, m) = H + E_m(H) \pmod{2^{256}},
     \end{align}
@@ -2913,9 +3643,10 @@ A hash compresses an arbitrary message into a short fingerprint that is cheap to
     \item Rootkit detection.
 \end{enumerate}
 
+
+
 \notebook{08-hashing.ipynb}
 \notebook{09-hash-functions.ipynb}
-
 \chapter{Codes}
 \label{ch:codes}
 
@@ -3125,19 +3856,41 @@ Complexity theory provides the mathematical framework for reasoning about the ef
 
 Asymptotic notation describes how the resource requirements (typically time or space) of an algorithm grow as a function of the input size $n$.
 
+
+
+Let $f, g: \mathbb{N} \longrightarrow \mathbb{R}_{>0}$.
+
 \begin{definition}
-    Let $f, g: \mathbb{N} \longrightarrow \mathbb{R}_{>0}$.
-    \begin{enumerate}
-        \item $f(n) = O(g(n))$ if there exist constants $c > 0$ and $N \in \mathbb{N}$ such that $f(n) \leq c \cdot g(n)$ for all $n \geq N$. We say $g$ is an \emph{asymptotic upper bound}\index{Big Oh} for $f$.
-        \item $f(n) = \Omega(g(n))$ if there exist constants $c > 0$ and $N \in \mathbb{N}$ such that $f(n) \geq c \cdot g(n)$ for all $n \geq N$. We say $g$ is an \emph{asymptotic lower bound}\index{Big Omega} for $f$.
-        \item $f(n) = \Theta(g(n))$ if $f(n) = O(g(n))$ and $f(n) = \Omega(g(n))$. We say $f$ and $g$ have the same \emph{asymptotic growth rate}\index{Big Theta}.
-        \item $f(n) = o(g(n))$ if 
-        \begin{align}
-            \lim_{n \to \infty} \frac{f(n)}{g(n)} = 0
-        \end{align}
-        We say $f$ is asymptotically negligible compared to $g$.
-    \end{enumerate}
+    $f(n) = O(g(n))$ if there exist constants $c > 0$ and $N \in \mathbb{N}$ such that $f(n) \leq c \cdot g(n)$ for all $n \geq N$. We say $g$ is an \emph{asymptotic upper bound}\index{Big Oh} for $f$.
 \end{definition}
+\begin{example}
+    $3n^2 + 7n + 12 = O(n^2)$: for $n \geq 1$, $3n^2 + 7n + 12 \leq 22 n^2$.
+\end{example}
+
+\begin{definition}
+    $f(n) = \Omega(g(n))$ if there exist constants $c > 0$ and $N \in \mathbb{N}$ such that $f(n) \geq c \cdot g(n)$ for all $n \geq N$. We say $g$ is an \emph{asymptotic lower bound}\index{Big Omega} for $f$.
+\end{definition}
+\begin{example}
+    $n^3 = \Omega(n^2)$ (with $c = 1$, $N = 1$), while $n = \Omega(n^2)$ is false.
+\end{example}
+
+\begin{definition}
+    $f(n) = \Theta(g(n))$ if $f(n) = O(g(n))$ and $f(n) = \Omega(g(n))$. We say $f$ and $g$ have the same \emph{asymptotic growth rate}\index{Big Theta}.
+\end{definition}
+\begin{example}
+    $3n^2 + 7n + 12 = \Theta(n^2)$, and $\log(n!) = \Theta(n \log n)$ by Stirling's approximation.
+\end{example}
+
+\begin{definition}
+    $f(n) = o(g(n))$ if
+    \begin{align}
+        \lim_{n \to \infty} \frac{f(n)}{g(n)} = 0.
+    \end{align}
+    We say $f$ is asymptotically negligible compared to $g$.
+\end{definition}
+\begin{example}
+    $n = o(n^2)$ and $n^k = o(2^n)$ for every constant $k$; but $2n^2 = o(n^2)$ is false.
+\end{example}
 
 \begin{example}
     \begin{itemize}
@@ -3150,12 +3903,12 @@ Asymptotic notation describes how the resource requirements (typically time or s
 
 \begin{proposition}
     The standard operations on Big-O notation are:
-    \begin{itemize}
+    \begin{enumerate}
         \item Sum: $O(f) + O(g) = O(\max\{f, g\})$.
         \item Product: $O(f) \cdot O(g) = O(f \cdot g)$.
         \item Transitivity: if $f = O(g)$ and $g = O(h)$, then $f = O(h)$.
         \item Constant factors are absorbed: $O(c f) = O(f)$.
-    \end{itemize}
+    \end{enumerate}
 \end{proposition}
 
 \section{Algorithms and problems}
@@ -3164,9 +3917,33 @@ Asymptotic notation describes how the resource requirements (typically time or s
     An \emph{algorithm}\index{algorithm} is a finite sequence of well-defined instructions for computing a function or deciding a property. The \emph{running time} of an algorithm on input of size $n$ is the number of elementary (bit) operations it performs.
 \end{definition}
 
+\begin{example}
+    The Euclidean algorithm for $n$-bit inputs: $O(n)$ divisions, each $O(n^2)$ bit operations, so $O(n^3)$ bit operations worst case.
+\end{example}
+
+\begin{example}
+    Merge sort on an array of $n$ elements: $O(n \log n)$ comparisons, the classical lower bound for comparison-based sorting.
+\end{example}
+
+\begin{example}
+    Trial-division primality testing of $N$: $O(\sqrt N)$ divisions --- polynomial in $N$ but exponential in the input length $n = \log N$.
+\end{example}
+
 \begin{definition}
     A problem is said to be in \emph{polynomial time}\index{polynomial time} if there exists an algorithm that solves it in $O(n^c)$ time for some constant $c$, where $n$ is the bit-length of the input. Problems solvable in polynomial time are considered \emph{efficiently solvable} or \emph{tractable}.
 \end{definition}
+
+\begin{example}
+    Sorting $n$ numbers is in P: merge sort takes $O(n \log n)$ comparisons.
+\end{example}
+
+\begin{example}
+    Primality testing is in P: the AKS algorithm (2002) is polynomial in the number of bits.
+\end{example}
+
+\begin{example}
+    Arithmetic (addition, multiplication, gcd, modular exponentiation) is in P in the bit-length of the operands --- the reason cryptographic operations are feasible.
+\end{example}
 
 \begin{example}
     \emph{Integer multiplication} of two $n$-bit numbers takes $O(n^2)$ time with the grade-school algorithm, and $O(n \log n \log\log n)$ with the Schönhage--Strassen / FFT-based algorithms. \emph{Modular exponentiation} $a^b \bmod m$ can be computed in $O(n^3)$ time using the square-and-multiply method where $n = \log_2 m$; this is the building block for RSA and Diffie--Hellman.
@@ -3179,6 +3956,14 @@ Asymptotic notation describes how the resource requirements (typically time or s
     \end{align}
     Computed by repeated squaring requiring $n$ squarings and at most $n$ multiplications, for a total of $O(n)$ group operations.
 \end{proposition}
+\begin{proof}
+    Induction on $n$, using the identity
+    \begin{align}
+        g^{x} = \big(g^{\lfloor x/2 \rfloor}\big)^{2} \cdot g^{x \bmod 2}.
+    \end{align}
+    If $g^{\lfloor x/2 \rfloor}$ is available with at most $2(n-1)$ group operations, we need one squaring and at most one multiplication more: $2n$ in total. The base case $n = 1$ is immediate.
+\end{proof}
+
 
 
 \begin{example}
@@ -3200,7 +3985,7 @@ Asymptotic notation describes how the resource requirements (typically time or s
 \end{definition}
 
 \begin{example}
-    Deciding whether an integer is prime: PRIME $\in$ P (AKS, 2002).
+    Deciding whether an integer is prime: $\texttt{PRIME} \in \texttt{P}$ (AKS, 2002).
 \end{example}
 
 \begin{example}
@@ -3208,12 +3993,12 @@ Asymptotic notation describes how the resource requirements (typically time or s
 \end{example}
 
 \begin{example}
-    Graph reachability and single-source shortest paths (Dijkstra) are in P: $O((V + E) \log V)$.
+    Graph reachability and single-source shortest paths (Dijkstra) are in $\texttt{P}$: $O((V + E) \log V)$.
 \end{example}
 
 
 \begin{application}
-    P is the notion of ``efficiently computable''. In cryptography the legitimate operations --- key generation, encryption, decryption --- must lie in P, while security requires the adversary's task (recovering the key, inverting the cipher) to lie outside it. A cryptosystem whose honest algorithms were not in P would be unusable.
+    $\texttt{P}$ is the notion of ``efficiently computable''. In cryptography the legitimate operations --- key generation, encryption, decryption --- must lie in $\texttt{P}$, while security requires the adversary's task (recovering the key, inverting the cipher) to lie outside it. A cryptosystem whose honest algorithms were not in $\texttt{P}$ would be unusable.
 \end{application}
 
 
@@ -3224,7 +4009,7 @@ Asymptotic notation describes how the resource requirements (typically time or s
 
 
 \begin{example}
-    SAT: is a boolean formula satisfiable? A satisfying assignment is the certificate, checked in polynomial time (Cook--Levin: SAT is NP-complete).
+    \texttt{SAT}: is a boolean formula satisfiable? A satisfying assignment is the certificate, checked in polynomial time (Cook--Levin: \texttt{SAT} is \texttt{NP-complete}).
 \end{example}
 
 \begin{example}
@@ -3284,7 +4069,11 @@ Asymptotic notation describes how the resource requirements (typically time or s
 
 
 \begin{application}
-    BPP is the practical notion of feasible: RSA key generation actually runs a randomized primality test, and cryptographic security definitions are themselves randomized games. It is known that P $\subseteq$ ZPP $\subseteq$ RP $\subseteq$ BPP $\subseteq$ PSPACE; whether BPP = P is open (derandomization would settle it).
+    BPP is the practical notion of feasible: RSA key generation actually runs a randomized primality test, and cryptographic security definitions are themselves randomized games. It is known that 
+    \begin{align}
+        \texttt{P} \subseteq \texttt{ZPP} \subseteq \texttt{RP} \subseteq \texttt{BPP} \subseteq \texttt{PSPACE}    
+    \end{align}
+    whether $\texttt{BPP} = \texttt{P}$  is open (derandomization would settle it).
 \end{application}
 
 
@@ -3384,7 +4173,7 @@ $\texttt{PSPACE}$ is the class of decision problems solvable using polynomial sp
     \begin{itemize}
         \item \emph{Integer multiplication}: Given $p, q$, computing $pq$ is easy, but given $N = pq$, factoring back is believed hard (basis of RSA).
         \item \emph{Modular exponentiation}: Given $g, x, p$, computing $g^x \bmod p$ is easy, but given $g, p, g^x$, finding $x$ (the discrete logarithm) is believed hard.
-        \item \emph{SHA-256}: A keyed\/unkeyed hash function believed to be one-way.
+        \item SHA-256: A keyed\/unkeyed hash function believed to be one-way.
     \end{itemize}
 \end{example}
 
@@ -3421,7 +4210,7 @@ $n$-bit symmetric key.
 
 The security level of a primitive is the complexity of the best known attack, measured in operations:
 
-\begin{longtable}{|l|l|l|}
+\begin{longtable}{|l|l|p{4.0cm}|}
 \hline
 \textbf{Primitive} & \textbf{Best known attack} & \textbf{Cost} \\ \hline
 AES-128 key search & exhaustive search & $2^{128}$ \\ \hline
@@ -3431,7 +4220,7 @@ SHA-256 preimage & exhaustive search & $2^{256}$ \\ \hline
 RSA-3072 inversion & factoring (number field sieve) & $\approx 2^{128}$ \\ \hline
 ECDLP, 256-bit curve & Pollard's rho & $\approx 2^{128}$ \\ \hline
 DLP in $\mathbb{F}_p$, 3072-bit & index calculus & $\approx 2^{128}$ \\ \hline
-ML-KEM-768 / ML-DSA-65 & best known lattice attacks & NIST category 3 \\ \hline
+ML-KEM-768 / ML-DSA-65 & best known lattice attacks & NIST category 3 ($\approx 2^{192}$ operations) \\ \hline
 \end{longtable}
 
 Two asymmetries are worth remembering. First, symmetric primitives degrade gracefully: an $n$-bit key needs $2^n$ work, and doubling the key doubles the security. Second, the number-theoretic schemes rest on problems with much more structure --- the sieve and index-calculus methods are subexponential --- which is why RSA needs 3072 bits where a curve needs 256.
@@ -3439,6 +4228,7 @@ Two asymmetries are worth remembering. First, symmetric primitives degrade grace
 Quantum computers change the picture asymmetrically again: Grover's algorithm turns $2^n$ key search into $2^{n/2}$ (so AES-256 keeps 128 bits), and the birthday bound becomes worse for collisions, while Shor's algorithm solves factoring and discrete logarithms in polynomial time --- breaking RSA, DH, and ECC outright. That is exactly the motivation for the post-quantum standards (ML-KEM, ML-DSA, SLH-DSA).
 
 
+\notebook{11-complexity.ipynb}
 \chapter{Lattice}
 
 
@@ -3542,9 +4332,34 @@ The above shows that some basis are nicer than the other. In general, a good bas
 
 
 \section{SVP}
-\begin{problem}[Shortest vector problem (SVP)]
+\begin{problem}[Shortest vector problem (SVP)]\index{SVP}
     Given a lattice $L$, find the shortest non-zero vector in $L$.
 \end{problem}
+
+\begin{example}
+    $L = \mathcal{L}((2,0), (1,1))$. The basis vectors have lengths $2$ and
+    $\sqrt2$, but their difference $(1,-1)$ also has length $\sqrt2$, and no
+    nonzero lattice vector is shorter --- the shortest vector is not
+    necessarily a basis vector.
+    \begin{center}
+    \begin{tikzpicture}[scale=0.8]
+        \foreach \x in {0,...,6} \foreach \y in {0,...,3}
+            \fill (\x,\y) circle (1pt);
+        \draw[->, thick, blue] (0,0) -- (2,0) node[below] {$(2,0)$};
+        \draw[->, thick, blue] (0,0) -- (1,1) node[above left] {$(1,1)$};
+        \draw[->, very thick, red] (0,0) -- (1,-1) node[below right] {shortest: $(1,-1)$};
+    \end{tikzpicture} \\
+    \small \emph{The lattice $\mathcal{L}((2,0), (1,1))$ with two basis vectors (blue) and a shortest vector (red).}
+    \end{center}
+\end{example}
+
+\begin{example}
+    In dimension $2$ the Gauss reduction algorithm solves SVP exactly: repeatedly replace the longer basis vector by its remainder modulo the shorter one. In higher dimensions the same idea becomes LLL and BKZ, which only approximate.
+\end{example}
+
+\begin{example}
+    In dimension $10$, exhaustive enumeration finds the shortest vector quickly; at dimension $1000$ only approximations are reachable --- which is exactly why lattice schemes choose dimensions in the hundreds.
+\end{example}
 
 SVP is easier to solve if the given basis is good. A lattice has infinitely many bases. So, a fundamental problem is to determine a good basis for a lattice. SVP can be efficiently solved when the dimension of the lattice is small (e.g. $n=10$). However, no efficient algorithm, either classical or quantum, is known for solving SVP when the dimension is large. In fact, SVP is NP-hard.
 
@@ -3570,7 +4385,7 @@ Here are some possible approaches:
 The Learning With Errors (LWE) problem was formulated by Oded Regev in 2005. Regev showed how LWE could be used to design a publickey encryption scheme with provable guarantees. Since 2005, LWE has formed the basis for the security of numerous cryptographic protocols including: Kyber (ML-KEM) and Dilithium (ML-DSA)
 
 
-\begin{problem}[Learning With Errors (LWE)]
+\begin{problem}[Learning With Errors (LWE)]\index{LWE}
     Let $m, n, q, t$ be parameters. Randomly select an $m \times n$ matrix with entries in $\mathbb{Z}_q$. Pick a random (length-$m$) error vector $\mathbf{e}$ with entries $[-t, t]$. Let$\mathbf{s} \in \mathbb{Z}_q^n$ be the secret vector. Given
     \begin{align}
         \mathbf{b} = A\mathbf{s} + \mathbf{e} \pmod q

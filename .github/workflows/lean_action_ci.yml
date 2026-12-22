@@ -29,12 +29,16 @@ jobs:
       image: texlive/texlive:latest
     steps:
       - uses: actions/checkout@v5
-      - name: Ensure GNU Make is available
+      - name: Ensure GNU Make and pip are available
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends make
+          apt-get install -y --no-install-recommends make python3-pip
+      - name: Install pypdf (keeps bookmarks and links when combining)
+        run: python3 -m pip install pypdf || python3 -m pip install --break-system-packages pypdf
       - name: Build all books and labs
         run: make pdf labs
+      - name: Combine the books into one PDF
+        run: ./scripts/combine-all.sh
 
   notebooks:
     name: Jupyter notebooks

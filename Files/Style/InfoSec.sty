@@ -490,6 +490,9 @@
 \makeatother
 
 
+\newcommand{\legendre}[2]{\genfrac{(}{)}{}{}{#1}{#2}}
+
+
 
 
 %--- Commands
@@ -753,6 +756,13 @@
 % Let TeX stretch spaces a little more before it resorts to overfull lines.
 \setlength{\emergencystretch}{2em}
 \usepackage{multirow}
+
+% Reference an accompanying Jupyter notebook. Each book may override
+% \notebookdir (default: Labs).
+\newcommand{\notebookdir}{Labs}
+\newcommand{\notebook}[1]{\begingroup\small\itshape
+    See the accompanying notebook~\href{run:./\notebookdir/#1}{#1} in \texttt{\notebookdir/}.%
+\endgroup}
 
 \newcommand{\infosecversion}{8.3}
 \pagestyle{fancy}

@@ -94,48 +94,48 @@ TLS protects any application protocol that needs a secure channel over a reliabl
 \end{enumerate}
 
 What TLS gives you --- a secure channel:
-\begin{itemize}
+\begin{enumerate}
     \item the client connects to a known server (it knows the domain name);
     \item the server is (almost) always authenticated by TLS;
     \item the client may or may not be authenticated by TLS --- often the application authenticates it instead, e.g.\ with a password;
     \item after setup, data is encrypted and authenticated (although what ``authenticated'' means to the server is fuzzy: the client identity is usually the application's business).
-\end{itemize}
+\end{enumerate}
 
 
-
-\section{Structure}
 TLS runs between TCP and HTTP, in two layers.
 
 
-\section{Protocols}
-\emph{Handshake protocol}:
-\begin{enumerate}
-    \item Establish shared keys (typically using public key cryptography).
-    \item Negotiate algorithms, modes, parameters.
-    \item Authenticate one or both sides.
-\end{enumerate}
 
-\emph{ChangeCipherSpec}:
+\section{Handshake protocol}
+The goal of the TLS handshake protocol is to establish a secure session between the client and the server. It does that by 
+\begin{enumerate}
+    \item \emph{Agreement}: Version of the protocol, Which algorithms to use, Key size.
+    \item \emph{Authentication}: Authenticate the server using certificate authorities.
+    \item \emph{Key exchange}: Set-up keys for future encryption / authentication.
+\end{enumerate}
+No authentication of the client is done in Handshake. It is delegated to the application: eitehr password-based and/or using cookies or it is in the record protocol.
+
+\section{ChangeCipherSpec}
 \begin{enumerate}
     \item A one-byte record (content type 20) announcing that everything this side sends next is protected under the freshly negotiated keys.
     \item It is not itself encrypted and carries no data: the actual proof of key possession is the \verb|Finished| message that follows.
     \item In TLS 1.3 it survives only for middlebox compatibility: the peer may send a dummy CCS that the receiver ignores.
 \end{enumerate}
 
-\emph{Alert protocol}:
+\section{Alert protocol}:
 \begin{enumerate}
     \item Two-byte messages: a severity and a description, e.g.\ \texttt{close\_notify} (0, orderly shutdown), \texttt{bad\_record\_mac} (20), \texttt{handshake\_failure} (40), \texttt{certificate\_expired} (45), \texttt{unknown\_ca} (48).
     \item A fatal alert terminates the connection immediately; \texttt{close\_notify} is sent by each side for an orderly close.
     \item TLS 1.3 dropped the ``warning'' level (except \texttt{close\_notify} and \texttt{user\_canceled}), encrypts alerts, and collapses many failure details to avoid giving an oracle.
 \end{enumerate}
 
-\emph{Application Data Protocol}
+\section{Application Data Protocol}
 \begin{enumerate}
     \item Carry application data
     \item Protected under symmetric keys
 \end{enumerate}
 
-\emph{Record protocol}
+\section{Record protocol}
 \begin{enumerate}
     \item Carry individual messages
     \item Protected under symmetric keys

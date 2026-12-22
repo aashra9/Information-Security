@@ -16,7 +16,7 @@ BOOKS := \
 
 LABS := $(wildcard */Labs/*.tex)
 
-.PHONY: all pdf labs notebooks clean help
+.PHONY: all pdf labs combined notebooks clean help
 
 all: pdf labs
 
@@ -29,6 +29,9 @@ labs:
 	@set -e; for lab in $(LABS); do \
 		$(BUILD) "$$lab"; \
 	done
+
+combined: pdf
+	./scripts/combine-all.sh
 
 notebooks:
 	mkdir -p .notebook-check
@@ -52,6 +55,7 @@ clean:
 	done
 	find . -type d -name _minted -prune -exec rm -rf -- {} +
 	rm -rf -- .notebook-check
+	rm -f -- Information-Security.pdf
 
 help:
-	@echo "Targets: all, pdf, labs, notebooks, clean"
+	@echo "Targets: all, pdf, labs, combined, notebooks, clean"
